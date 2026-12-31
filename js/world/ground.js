@@ -12,11 +12,16 @@ function addOverlay(geo, color, order, opts={}){
 const SEA={grassMul:{value:new THREE.Vector3(1,1,1)},dry:{value:0},leafMul:{value:new THREE.Vector3(1,1,1)},turn:{value:0},
   turnA:{value:C('#d19a1c')},turnB:{value:C('#a8431a')},bloom:{value:0}};
 const TIME={value:0};
-function seasonize(mat){ mat.onBeforeCompile=sh=>{ sh.uniforms.uGrassMul=SEA.grassMul; sh.uniforms.uDry=SEA.dry;
-  sh.fragmentShader='uniform vec3 uGrassMul; uniform float uDry;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+const GRASS=`float gh(vec2 p){ return fract(sin(dot(p,vec2(27.17,91.7)))*43758.5453); } float gn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y); }\n`;
+function seasonize(mat){ mat.onBeforeCompile=sh=>{ sh.vertexShader='varying vec2 vGr;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGr=position.xz;'); sh.uniforms.uGrassMul=SEA.grassMul; sh.uniforms.uDry=SEA.dry;
+  sh.fragmentShader='uniform vec3 uGrassMul; uniform float uDry; varying vec2 vGr;\n'+GRASS+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   { float gr=clamp((diffuseColor.g-max(diffuseColor.r,diffuseColor.b))*8.,0.,1.);
     vec3 dry=vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15)))*vec3(1.32,1.12,.66);
-    diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*uGrassMul,dry,uDry),gr); }`); }; return mat; }
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb*uGrassMul,dry,uDry),gr);
+    float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11)), px=max(length(fwidth(vGr)),1e-4);                       // a little less neon, with worn patches and blades up close
+    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lm),diffuseColor.rgb,.74)*vec3(.97,.95,.9),gr);
+    float big=gn(vGr*.045)*.6+gn(vGr*.16)*.4; diffuseColor.rgb*=mix(1.,.8+.4*big,gr); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.02,.78),gr*smoothstep(.58,.85,gn(vGr*.07+9.)));
+    if(px<.6&&gr>0.) diffuseColor.rgb*=mix(1.,.8+.4*(gn(vGr*1.7)*.5+gn(vGr*6.3)*.5),(1.-smoothstep(.08,.6,px))*gr); }`); }; return mat; }
 const waterMats=[];
 function makeWater(color=0x2f7fa3){
   const m=new THREE.MeshStandardMaterial({color,roughness:0.06,metalness:0.1,depthWrite:false,envMapIntensity:1.0});

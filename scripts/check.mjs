@@ -1,0 +1,13 @@
+// Checks the data and file list without a browser or any packages:  node scripts/check.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { execFileSync } from 'node:child_process';
+const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'), rd=f=>fs.readFileSync(path.join(root,f)), bad=[], ok=(c,m)=>{ if(!c) bad.push(m); };
+const C=JSON.parse(rd('campus.json')), T=JSON.parse(rd('data/twin.json')), P=JSON.parse(rd('people.json')), S=JSON.parse(rd('data/styles.json')), html=rd('index.html').toString(), X=1500;
+const key=b=>b.r[0].slice(0,4).join(), keys=new Map();
+C.buildings.forEach((b,i)=>{ const r=b.r[0]; ok(r.length>=6&&r.length%2===0,`building ${i} (${b.n||'unnamed'}): outline needs at least 3 points`); ok(r.every(v=>Number.isFinite(v)&&Math.abs(v)<X*1.6),`building ${i}: a coordinate is far off the map`); ok(!b.l||(b.l>=1&&b.l<=20),`building ${i}: ${b.l} storeys`); ok(!keys.has(key(b)),`building ${i} (${b.n||'unnamed'}) has the same first two points as another one`); keys.set(key(b),b); });
+for(const r of T.buildings){ const b=keys.get(r.slice(0,4).join()); ok(b,`twin.json: no building starts at ${r[0]},${r[1]} (run scripts/build_twin_data.py again)`); ok(r[4]>=1&&r[4]<=14,`twin.json: ${r[4]} storeys at ${r[0]},${r[1]}`); }
+const B=rd('data/trees.bin'); ok(B.length%6===0&&B.length>6000,'trees.bin: wrong size'); for(let o=0;o+6<=B.length;o+=6) if(B.readUInt16LE(o)>X*20||B.readUInt16LE(o+2)>X*20||!B[o+4]||!B[o+5]){ bad.push('trees.bin: bad tree at byte '+o); break; }
+const ids=new Set(); for(const p of P.items){ ok(p.n,'people.json: someone has no name'); const id=((p.u||'').match(/([^\/?#]+)\/?$/)||[])[1]; if(id){ ok(!ids.has(id),`people.json: profile id ${id} is used twice`); ids.add(id); } }
+for(const m of html.matchAll(/(?:href|src)="((?:js|css|data|icons)\/[^"?]+|[\w.-]+\.(?:json|jpg|webmanifest))/g)) ok(fs.existsSync(path.join(root,m[1])),`index.html: ${m[1]} does not exist`);
+const listed=new Set([...html.matchAll(/href="(js\/[^"?]+)[^>]*data-part/g)].map(m=>m[1])); for(const d of fs.readdirSync(path.join(root,'js'))) if(!d.endsWith('.js')) for(const f of fs.readdirSync(path.join(root,'js',d))) ok(listed.has(`js/${d}/${f}`),`js/${d}/${f} is not listed in index.html`);
+try{ execFileSync('node',[path.join(root,'scripts/stamp.mjs'),'--check']); }catch(_){ bad.push('addresses are out of date: run node scripts/stamp.mjs'); }
+console.log(bad.length?bad.map(m=>'FAIL '+m).join('\n'):`OK: ${C.buildings.length} buildings, ${T.buildings.length} satellite storey counts, ${B.length/6} trees, ${P.items.length} people, ${listed.size} code parts`); process.exit(bad.length?1:0);

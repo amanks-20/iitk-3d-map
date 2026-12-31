@@ -13,6 +13,8 @@ function showAbout(){ setURL(null);
     <li><b>Find a professor's office</b>: type a professor's name to see their department, building and room on the map.</li>
     <li><b>Directions from anywhere to anywhere</b>: pick a From and a To (or use your location) to get the walking route with distance and time.</li>
     <li><b>Walk the route</b>: Start follows you live with GPS, turn by turn; Preview plays the walk so you can see it first.</li>
+    <li><b>Shadiest and no-steps routes</b>: prefer shade from buildings and trees at the time shown, or avoid steps marked on the map.</li>
+    <li><b>Campus data</b>: colour buildings by storeys, see how sure each number is, measure distances and download the building outlines.</li>
     <li><b>Useful spots</b>: cycle repair, drinking water, toilets, ATMs and banks, photocopy, laundry, pharmacy, salons, post office, cycle parking, EV charging and lecture halls, each highlighted on the map with a list of the nearest ones.</li>
     <li><b>Walk mode</b>: drop down to street level and stroll around campus.</li>
     <li><b>Double-tap anywhere</b>: get that spot's name, coordinates and directions, and share it as a link.</li>
@@ -24,6 +26,8 @@ function showAbout(){ setURL(null);
   <div class="c-sec">Tips</div><p class="c-note">Tap any building or label for details. <b>/</b> or <b>Ctrl K</b> jumps to search, <b>Tab</b> on a result starts directions there, <b>Esc</b> closes panels. Try searching <b>water</b>, <b>atm</b>, <b>photocopy</b> or a professor's name.</p>
   <div class="c-sec">Sources</div><p class="c-note">Building outlines, roads and footpaths start from ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} (ODbL), then corrected and detailed by hand. Directions use the campus road and footpath network.</p>
   <p class="c-note" style="margin-top:8px">Professors: IIT Kanpur's public ${link('https://www.iitk.ac.in/iitk-faculty','faculty directory')}${pm?` (${pm.items.length} people, as listed on ${esc(pm.fetched)})`:''}. Offices are placed from the room listed there; where none is given, the department's building is used.</p>
+  <p class="c-note" style="margin-top:8px">Storeys marked as satellite estimates come from Google Open Buildings 2.5D Temporal (2023) and tree positions and heights from the Meta and World Resources Institute canopy height map, both CC BY 4.0. Tap a building to see which kind of number it has.</p>
+  <div class="c-sec">Who made this</div><p class="c-note">Made by Nisarg and Parul. Measured storeys and trees, campus data, shadiest and no-steps routes, and accessibility work by Aman Kumar Singh.</p>
   <div class="c-sec">Something off?</div><p class="c-note">Spotted a building in the wrong place, a missing shop or a wrong colour? Let us know and it'll be fixed in the next update.</p>`); }
 const aboutLink=document.getElementById('aboutLink'); aboutLink.onclick=showAbout; aboutLink.onkeydown=e=>{ if(e.key==='Enter') showAbout(); };
 

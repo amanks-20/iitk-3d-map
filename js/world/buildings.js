@@ -141,7 +141,7 @@ for(const b of data.buildings){
   oc.fillStyle='#fff'; ctxPoly(oc,rings); oc.fill('evenodd'); oc.lineWidth=5*pxPerM; oc.stroke();
   ac.fillStyle='#fff'; ac.beginPath(); for(const r of rings){ r.forEach((p,i)=>i?ac.lineTo(toAo(p[0]),toAo(p[1])):ac.moveTo(toAo(p[0]),toAo(p[1]))); ac.closePath(); } ac.fill('evenodd');
   const [cx,cz]=centroid(outer);
-  const bi={cx,cz,H,area,outer,w0,w1:wallG.p.length/3,r0,r1:roofG.p.length/3,cat:null,name:b.n?cleanName(b.n):null}; bInfo.push(bi);
+  const bi={cx,cz,H,area,outer,w0,w1:wallG.p.length/3,r0,r1:roofG.p.length/3,cat:null,name:b.n?cleanName(b.n):null,floors,src:b.hs,est:b.hm,styled:!!st,hip:didHip,type:b.t,b}; bInfo.push(bi);
   const svc=b.n&&/^(central store|security control room|electrical maintenance office|central ac plant|atmospheric monitoring station)/i.test(b.n);
   if(svc) labels.push({name:cleanName(b.n),short:cleanName(b.n).replace(/\s*\(.*\)$/,''),x:cx,z:cz,y:H+2,rank:Math.sqrt(area),tier:3.5,kind:'blk',cat:'civic',size:Math.sqrt(area)});
   else if(b.n && (!SKIP.test(b.n) || (/^Hall ?\d/i.test(b.n)&&!/gym/i.test(b.n)))){

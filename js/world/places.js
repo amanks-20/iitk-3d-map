@@ -27,23 +27,38 @@ for(const bi of bInfo){
 }
 for(const p of data.places){ if(!p.c||p.c==='civic') continue;
   for(const bi of bInfo){ if(Math.abs(bi.cx-p.x)<120&&Math.abs(bi.cz-p.z)<120&&pip(p.x,p.z,bi.outer)){ if(!bi.cat||bi.cat==='academic') bi.cat=p.c; break; } } }
+const TWU={uTwin:{value:0}};   // 1 while a data view (js/twin/panel.js) is colouring the buildings
 const CATU={uCat:{value:-1},uCatAmt:{value:0},uCatCol:{value:C('#1f8a74')},uSelf:{value:0},uDim:{value:0}};
+// surface detail from the position in metres: brick courses on red walls, faint weathering on the rest. It fades out with
+// distance before it could shimmer, so far views look exactly as before.
+const SURF=`float sh1(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
+  float sn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(sh1(i),sh1(i+vec2(1,0)),f.x),mix(sh1(i+vec2(0,1)),sh1(i+vec2(1,1)),f.x),f.y); }
+  float surf(vec3 p,vec3 n,vec3 c){ bool wall=abs(n.y)<.5; vec2 q=wall?vec2(dot(p.xz,normalize(vec2(-n.z,n.x)+1e-5)),p.y):p.xz; float px=max(length(fwidth(q)),1e-4), k=1.;
+    if(px<1.6){ float wear=sn(q*vec2(wall?.9:.35,wall?.16:.35))*.6+sn(q*vec2(3.1,wall?.7:3.1))*.4; k*=mix(1.,.86+.26*wear,1.-smoothstep(.25,1.6,px)); }
+    if(wall) k*=mix(.8,1.,smoothstep(0.,1.1,p.y));
+    float red=smoothstep(1.35,1.9,c.r/max(c.g,.001));
+    if(wall&&red>0.&&px<.12){ vec2 b=q/vec2(.46,.15); float row=floor(b.y); b.x+=mod(row,2.)*.5; vec2 f=fract(b), id=vec2(floor(b.x),row); float a=1.-smoothstep(.03,.12,px);
+      float mortar=max(step(f.x,.045),step(f.y,.13)); k*=mix(1.,mix(.84+.3*sh1(id),1.32,mortar),a*red); }
+    return k; }\n`;
+function twAttr(geo){ return new THREE.Float32BufferAttribute(new Float32Array(geo.p.length).fill(.6),3); }
 function catAttr(geo,key0,key1){ const n=geo.p.length/3, a=new Float32Array(n).fill(-5);
   for(const bi of bInfo){ const c=bi.cat?CATS.indexOf(bi.cat):-5; for(let i=bi[key0];i<bi[key1];i++) a[i]=c; } return new THREE.Float32BufferAttribute(a,1); }
-function catPatch(mat){ mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,CATU);
-  sh.vertexShader='attribute float aCat; varying float vCat;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vCat=aCat;');
-  sh.fragmentShader='uniform float uCat,uCatAmt,uSelf,uDim; uniform vec3 uCatCol; varying float vCat;\n'+sh.fragmentShader
+function catPatch(mat){ mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,CATU,TWU);
+  sh.vertexShader='attribute float aCat; attribute vec3 aTw; varying float vCat; varying vec3 vTw,vDP,vDN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vCat=aCat; vTw=aTw; vDP=position; vDN=normal;');
+  sh.fragmentShader='uniform float uCat,uCatAmt,uSelf,uDim,uTwin; uniform vec3 uCatCol; varying float vCat; varying vec3 vTw,vDP,vDN;\n'+SURF+sh.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
+    diffuseColor.rgb*=surf(vDP,vDN,diffuseColor.rgb);
     float nl=max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001);
     diffuseColor.rgb*=mix(1.,clamp(.2/nl,.32,1.),uDim);
     float cm=1.-step(.5,abs(vCat-uCat));
     if(uCatAmt>0.){ vec3 gg=vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11)));
-      diffuseColor.rgb=mix(diffuseColor.rgb,mix(mix(gg,vec3(.85),.45),mix(diffuseColor.rgb,uCatCol,.5),cm),uCatAmt); }`)
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(mix(gg,vec3(.85),.45),mix(diffuseColor.rgb,uCatCol,.5),cm),uCatAmt); }
+    diffuseColor.rgb=mix(diffuseColor.rgb,vTw*(.72+.28*clamp(dot(diffuseColor.rgb,vec3(.3,.59,.11))*2.2,0.,1.)),uTwin);`)
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=mix(1.,mix(.12,1.,cm),uCatAmt);\n totalEmissiveRadiance+=diffuseColor.rgb*min(1.,.16/max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001))*uSelf;')
    .replace('#include <opaque_fragment>',mat.userData.soft?'outgoingLight=outgoingLight/(1.+max(outgoingLight-vec3(.26),vec3(0.))*1.7);\n#include <opaque_fragment>':'#include <opaque_fragment>'); }; return mat; }
 const wallMat=catPatch(new THREE.MeshLambertMaterial({vertexColors:true,map:winMap,emissiveMap:winEmi,emissive:0x000000}));
-const wallGeo=wallG.build(); wallGeo.setAttribute('aCat',catAttr(wallG,'w0','w1'));
+const wallGeo=wallG.build(); wallGeo.setAttribute('aCat',catAttr(wallG,'w0','w1')); wallGeo.setAttribute('aTw',twAttr(wallG));
 const walls=new THREE.Mesh(wallGeo,wallMat); walls.castShadow=walls.receiveShadow=true; scene.add(walls);
 const roofMat=(()=>{ const m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide}); m.userData.soft=1; return catPatch(m); })();  // soft highlight roll-off: flat roofs never glare at noon
-const roofGeo=roofG.build(); roofGeo.setAttribute('aCat',catAttr(roofG,'r0','r1'));
+const roofGeo=roofG.build(); roofGeo.setAttribute('aCat',catAttr(roofG,'r0','r1')); roofGeo.setAttribute('aTw',twAttr(roofG));
 const roofs=new THREE.Mesh(roofGeo,roofMat); roofs.castShadow=roofs.receiveShadow=true; scene.add(roofs);

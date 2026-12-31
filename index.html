@@ -2,23 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IIT Kanpur in 3D</title>
 <meta name="description" content="An interactive 3D map of the IIT Kanpur campus. Find any building, hostel block, lecture hall or professor's office, and get walking or cycling directions.">
 <meta name="theme-color" content="#0f6b5c">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="IIT Kanpur in 3D">
 <meta property="og:description" content="An interactive 3D map of the IIT Kanpur campus. Find any building, hostel block, lecture hall or professor's office, and get walking or cycling directions.">
 <meta property="og:url" content="https://nisarg3176.github.io/iitk-3d-map/">
-<meta property="og:image" content="https://nisarg3176.github.io/iitk-3d-map/preview.jpg?v=3">
+<meta property="og:image" content="https://nisarg3176.github.io/iitk-3d-map/preview.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://nisarg3176.github.io/iitk-3d-map/preview.jpg?v=3">
+<meta name="twitter:image" content="https://nisarg3176.github.io/iitk-3d-map/preview.jpg?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261128c">
+<link rel="stylesheet" href="css/style.css?v=714e227b">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
@@ -40,53 +43,60 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js" crossorigin>
 <!-- the app's code, in order (js/main.js joins them into one program). Add a new file here to load it. -->
-<link rel="preload" href="js/core/helpers.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/core/scene.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/core/textures.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/data.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/ground.js?v=20261130a" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/roads.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/buildings.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/places.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/solar-cars.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/details.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/_kit.js?v=20261128a" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/facades.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/library.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/oat-sac.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/pronite.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/shops-food.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/services.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/academic.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/lecture-halls.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/mandir.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/gates.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/halls.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/sports.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/_finish.js?v=20261128a" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/power-entrances.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/clearance.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/trees.js?v=20261130a" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/lamps.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/core/view.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/labels.js?v=20261128c" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/core/time-sky.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/weather-fx.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/life.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/walk.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/search.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/sky-panel.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/directions.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/route-walk.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/cards.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/spots.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/people.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/my-location.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/links.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/about-keyboard.js?v=20261127b" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/core/loop.js?v=20261130c" as="fetch" crossorigin data-part>
-<link rel="preload" href="campus.json?v=20261129" as="fetch" crossorigin>
-<link rel="preload" href="data/styles.json?v=20261127b" as="fetch" crossorigin>
+<link rel="preload" href="js/core/helpers.js?v=e8ce8421" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/core/scene.js?v=7f53f606" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/core/textures.js?v=ad21c734" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/data.js?v=343d52fc" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/twin/storeys.js?v=2d395af4" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/ground.js?v=6c00bb80" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/roads.js?v=8e33fa2e" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/buildings.js?v=aebab665" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/places.js?v=254149f0" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/solar-cars.js?v=0b1d0ed7" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/details.js?v=5910db04" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/_kit.js?v=85098e30" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/facades.js?v=21157858" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/library.js?v=c796a5c8" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/oat-sac.js?v=206fa71f" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/pronite.js?v=2c2950d4" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/shops-food.js?v=6c56d4b9" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/services.js?v=69c69700" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/academic.js?v=639f3649" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/lecture-halls.js?v=e443c5b2" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/mandir.js?v=9635c977" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/gates.js?v=6eb161d3" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/halls.js?v=067ceb79" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/sports.js?v=2a132d84" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/twin/facades.js?v=0c56f0dc" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/_finish.js?v=5baddf00" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/power-entrances.js?v=0c1ee20e" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/clearance.js?v=aed77ed8" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/twin/foliage.js?v=91a7ea26" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/trees.js?v=ef93320e" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/lamps.js?v=f2e9db28" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/core/view.js?v=66aa5c90" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/labels.js?v=a291c445" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/core/time-sky.js?v=0574ea3d" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/weather-fx.js?v=edda50df" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/life.js?v=073576a0" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/walk.js?v=94c4d39a" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/search.js?v=c7d7e17e" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/sky-panel.js?v=2c54fe04" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/twin/shade.js?v=73f60311" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/directions.js?v=e98e76e2" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/route-walk.js?v=729a608b" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/cards.js?v=1fe555f3" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/spots.js?v=0df7c72b" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/people.js?v=1a5b493f" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/my-location.js?v=46dbd5bf" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/links.js?v=2ce0f226" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/twin/panel.js?v=11ff3e89" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/about-keyboard.js?v=7e47f1e6" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/core/loop.js?v=b2e00e95" as="fetch" crossorigin data-part>
+<link rel="preload" href="campus.json?v=4f7d4868" as="fetch" crossorigin>
+<link rel="preload" href="data/styles.json?v=998c8156" as="fetch" crossorigin>
+<link rel="preload" href="data/twin.json?v=cb2395ed" as="fetch" crossorigin>
+<link rel="preload" href="data/trees.bin?v=9194d4a4" as="fetch" crossorigin>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -101,11 +111,11 @@
 <div id="searchWrap" class="ui">
   <div id="sbox" class="glass">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-    <input id="sq" type="search" placeholder="Search halls, departments, food, roads…" autocomplete="off" spellcheck="false" aria-label="Search places">
+    <input id="sq" type="search" placeholder="Search halls, departments, food, roads…" autocomplete="off" spellcheck="false" aria-label="Search places" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
     <button id="sclear" aria-label="Clear">×</button>
     <button id="bDir" aria-label="Directions" title="Directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z"/><path d="M9 14v-3h6M13 9l2 2-2 2"/></svg></button>
   </div>
-  <div id="results" class="glass"></div>
+  <div id="results" class="glass" role="listbox" aria-label="Search results"></div>
   <div id="dirPanel" class="glass">
     <div class="dp-head"><b>Directions</b><button id="dClose" aria-label="Close directions">×</button></div>
     <div class="dp-in">
@@ -176,6 +186,9 @@
 </div>
 <div id="card" class="ui glass" role="dialog" aria-label="Place details"></div>
 <div id="layPop" class="ui glass"><div class="lp-h"><span>Useful spots</span><button id="lpX" aria-label="Close">×</button></div><div class="lp-grid" id="lpGrid"></div><div id="lpList"></div></div>
+<div id="twinPop" class="ui glass" role="dialog" aria-label="Campus data"></div>
+<div id="msBar" class="glass" role="status"><span id="msTxt"></span><button id="msUndo">Undo</button><button id="msEnd">Done</button></div>
+<div id="tourBar" class="glass" role="status"><span id="tourTxt"></span><button data-k="prev">Back</button><button data-k="next">Next</button><button data-k="end" aria-label="End tour">×</button></div>
 <div id="me"></div>
 <div id="guide"><div class="g-top"><i id="gIc"></i><div class="g-txt"><b id="gTxt"></b><small id="gNext"></small></div></div>
   <div class="g-bar"><span id="gRem"></span><button id="gPause" aria-label="Pause">❚❚</button><button id="gStop">End</button></div></div>
@@ -185,7 +198,14 @@
 <div id="flash"></div>
 
 <div id="loader"><h2>IIT Kanpur</h2><p id="lmsg">Laying out the roads…</p><div class="bar"><i></i></div></div>
+<noscript><style>#loader .bar{display:none}</style><p style="position:fixed;bottom:20%;width:100%;text-align:center;z-index:11">This map needs JavaScript.</p></noscript>
+<script>
+// if three.js or the start-up file itself cannot be fetched (offline, or a network that blocks the CDN), no other code runs: say so
+function bootFail(){ if(window.__t) return; const L=document.getElementById('loader'); if(L.classList.contains('fail')) return; L.classList.add('fail');
+  document.getElementById('lmsg').textContent='The 3D engine couldn’t be downloaded. Check your connection, or try another network.';
+  const b=document.createElement('button'); b.textContent='Try again'; b.onclick=()=>location.reload(); L.appendChild(b); }
+</script>
 
-<script type="module" src="js/main.js?v=20261130c"></script>
+<script type="module" src="js/main.js?v=cb4cf57b" onerror="bootFail()"></script>
 </body>
 </html>

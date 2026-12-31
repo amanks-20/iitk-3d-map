@@ -29,7 +29,7 @@ document.getElementById('season').addEventListener('click',e=>{ const b=e.target
 document.getElementById('lifeT').onchange=e=>{ LIFE.on=e.target.checked; kick(); };
 document.getElementById('bLabels').onclick=e=>{ labelsOn=!labelsOn; document.body.classList.toggle('hide-labels',!labelsOn); e.currentTarget.classList.toggle('on',labelsOn); kick(); };
 let fly=null;
-function flyTo(t,off,dur=1800,free){ if(flat2D) off=new THREE.Vector3(0,off.length(),0.01); else if(angleLock&&!free) off=camera.position.clone().sub(controls.target).normalize().multiplyScalar(off.length()); fly={t0:performance.now(),dur,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:t.clone(),toP:t.clone().add(off)}; kick(); }
+function flyTo(t,off,dur=1800,free){ if(flat2D) off=new THREE.Vector3(0,off.length(),0.01); else if(angleLock&&!free) off=camera.position.clone().sub(controls.target).normalize().multiplyScalar(off.length()); if(lessMotion) dur=1; fly={t0:performance.now(),dur,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:t.clone(),toP:t.clone().add(off)}; kick(); }
 document.getElementById('bReset').onclick=()=>{ if(wk.on) exitWalk(true); setCat('all',false); flyTo(HOME_T,HOME_OFF,1800,true); };
 // ---- lock viewing angle: one finger moves, pinch zooms, no rotate or tilt
 const bLock=document.getElementById('bLock');

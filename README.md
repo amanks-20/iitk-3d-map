@@ -13,6 +13,8 @@ Halls, lecture halls, the OAT, the main gate, cafés, shops and other landmarks 
 - **Search anything**: halls and their blocks, departments, lecture halls, canteens, cafés, shops, roads and landmarks, by their real names or the short ones people use (CC, L20, CCD, MT, H12, ESB2…).
 - **Find a professor's office**: type a professor's name to see their department, building and room on the map.
 - **Directions from anywhere to anywhere**: pick a From and a To (or use your location) to get the walking route with distance and time.
+- **Shadiest and no-steps routes**: prefer paths shaded by buildings and trees at the time shown, or avoid steps marked on the map.
+- **Campus data**: colour buildings by storeys or by where that number comes from, measure distances and areas, take a short tour, and download the building outlines as GeoJSON.
 - **Walk the route**: *Start* follows you live with GPS, turn by turn; *Preview* plays the walk so you can see it first.
 - **Useful spots**: cycle repair, drinking water, toilets, ATMs and banks, photocopy, laundry, pharmacy, salons, post office, cycle parking, EV charging and lecture halls, each highlighted on the map with a list of the nearest ones.
 - **Walk mode**: drop down to street level and stroll around campus.
@@ -50,6 +52,8 @@ used from any other file.
 | `css/style.css` | How the panels, labels and buttons look |
 | `js/main.js` | Start-up: loads three.js, the data and the code files |
 | `data/styles.json` | Building colours and which building gets which look (edit this to recolour a building) |
+| `data/twin.json`, `data/trees.bin` | Storeys and trees measured from satellite data (made by `scripts/build_twin_data.py`; optional, the map falls back to estimates) |
+| `scripts/` | `check.mjs` checks the data and file list, `stamp.mjs` updates every `?v=`, `build_twin_data.py` rebuilds the measured data |
 | `campus.json` | Campus map data: buildings, roads, paths, places and details |
 | `people.json` | Professors and their offices |
 | `preview.jpg` | Preview image for link sharing |
@@ -62,6 +66,7 @@ used from any other file.
 | `js/core/scene.js` | Renderer, camera, lights, sky dome, stars and moon. |
 | `js/core/textures.js` | Generated textures: window grids, glow sprites, ground detail. |
 | `js/world/data.js` | Map data (campus.json) and fixes on load: renamed places, Hall 12/13 layouts, which buildings get which style (from data/styles.json). |
+| `js/twin/storeys.js` | Storeys for buildings that have none in the map data, from data/twin.json. |
 | `js/world/ground.js` | Ground overlays, seasonal grass/leaf tint, water shaders, ground plane and map areas (parks, pitches, parking, water…). |
 | `js/world/roads.js` | Roads: asphalt, kerbs, footpaths, markings, rails; road-occupancy map used to keep things off roads. |
 | `js/world/buildings.js` | Generic buildings from the map data: walls with window grids, flat/hip roofs, rooftop clutter, solar panels, bushes. Colours come from data/styles.json. |
@@ -81,8 +86,10 @@ used from any other file.
 | `js/landmarks/gates.js` | Main gate (walls, truss sign, guard hut), Kendriya Vidyalaya gate, Kargil Chowk. |
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel. |
 | `js/landmarks/sports.js` | Swimming pool, football and hockey ground fences and floodlights. |
+| `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |
 | `js/landmarks/_finish.js` | Builds the window glass and the signboard atlas collected by all landmark files, then closes the landmarks block. |
 | `js/world/power-entrances.js` | Power towers and wires, entrance doors on the nearest building wall, lane / point / house-number labels. |
+| `js/twin/foliage.js` | Measured trees, crown shapes and simpler shapes with distance. |
 | `js/world/trees.js` | Trees (avenue rows, clumps, map trees), shaped by the occupancy map; contact-shadow overlay. |
 | `js/world/lamps.js` | Street lamps along every road (plus extra plaza lamps from xLamps) and their night glow. |
 | `js/core/view.js` | Post-processing (bloom), map controls and the home view. |
@@ -93,6 +100,7 @@ used from any other file.
 | `js/ui/walk.js` | Walk mode (first person) and its joystick. |
 | `js/ui/search.js` | Search box, results, focus marker, category chips. |
 | `js/ui/sky-panel.js` | Time / weather / season panel, lock angle, 2D map. |
+| `js/twin/shade.js` | How much of a path is in shade at the time shown. |
 | `js/ui/directions.js` | Directions: road graph, closed roads, route finding, route line, from/to panel. |
 | `js/ui/route-walk.js` | Walking a route: live GPS and preview. |
 | `js/ui/cards.js` | Place cards, opening hours, tapping and double-tapping on the map (dropped pins). |
@@ -100,6 +108,7 @@ used from any other file.
 | `js/ui/people.js` | Professors directory (people.json). |
 | `js/ui/my-location.js` | My location (GPS). |
 | `js/ui/links.js` | Shareable links (place, directions, pins). |
+| `js/twin/panel.js` | Campus data panel, measuring, tour and GeoJSON download. |
 | `js/ui/about-keyboard.js` | Keyboard shortcuts and the About panel. |
 | `js/core/loop.js` | Automatic lite mode, the render loop, start-up, and window.__api for testing. |
 
@@ -111,14 +120,16 @@ used from any other file.
 - **Night look, sky, weather, seasons**: `js/core/time-sky.js`. **Street lamps**: `js/world/lamps.js`.
 - **Search, cards, directions, double-tap**: `js/ui/`.
 - **A new file**: add a `<link rel="preload" ... data-part>` line for it in `index.html`, in the place where it should run.
-- After changing a file, browsers may keep the old copy for up to 10 minutes. To make everyone get it at once, change the
-  `?v=` number for that file in `index.html` too.
+- After changing any file, run `node scripts/stamp.mjs`. It updates the `?v=` addresses, so everyone gets the new file at once. `node scripts/check.mjs` then checks the data and file list.
 
 ## Credits and sources
 
 - Made by **Nisarg Parashar** and **Parul**, students at IITK.
+- Measured storeys and trees, campus data, shadiest and no-steps routes, and accessibility work by **Aman Kumar Singh**.
 - Building outlines, roads and footpaths start from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL), then corrected and detailed by hand.
 - Professors' offices come from IIT Kanpur's public [faculty directory](https://www.iitk.ac.in/iitk-faculty).
+- Satellite storey estimates are derived from Google [Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal) (2023), CC BY 4.0.
+- Tree positions, heights and crown sizes are derived from the Meta and World Resources Institute [canopy height map](https://datasets.wri.org/datasets/meta-tree-canopy-height), CC BY 4.0.
 - 3D rendering with [three.js](https://threejs.org).
 
 This is a student project and isn't an official IIT Kanpur map.

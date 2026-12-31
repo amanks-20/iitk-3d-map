@@ -27,15 +27,20 @@ function placeLabel(l,W,H,placed){
   if(!(tmpV.z<1 && Math.abs(tmpV.x)<1.05 && Math.abs(tmpV.y)<1.05)) return false;
   const x=(tmpV.x*.5+.5)*W, y=(-tmpV.y*.5+.5)*H;
   if(!l.w) l.w=l.el.offsetWidth||l.name.length*7+24;
-  const pd=placeLabel.pad||4, r=[x-l.w/2-pd,y-l.dy-pd,x+l.w/2+pd,y-l.dy+28+pd];
+  const lx=Math.max(6,Math.min(W-l.w-6,x-l.w/2)), pd=placeLabel.pad||4, r=[lx-pd,y-l.dy-pd,lx+l.w+pd,y-l.dy+28+pd];   // where it is really drawn (kept on screen)
   // a label that is hidden needs 8 px more room to appear, so labels near each other don't keep swapping as the map moves
   const ex=l.on?0:8; if(placed.some(p=>!(r[2]+ex<p[0]||r[0]-ex>p[2]||r[3]+ex<p[1]||r[1]-ex>p[3]))) return false;
-  placed.push(r); l.el.style.transform=`translate3d(${Math.max(6,Math.min(W-l.w-6,x-l.w/2)).toFixed(2)}px,${(y-l.dy).toFixed(2)}px,0)`; return true;   // sub-pixel, so labels glide with the map instead of jumping a pixel at a time
+  placed.push(r); l.el.style.transform=`translate3d(${lx.toFixed(2)}px,${(y-l.dy).toFixed(2)}px,0)`; return true;   // sub-pixel, so labels glide with the map instead of jumping a pixel at a time
 }
 function setVis(l,vis){ if(vis!==l.on){ l.el.classList.toggle('show',vis); l.on=vis; if(!vis) setTimeout(()=>{ if(!l.on) l.el.style.transform='translate(-9999px,0)'; },260); } }
+// screen areas taken by the title, search, buttons and cards: labels keep clear of them (measured twice a second, not every frame)
+let uiRects=[], uiT=0;
+function uiBoxes(now){ if(now-uiT<500) return uiRects; uiT=now; uiRects=[];
+  for(const el of document.querySelectorAll('#title,#sbox,#chips,#viewCtl .pill,#dock .pill,#card.open,#dirPanel,#skyPanel.open,#layPop.open,#twinPop.open,#msBar,#tourBar')){ const r=el.getBoundingClientRect(); if(r.width&&r.height) uiRects.push([r.left-2,r.top-2,r.right+2,r.bottom+2]); }
+  return uiRects; }
 function updateLabels(){
   if(!labelsOn) return;
-  const W=innerWidth,H=innerHeight, placed=[];
+  const W=innerWidth,H=innerHeight, placed=wk.on?[]:uiBoxes(performance.now()).slice();
   let shown=0; const cd=lblCamD=camera.position.distanceTo(controls.target), MAX=isCoarse?(cd>900?9:14):(cd>900?18:28), PAD=isCoarse?10:6;
   if(spotsOn){ placeLabel.pad=PAD;
     const act=pins.filter(p=>p.on), R=Math.max(110,Math.min(260,cd*0.16));

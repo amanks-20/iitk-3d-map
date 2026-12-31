@@ -65,7 +65,8 @@ function applyLights(n){
   wallMat.emissive.copy(winWarm).multiplyScalar(k*1.35);
   headMat.color.copy(C('#9aa0a6')).lerp(C('#fff1c9').multiplyScalar(3.2),k);
   poolMat.opacity=k*0.6; lampGlow.material.opacity=k*0.85;
-  bloom.strength=liteLvl?0:k*0.85; CATU.uSelf.value=n*0.14; CATU.uDim.value=n; nightHooks.forEach(f=>f(n,k));  // uSelf: buildings keep a hint of their own colour at night aoMat.opacity=0.62-0.2*n;
+  bloom.strength=liteLvl?0:k*0.85; CATU.uSelf.value=n*0.14; CATU.uDim.value=n; nightHooks.forEach(f=>f(n,k));  // uSelf: buildings keep a hint of their own colour at night
+  aoMat.opacity=0.62-0.2*n;
 }
 let sunAlt=0;
 function applyAtmos(){
@@ -77,10 +78,10 @@ function applyAtmos(){
   skyU.glow.value.copy(L.glow); skyU.glowAmt.value=L.ga*(1-w.gray*.85);
   skyU.haze.value=w.haze;
   scene.fog.color.copy(skyU.hor.value);
-  hemi.color.copy(L.hs).lerp(gray,w.gray*.5); hemi.groundColor.copy(L.hg); hemi.intensity=L.hi*w.hemi;
+  hemi.color.copy(L.hs).lerp(gray,w.gray*.5); hemi.groundColor.copy(L.hg); hemi.intensity=L.hi*w.hemi*(1+1.1*THREE.MathUtils.smoothstep(-e,2,9));   // extra sky light at night, so roads, lawns and trees stay readable
   const sd=dirFrom(e,sp.az); skyU.sunDir.value.copy(sd); skyU.sunCol.value.copy(L.sc); skyU.sunVis.value=L.sv*(1-w.gray*.92);
   if(e>-3) LIGHT_DIR.copy(dirFrom(Math.max(e,9),sp.az)); else LIGHT_DIR.copy(MOON_DIR);
-  sun.color.copy(L.sc); sun.intensity=L.si*(e>-3?w.sun:(1-w.gray*.7));
+  sun.color.copy(L.sc); sun.intensity=L.si*(e>-3?w.sun:(1-w.gray*.7)*(1+.9*THREE.MathUtils.smoothstep(-e,3,9)));
   renderer.toneMappingExposure=L.ex*(1-w.rain*.08);
   const n=THREE.MathUtils.smoothstep(-e,-3,7);
   const nEff=Math.max(n,w.rain*.42+w.gray*.12*(1-n));

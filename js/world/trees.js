@@ -7,6 +7,9 @@ const denAt=(x,z)=>{ const i=(toPx(z)|0)*OCC+(toPx(x)|0); if(i<0||i>=OCC*OCC) re
 // --- trees
 const trees=[]; // [x,z,type,scale,colorIdx]
 const MAXT=isCoarse?11000:24000;
+const MEAS=measuredTrees(MAXT);   // measured from satellite data (js/twin/foliage.js); if missing, trees are placed by the rules below
+if(MEAS) for(const t of MEAS) trees.push(t);
+else {
 for(const v of vehicular){
   if(v.t==='runway'||v.t==='taxiway') continue;
   const avenueCone = hash2(v.pts[0][0]|0,v.pts[0][1]|0)<0.45;
@@ -33,55 +36,61 @@ for(const v of vehicular){
     trees.push([px,pz,type,rr(0.7,1.25)]);
   }
 }
+}
 // shuffle-trim to budget (keep avenue trees first)
 for(const t of (data.trees||[])) if(!occAt(t[0],t[1])) trees.unshift([t[0],t[1],0,rr(1.1,1.35)]);
 if(trees.length>MAXT){ const keep=trees.splice(0,0); for(let i=trees.length-1;i>0;i--){ const j=(R()*(i+1))|0; [trees[i],trees[j]]=[trees[j],trees[i]]; } trees.length=MAXT; }
 keepTreesClear(trees,bushes);   // move trees and bushes off buildings and paving (js/world/clearance.js)
 
 {
-  const geoms=[
-    new THREE.IcosahedronGeometry(1,0),
-    (()=>{ const g=new THREE.ConeGeometry(1,1,7,1); g.translate(0,0.5,0); return g; })(),
-    new THREE.DodecahedronGeometry(1,0)
-  ];
-  const counts=[0,0,0]; for(const t of trees) counts[t[2]]++;
-  const leafMat=new THREE.MeshLambertMaterial({flatShading:true});
+  const LEAF_NOISE=`float lh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+    float leafN(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(lh(i),lh(i+vec3(1,0,0)),f.x),mix(lh(i+vec3(0,1,0)),lh(i+vec3(1,1,0)),f.x),f.y),mix(mix(lh(i+vec3(0,0,1)),lh(i+vec3(1,0,1)),f.x),mix(lh(i+vec3(0,1,1)),lh(i+vec3(1,1,1)),f.x),f.y),f.z); }\n`;
+  const leafMat=new THREE.MeshLambertMaterial({vertexColors:true});
   leafMat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{uLeafMul:SEA.leafMul,uTurn:SEA.turn,uTurnA:SEA.turnA,uTurnB:SEA.turnB,uBloom:SEA.bloom});
-    sh.vertexShader='varying float vRnd;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    sh.vertexShader='varying float vRnd; varying vec3 vLf;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vLf=transformed*4.; vLf+=color*3.;
       #ifdef USE_INSTANCING
         vRnd=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453);
       #else
         vRnd=.5;
       #endif`);
-    sh.fragmentShader='varying float vRnd; uniform vec3 uLeafMul,uTurnA,uTurnB; uniform float uTurn,uBloom;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    sh.fragmentShader=LEAF_NOISE+'varying float vRnd; varying vec3 vLf; uniform vec3 uLeafMul,uTurnA,uTurnB; uniform float uTurn,uBloom;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       { float isG=step(diffuseColor.r*1.25,diffuseColor.g);
         diffuseColor.rgb*=mix(vec3(1.),uLeafMul,isG);
         if(isG>.5&&vRnd<uTurn) diffuseColor.rgb=mix(uTurnA,uTurnB,fract(vRnd*17.3))*(.75+.45*fract(vRnd*29.7));
-        else if(isG>.5&&vRnd>1.-uBloom) diffuseColor.rgb=fract(vRnd*31.1)<.62?vec3(.72,.09,.03):vec3(.86,.58,.02); }`); };
-  const meshes=geoms.map((g,i)=>{ const m=new THREE.InstancedMesh(g,leafMat,Math.max(1,counts[i])); m.castShadow=true; m.receiveShadow=true; m.count=0; scene.add(m); return m; });
-  const trunkG=new THREE.CylinderGeometry(0.22,0.34,1,5); trunkG.translate(0,0.5,0);
-  const trunks=new THREE.InstancedMesh(trunkG,new THREE.MeshLambertMaterial({color:0x6b4a32,flatShading:true}),trees.length); trunks.castShadow=true; trunks.count=0; scene.add(trunks);
+        else if(isG>.5&&vRnd>1.-uBloom*.55) diffuseColor.rgb=fract(vRnd*31.1)<.62?vec3(.72,.09,.03):vec3(.86,.58,.02);
+        float fw=max(length(fwidth(vLf)),1e-4), nz=.5; if(fw<.5) nz=leafN(vLf*2.3+vRnd*40.)*.6+leafN(vLf*6.1+vRnd*17.)*.4;       // leaf clumps up close, fading out before they could shimmer
+        diffuseColor.rgb*=mix(1.,.5+nz*1.0,1.-smoothstep(.12,.5,fw)); if(fw<1.4) diffuseColor.rgb*=mix(1.,.8+.4*leafN(vLf*.9+vRnd*70.),1.-smoothstep(.5,1.4,fw));
+        if(isG>.5) diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.78)*vec3(.94,.93,.9);          // campus greens are dustier than a paintbox
+        }`); };
+  const trunkG=new THREE.CylinderGeometry(0.22,0.34,1,6); trunkG.translate(0,0.5,0);
+  const trunkMat=new THREE.MeshLambertMaterial({color:0x6b5340});
+  const cells=new Map(); for(const t of trees){ const cx=Math.floor(t[0]/TREE_CELL), cz=Math.floor(t[1]/TREE_CELL), k=cx+','+cz; let c=cells.get(k); if(!c) cells.set(k,c={x:(cx+.5)*TREE_CELL,z:(cz+.5)*TREE_CELL,n:[0,0,0],list:[],lv:2}); c.n[t[2]]++; c.list.push(t); }
   const BLOOM=['#d9462b','#e2552c','#ea6a2e','#f0c419','#e9b820'].map(C);
   const greens=['#3f7d3a','#4b8a3c','#5a9643','#356f37','#6aa34a','#4f8f4a','#2f6a3a','#78a845'].map(C);
   const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(), S=new THREE.Vector3(), P=new THREE.Vector3(), col=new THREE.Color();
-  for(const [x,z,type,s] of trees){
-    const m=meshes[type]; let th, sx, sy;
+  for(const cell of cells.values()){
+  cell.crowns=cell.n.map((n,t)=>{ if(!n) return null; const m=new THREE.InstancedMesh(treeGeo[t][2],leafMat,n); m.castShadow=m.receiveShadow=true; m.count=0; scene.add(m); return m; });
+  const trunks=cell.trunk=new THREE.InstancedMesh(trunkG,trunkMat,cell.list.length); trunks.castShadow=true; trunks.count=0; scene.add(trunks); treeCells.push(cell);
+  for(const [x,z,type,s,,mh,mc] of cell.list){
+    const m=cell.crowns[type]; let th, sx, sy;
     if(type===0){ th=2.2*s; sx=3.4*s; sy=3.0*s; }
     else if(type===1){ th=1.0*s; sx=1.6*s; sy=10.5*s; }
     else { th=1.8*s; sx=2.6*s; sy=2.6*s; }
+    if(mh){ sx=mc*(type===1?1.05:1.18); th=type===1?mh*.1:Math.min(mh*.34,3.4); sy=type===1?mh*.45:(mh-th)/1.62; }    // measured height and crown
+    const cy=mh?(type===1?th+sy:mh-sy):type===1?th+sy*.45:th+sy*0.78; if(!mh&&type===1) sy*=.5;
     E.set(rr(-.12,.12),R()*Math.PI*2,rr(-.12,.12)); Q.setFromEuler(E);
-    P.set(x, type===1?th:th+sy*0.78, z); S.set(sx,sy,sx);
+    P.set(x,cy,z); S.set(sx,sy,sx);
     M.compose(P,Q,S); m.setMatrixAt(m.count,M);
     col.copy(greens[(R()*greens.length)|0]).offsetHSL(rr(-.015,.015),rr(-.05,.05),rr(-.04,.04)); if(type===1) col.multiplyScalar(0.82);
     if(type===0 && R()<0.045) col.copy(BLOOM[(R()*BLOOM.length)|0]).offsetHSL(0,0,rr(-.05,.03));
     ac.fillStyle='rgba(255,255,255,.45)'; ac.beginPath(); ac.arc(toAo(x),toAo(z),Math.max(1.2,sx*0.75*AON/(2*EXT)),0,7); ac.fill();
     m.setColorAt(m.count,col); m.count++;
-    E.set(0,R()*6,0); Q.setFromEuler(E); P.set(x,0,z); S.set(s,th+ (type===1?0.5:sy*0.3),s); M.compose(P,Q,S); trunks.setMatrixAt(trunks.count++,M);
+    E.set(0,R()*6,0); Q.setFromEuler(E); P.set(x,0,z); { const tw=mh?Math.min(1.6,.45+mh*.055):s; S.set(tw,Math.max(.6,cy-(type===0?sy*.3:sy*.5)),tw); } M.compose(P,Q,S); trunks.setMatrixAt(trunks.count++,M);
   }
-  meshes.forEach(m=>{ m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; m.computeBoundingSphere(); });
-  trunks.computeBoundingSphere();
+  cell.crowns.forEach(m=>{ if(m) m.computeBoundingSphere(); }); trunks.computeBoundingSphere(); }
   // bushes
-  const bm=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),leafMat,Math.max(1,bushes.length));
+  const bm=new THREE.InstancedMesh(treeGeo[2][isCoarse?2:1],leafMat,Math.max(1,bushes.length));
   const bg=['#3c7a33','#4c8a37','#5c9a3e','#447f3a','#6a9f45'].map(C);
   bushes.forEach((b,i)=>{ E.set(0,R()*6,0); Q.setFromEuler(E); P.set(b[0],b[2]*0.5+(b[3]||0),b[1]); S.set(b[2]*1.3,b[2]*0.85,b[2]*1.3); M.compose(P,Q,S); bm.setMatrixAt(i,M);
     col.copy(bg[(R()*bg.length)|0]); if(R()<0.04) col.copy(BLOOM[(R()*BLOOM.length)|0]); bm.setColorAt(i,col); });

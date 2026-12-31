@@ -13,6 +13,7 @@ function watchPerf(now,gap){ if(liteLvl>=2||now<perf.t0||document.hidden||gap>10
   if(!perf.n) perf.w0=now; perf.n++; if(gap>55) perf.slow++;
   if(perf.n>=90||(now-perf.w0>6000&&perf.n>=8)){ if(perf.slow/perf.n>0.6) setLite(liteLvl+1); perf.n=perf.slow=0; } }
 try{ localStorage.removeItem('iitk3d.lite'); const sv=+sessionStorage.getItem('iitk3d.lite')||0; const q=new URLSearchParams(location.search).get('lite'); const lv=q!=null?(+q||0):sv; if(q==='0'){ sessionStorage.removeItem('iitk3d.lite'); perf.t0=1e12; } if(lv) setLite(Math.min(2,lv),true); }catch(e){}
+let shadowT=-1e9;
 function frame(now){
   requestAnimationFrame(frame);
   if(now-lastRender<FRAME_MS && !dirty) return;
@@ -29,13 +30,13 @@ function frame(now){
   if(wk.on){ stepWalk(dt,now); dirty=true; }
   else if(guide){ stepGuide(now,dt); controls.update(); }
   else {
-    if(!angleLock && !flat2D && !controls.autoRotate && !fly && !focusLbl && !catFilter && !routeMesh.visible && now-idleT>30000){ controls.autoRotate=true; controls.autoRotateSpeed=0.25; }
+    if(!lessMotion && !angleLock && !flat2D && !controls.autoRotate && !fly && !focusLbl && !catFilter && !routeMesh.visible && now-idleT>30000){ controls.autoRotate=true; controls.autoRotateSpeed=0.25; }
     controls.update(); if(controls.autoRotate) dirty=true;
     clampTarget();
   }
-  if(dirty) shadowDirty=true;
+  stepTrees(now); if(dirty) shadowDirty=true;
   updateSun();
-  if(shadowDirty){ renderer.shadowMap.needsUpdate=true; shadowDirty=false; }
+  if(shadowDirty&&now-shadowT>(camDist<220?40:110)){ renderer.shadowMap.needsUpdate=true; shadowDirty=false; shadowT=now; }   // shadows stay correct while the camera moves, so they need not be redrawn every frame
   // ambient animation
   CLU.uDrift.value=t*4.5; CLU.uN.value=wxCur.clouds; clouds.visible=wxCur.clouds>0.3;
   rainLines.visible=wxCur.rain>0.02; if(rainLines.visible){ const ru=rainMat.uniforms; ru.uA.value=wxCur.rain*.42;
@@ -51,7 +52,7 @@ function frame(now){
   updateLabels(); stepNav(now); stepPins();
   dirty=false; lastRender=now;
 }
-renderer.shadowMap.autoUpdate=false;
+renderer.shadowMap.autoUpdate=false; stepTrees(0,true);
 applyAtmos();
 // draw the first picture while the loading screen is still up: this compiles every shader now, so the first real frame
 // isn't a multi-second freeze (on phones that freeze used to swallow the opening zoom-in)
@@ -63,7 +64,7 @@ requestAnimationFrame(frame);
 flyTo(HOME_T,HOME_OFF,3200); const homeFly=fly;
 requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(fly===homeFly) fly.t0=performance.now(); }));
 T_.ready=performance.now(); window.__ready=true;
-window.__api={startGuide:(m)=>startGuide(m),guide:()=>guide&&{s:guide.s,total:guide.total,i:guide.i},set2D:(...q)=>set2D(...q),lite:()=>liteLvl,setLayer:(...a)=>setLayer(...a),NAV,CLOSED,isClosed,choose,dFrom,dTo,searchItems,runNav,nav,flyTo,camera,controls,THREE,kick,scene,sky,clouds,skyU,agents,lifeM,carNet,enterWalk,exitWalk,setCat,wk,labels,
+window.__api={setTwin:(...a)=>setTwin(...a),navOpt,bInfo,trees,treeCells,renderer,shadeSun:()=>shadeSun(),shadeAt,buildingAt,measure:MEASURE,startGuide:(m)=>startGuide(m),guide:()=>guide&&{s:guide.s,total:guide.total,i:guide.i},set2D:(...q)=>set2D(...q),lite:()=>liteLvl,setLayer:(...a)=>setLayer(...a),NAV,CLOSED,isClosed,choose,dFrom,dTo,searchItems,runNav,nav,flyTo,camera,controls,THREE,kick,scene,sky,clouds,skyU,agents,lifeM,carNet,enterWalk,exitWalk,setCat,wk,labels,
   setTime:(h)=>{ live=false; timeAnim=null; simMs=istDay0(simMs)+h*3600000; atmosDirty=true; },
   setWeather:(w)=>{ weather=w; Object.assign(wxCur,{...WX[w],gc:C(WX[w].gc),cc:C(WX[w].cc)}); atmosDirty=true; },
   setSeason:(s)=>{ seasonMode=s; const S=SEASONS[curSeason()]; SEA.grassMul.value.set(...S.gm); SEA.leafMul.value.set(...S.lm); SEA.dry.value=S.dry; SEA.turn.value=S.turn; SEA.bloom.value=S.bloom; SEA.turnA.value.set(S.ta); SEA.turnB.value.set(S.tb); atmosDirty=true; },

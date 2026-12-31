@@ -1,7 +1,11 @@
 // Renderer, camera, lights, sky dome, stars and moon.
 /* ---------------- renderer / scene ---------------- */
 const canvas=document.getElementById('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+let renderer; try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'}); }
+catch(e){ throw Object.assign(new Error('WebGL is not available: '+e.message),{noWebGL:true}); }   // js/main.js shows a clear message
+// the phone or graphics driver took the 3D context away (happens after long background time): offer a reload instead of a frozen picture
+canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); const L=document.getElementById('loader'); L.className='fail'; lmsg.textContent='The 3D view was paused by your device.';
+  if(!L.querySelector('button')){ const b=document.createElement('button'); b.textContent='Reload map'; b.onclick=()=>location.reload(); L.appendChild(b); } });
 const DPR=Math.min(devicePixelRatio, isCoarse?1.75:2);
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth,innerHeight);

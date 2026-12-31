@@ -47,8 +47,12 @@ function closeCard(){ cardEl.classList.remove('open'); cardPl=null; if(typeof pi
 function cardShell(title,kind,body){ if(typeof pinMk!=='undefined'&&!(cardPl&&cardPl.pin)) pinMk.visible=false; cardEl.innerHTML=`<div class="c-head"><div><h2>${esc(title)}</h2><div class="c-kind">${kind}</div></div><button class="c-x" aria-label="Close">×</button></div><div class="c-body">${body}</div>`;
   cardEl.classList.add('open'); cardEl.querySelector('.c-body').scrollTop=0; closeLay(); }
 const kvRows=rows=>{ const r=rows.filter(x=>x[1]); return r.length?`<dl class="c-kv">${r.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''; };
-const link=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t||u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,38))}</a>`;
+const link=(u,t)=>{ u=String(u||'').trim(); const tx=esc(t||u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,38));
+  return /^(https?|mailto|tel):/i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${tx}</a>`:tx; };   // only safe kinds of address become links
 const acts=(pl,extra='')=>`<div class="c-acts"><button class="pri" data-act="go">${IC.go}Directions</button><button data-act="from">${IC.from}Start here</button>${extra}<button data-act="share" title="Copy link">${IC.share}</button></div>`;
+// ---- what the map knows about a building, and where each number comes from
+function buildingFacts(b){ if(!b) return []; const s=STOREY_SRC[b.src]||STOREY_SRC.type;
+  return [['Storeys',b.src==='model'?'Modelled by hand':`${b.floors} <span class="c-src2"><i style="background:${s[1]}"></i>${s[0]}</span>`],['Height',b.src==='model'?'':`about ${Math.round(b.H)} m`],['Footprint',`${Math.round(b.area/10)*10} m²`]]; }
 function showPlaceCard(pl){
   cardPl=pl; const inf=infoFor(pl)||{}; const st=openState(inf.h);
   const util=pl.util?UT[pl.util]:null;
@@ -61,7 +65,7 @@ function showPlaceCard(pl){
     kvRows([['Hours',inf.h?(st?`<span class="${st.open?'c-open':'c-closed'}">${st.txt}</span><br>`:'')+esc(inf.h):''],
       ['Phone',inf.ph?`<a href="tel:${esc(inf.ph.replace(/\s/g,''))}">${esc(inf.ph)}</a>`:''],['Website',inf.web?link(inf.web):''],
       ['Access',wc||''],['Floor',!pl.sub&&inf.lv!=null&&inf.lv!==''?esc(String(inf.lv)):''],['Cuisine',inf.cu?esc(titleCase(inf.cu.replace(/;/g,', '))):''],
-      ['Run by',inf.op?esc(inf.op):''],['Note',inf.ds?esc(inf.ds):'']])+
+      ['Run by',inf.op?esc(inf.op):''],['Note',inf.ds?esc(inf.ds):''],...(util||pl.kind==='feat'?[]:buildingFacts(buildingAt(pl.x,pl.z)))])+
     (pl.people?`<div class="c-sec">Faculty offices here</div><div class="c-list">${pl.people.slice(0,40).map((p,i)=>`<div data-person="${i}">${esc(p.n)}<small>${esc(p.d.slice(0,24))}</small></div>`).join('')}</div>`:'')+
     (inside.length?`<div class="c-sec">Also in this building</div><div class="c-list">${inside.map((l,i)=>`<div data-inside="${i}"><i style="width:7px;height:7px;border-radius:50%;background:${CATCOL[l.cat]||CATCOL.civic}"></i>${esc(l.name)}</div>`).join('')}</div>`:'')+
     `<p class="c-src">${inf.osm?`Details from ${link('https://www.openstreetmap.org/'+inf.osm,'OpenStreetMap')}`:'Map data from OpenStreetMap'}</p>`;
@@ -87,7 +91,7 @@ cardEl.addEventListener('click',e=>{
     else if(act==='bld'&&pl){ openPlace(pl,true); }
     return; }
   const ins=e.target.closest('[data-inside]'); if(ins){ openPlace(cardEl._inside[+ins.dataset.inside],true); return; }
-  const pe=e.target.closest('[data-person]'); if(pe&&cardPl&&cardPl.people){ const p=cardPl.people[+pe.dataset.person]; showPersonCard(p); setURL({place:p.n}); }
+  const pe=e.target.closest('[data-person]'); if(pe&&cardPl&&cardPl.people){ const p=cardPl.people[+pe.dataset.person]; showPersonCard(p); personURL(p); }
 });
 function flyToPl(pl){ const dist=THREE.MathUtils.clamp((pl.size||30)*3.2+170,220,620); flyTo(new THREE.Vector3(pl.x,0,pl.z),HOME_OFF.clone().normalize().multiplyScalar(dist),1700); idleT=performance.now(); }
 function openPlace(pl,fly){ if(wk.on) exitWalk(true); if(catFilter&&pl.cat!==catFilter) setCat('all',false);
@@ -112,7 +116,7 @@ function placeAtPoint(x,z,b){ let l=null;
     if(x<mx||x>Mx||z<mz||z>Mz) continue; const ring=toPts(r); if(!pip(x,z,ring)) continue;
     let q2=null,d2=Math.max(Mx-mx,Mz-mz)*0.8; for(const q of cardLabels){ const d=Math.hypot(q.x-x,q.z-z); if(d<d2&&(pip(q.x,q.z,ring)||Math.hypot(q.x-(mx+Mx)/2,q.z-(mz+Mz)/2)<30)){ d2=d; q2=q; } } if(q2) return q2; }
   let nr=null,nd=1e9,ns=1e9; for(const q of cardLabels){ if(q.kind) continue; const d=Math.hypot(q.x-x,q.z-z), sc=d-Math.min(40,(q.size||0)*0.5); if(sc<ns){ ns=sc; nd=d; nr=q; } }
-  return {pin:true,x,z,bld:!!b,near:nr,nearD:nd,name:b?(nr&&nd<120?'Building near '+nr.name:'Building'):(nr&&nd<200?'Near '+nr.name:'Dropped pin'),cat:'civic'}; }
+  return {pin:true,x,z,bld:!!b,b,near:nr,nearD:nd,name:b?(nr&&nd<120?'Building near '+nr.name:'Building'):(nr&&nd<200?'Near '+nr.name:'Dropped pin'),cat:'civic'}; }
 const toLL=(x,z)=>[26.5134-z/110540, 80.2347+x/(Math.cos(26.5134*Math.PI/180)*111320)];
 const pinMk=(()=>{ const g=new THREE.Group(), m=new THREE.MeshBasicMaterial({color:0xe0262f}); const h=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,12),m); h.position.y=9; const c=new THREE.Mesh(new THREE.ConeGeometry(1.5,7,16),m); c.rotation.x=Math.PI; c.position.y=4.6;
   const d=new THREE.Mesh(new THREE.SphereGeometry(0.9,12,8),new THREE.MeshBasicMaterial({color:0xffffff})); d.position.set(0,9,0); d.scale.setScalar(1); const r=new THREE.Mesh(new THREE.RingGeometry(1.2,2.4,24),new THREE.MeshBasicMaterial({color:0xe0262f,transparent:true,opacity:0.45,side:THREE.DoubleSide,depthWrite:false})); r.rotation.x=-Math.PI/2; r.position.y=0.25;
@@ -120,7 +124,7 @@ const pinMk=(()=>{ const g=new THREE.Group(), m=new THREE.MeshBasicMaterial({col
 function showPinCard(pl){ cardPl=pl; pinMk.position.set(pl.x,0,pl.z); pinMk.visible=true; const [la,lo]=toLL(pl.x,pl.z), ll=la.toFixed(5)+', '+lo.toFixed(5), rd=nearestRoad?nearestRoad(pl.x,pl.z,60):null;
   const body=acts(pl,`<button data-act="walk">${IC.walk}Walk here</button>`)+
     kvRows([['Coordinates',`<span style="user-select:all">${ll}</span>`],['Road',rd&&rd.n?esc(rd.n)+(rd.d>4?` <span style="color:var(--ink2)">(${Math.round(rd.d)} m away)</span>`:''):''],
-      ['Nearby',pl.near?`${esc(pl.near.name)} <span style="color:var(--ink2)">(${Math.round(pl.nearD)} m)</span>`:''],
+      ...buildingFacts(pl.b),['Nearby',pl.near?`${esc(pl.near.name)} <span style="color:var(--ink2)">(${Math.round(pl.nearD)} m)</span>`:''],
       ['Maps',link('https://www.google.com/maps?q='+la.toFixed(6)+','+lo.toFixed(6),'Open in Google Maps')]])+
     `<p class="c-src">Double-tap anywhere on the map to get its location</p>`;
   cardShell(pl.name,`<i style="background:#e0262f"></i>${pl.bld?'Building':'Location'}`,body); setFocus(null); setURL({pin:pl.x.toFixed(1)+','+pl.z.toFixed(1)}); }
@@ -133,6 +137,7 @@ const _gp=new THREE.Plane(new THREE.Vector3(0,1,0),0), _gv=new THREE.Vector3();
 canvas.addEventListener('pointerdown',e=>{ tapD={x:e.clientX,y:e.clientY,t:performance.now()}; });
 canvas.addEventListener('pointerup',e=>{ if(!tapD||wk.on) return; const moved=Math.hypot(e.clientX-tapD.x,e.clientY-tapD.y), dt=performance.now()-tapD.t; tapD=null;
   if(moved>7||dt>450) return;
+  if(measureTap(e)) return;
   _ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(_ndc,camera);
   const now2=performance.now();
   if(lastTap&&now2-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){ lastTap=null;
@@ -151,5 +156,6 @@ canvas.addEventListener('pointerup',e=>{ if(!tapD||wk.on) return; const moved=Ma
   if(b.name){ const k=nrm(b.name); l=cardLabels.find(q=>nrm(q.name)===k)||null; }
   if(!l) l=cardLabels.find(q=>Math.abs(q.x-b.cx)<160&&Math.abs(q.z-b.cz)<160&&pip(q.x,q.z,b.outer))||null;
   if(!l&&b.name){ const hm2=b.name.match(/^(Hall \d+)\b/); const nm=hm2?hm2[1]:b.name; l=cardLabels.find(q=>q.name===nm)||{name:nm,x:b.cx,z:b.cz,y:b.H+2,size:Math.sqrt(b.area),cat:b.cat||'civic'}; }
-  if(!l){ closeCard(); setFocus(null); return; }
+  if(!l){ let nr=null,nd=1e9; for(const q of cardLabels){ if(q.kind) continue; const d=Math.hypot(q.x-b.cx,q.z-b.cz); if(d<nd){ nd=d; nr=q; } }     // no name on the map: still show what is known
+    showPinCard({pin:true,x:b.cx,z:b.cz,bld:true,b,near:nr,nearD:nd,name:nr&&nd<150?'Building near '+nr.name:'Unnamed building',cat:'civic'}); return; }
   openPlace(l,false); });

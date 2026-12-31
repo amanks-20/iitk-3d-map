@@ -14,6 +14,7 @@ function vnoise(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi
   return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
 function fbm(x,y){ return vnoise(x,y)*.55+vnoise(x*2.1+7,y*2.1+3)*.3+vnoise(x*4.3+1,y*4.3+9)*.15; }
 const C = h => new THREE.Color(h);
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;   // the visitor's system asks for less animation
 const isCoarse = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth,innerHeight) < 600;
 
 class Geo { // non-indexed geometry builder

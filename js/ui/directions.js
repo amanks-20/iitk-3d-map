@@ -43,33 +43,38 @@ const NAV=(()=>{
 })();
 const SPD={walk:t=>t==='steps'?0.55:t==='corridor'?1.15:1.3, cycle:t=>t==='steps'?0.45:t==='corridor'?0.9:(t==='footway'||t==='path'||t==='pedestrian'||t==='crossing')?2.6:t==='track'?2.8:4.2};
 let navMode='walk';
-const cost=(e)=>e.d/SPD[navMode](e.ty);
+const secs=e=>e.d/SPD[navMode](e.ty);                                   // real time along an edge
+const shadeOn=()=>navOpt.shade&&SH.up;
+const cost=(e,from)=>secs(e)*(shadeOn()?1+1.6*(1-edgeShade(e,from)):1);   // what the route finder minimises: sunny metres count up to 2.6 times
+const noGo=e=>navOpt.nosteps&&e.ty==='steps';
 function navSnap(x,z){ let best=null;
-  for(const e of NAV.edges){ if(e.ty==='corridor') continue; const A=NAV.nodes[e.a], B=NAV.nodes[e.b]; const dx=B[0]-A[0], dz=B[1]-A[1], L2=dx*dx+dz*dz||1;
+  for(const e of NAV.edges){ if(e.ty==='corridor'||noGo(e)) continue; const A=NAV.nodes[e.a], B=NAV.nodes[e.b]; const dx=B[0]-A[0], dz=B[1]-A[1], L2=dx*dx+dz*dz||1;
     const t=THREE.MathUtils.clamp(((x-A[0])*dx+(z-A[1])*dz)/L2,0,1), px=A[0]+dx*t, pz=A[1]+dz*t, d=Math.hypot(x-px,z-pz);
     if((!best||d<best.d)&&!crossesNoEntry(x,z,px,pz)) best={e,t,px,pz,d}; }
   return best; }
 function navRoute(fx,fz,tx,tz){
   const sA=navSnap(fx,fz), sB=navSnap(tx,tz); if(!sA||!sB) return null;
-  const N=NAV.nodes.length, dist=new Float64Array(N).fill(Infinity), prev=new Int32Array(N).fill(-2), pnm=new Array(N);
+  const N=NAV.nodes.length, dist=new Float64Array(N).fill(Infinity), prev=new Int32Array(N).fill(-2), pnm=new Array(N), tm=new Float64Array(N);
   const H=[]; const push=(d,i)=>{ H.push([d,i]); let k=H.length-1; while(k){ const p=(k-1)>>1; if(H[p][0]<=H[k][0]) break; [H[p],H[k]]=[H[k],H[p]]; k=p; } };
   const pop=()=>{ const top=H[0], last=H.pop(); if(H.length){ H[0]=last; let k=0; for(;;){ const l=2*k+1,r=l+1; let m=k; if(l<H.length&&H[l][0]<H[m][0]) m=l; if(r<H.length&&H[r][0]<H[m][0]) m=r; if(m===k) break; [H[m],H[k]]=[H[k],H[m]]; k=m; } } return top; };
-  const ea=sA.e, ca0=cost(ea); dist[ea.a]=sA.t*ca0; prev[ea.a]=-1; pnm[ea.a]=ea.nm; push(dist[ea.a],ea.a);
-  if((1-sA.t)*ca0<dist[ea.b]){ dist[ea.b]=(1-sA.t)*ca0; prev[ea.b]=-1; pnm[ea.b]=ea.nm; push(dist[ea.b],ea.b); }
+  const ea=sA.e, ca0=cost(ea); dist[ea.a]=sA.t*ca0; tm[ea.a]=sA.t*secs(ea); prev[ea.a]=-1; pnm[ea.a]=ea.nm; push(dist[ea.a],ea.a);
+  if((1-sA.t)*ca0<dist[ea.b]){ dist[ea.b]=(1-sA.t)*ca0; tm[ea.b]=(1-sA.t)*secs(ea); prev[ea.b]=-1; pnm[ea.b]=ea.nm; push(dist[ea.b],ea.b); }
   while(H.length){ const [d,i]=pop(); if(d>dist[i]) continue;
-    for(const e of NAV.adj[i]){ const nd=d+cost(e); if(nd<dist[e.to]){ dist[e.to]=nd; prev[e.to]=i; pnm[e.to]=e.nm; push(nd,e.to); } } }
+    for(const e of NAV.adj[i]){ if(noGo(e)) continue; const nd=d+cost(e,i); if(nd<dist[e.to]){ dist[e.to]=nd; tm[e.to]=tm[i]+secs(e); prev[e.to]=i; pnm[e.to]=e.nm; push(nd,e.to); } } }
   const eb=sB.e, cbE=cost(eb); let end, tot;
   const ca=dist[eb.a]+sB.t*cbE, cb=dist[eb.b]+(1-sB.t)*cbE; if(ca<=cb){ end=eb.a; tot=ca; } else { end=eb.b; tot=cb; }
+  if(!isFinite(tot)&&ea!==eb) return null;
+  let time=ca<=cb?tm[end]+sB.t*secs(eb):tm[end]+(1-sB.t)*secs(eb);
   const pts=[], nms=[], deg=[];
   const add=(x,z,nm,dg)=>{ const L=pts[pts.length-1]; if(L&&Math.hypot(L[0]-x,L[1]-z)<0.3) return; pts.push([x,z]); nms.push(nm); deg.push(dg); };
-  if(ea===eb && Math.abs(sA.t-sB.t)*ca0<=tot){ add(fx,fz,ea.nm,2); add(sA.px,sA.pz,ea.nm,2); add(sB.px,sB.pz,ea.nm,2); }
+  if(ea===eb && Math.abs(sA.t-sB.t)*ca0<=tot){ time=Math.abs(sA.t-sB.t)*secs(ea); add(fx,fz,ea.nm,2); add(sA.px,sA.pz,ea.nm,2); add(sB.px,sB.pz,ea.nm,2); }
   else { const chain=[]; for(let i=end;i>=0;i=prev[i]) chain.push(i); chain.reverse();
     add(fx,fz,ea.nm,2); add(sA.px,sA.pz,pnm[chain[0]],2);
     for(let k=0;k<chain.length;k++){ const i=chain[k]; add(NAV.nodes[i][0],NAV.nodes[i][1],k+1<chain.length?pnm[chain[k+1]]:eb.nm,NAV.adj[i].length); }
     add(sB.px,sB.pz,eb.nm,2); }
   add(tx,tz,null,2);
-  const sec=tot+(sA.d+sB.d)/1.3;
-  return {pts,nms,deg,sB,sec};
+  const sec=time+(sA.d+sB.d)/1.3;
+  return {pts,nms,deg,sB,sec,tot};
 }
 const fmtD=m=>m<95?Math.max(5,Math.round(m/5)*5)+' m':m<995?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
 const fmtT=min=>min<60?Math.max(1,Math.round(min))+' min':Math.floor(min/60)+' h '+Math.round(min%60)+' min';
@@ -184,7 +189,7 @@ function navRouteGated(F,T){
   for(const a of (fg||[null])) for(const b of (tg||[null])){
     const R=navRoute(a?a.x:F.x,a?a.z:F.z,b?b.x:T.x,b?b.z:T.z); if(!R) continue;
     R.sec+=((a?Math.hypot(F.x-a.x,F.z-a.z):0)+(b?Math.hypot(T.x-b.x,T.z-b.z):0))/1.3;
-    if(!best||R.sec<best.sec){ R.gOut=a; R.gIn=b; best=R; } }
+    if(!best||R.tot<best.tot){ R.gOut=a; R.gIn=b; best=R; } }
   if(!best) return null;
   if(best.gOut){ best.pts.unshift([F.x,F.z]); best.nms.unshift(best.nms[0]); best.deg.unshift(2); }
   if(best.gIn){ const n=best.nms.length; best.nms.splice(n-1,0,best.nms[n-2]); best.pts.push([T.x,T.z]); best.deg.push(2); }
@@ -193,8 +198,9 @@ function runNav(keepView){
   if((nav.from&&nav.from.me)||(nav.to&&nav.to.me)){ if(!me){ navPending=true; locate(false); dOut.innerHTML='<div class="d-msg">Finding your location…</div>'; dOut.classList.add('open'); return; }
     if(!me.on){ dOut.innerHTML='<div class="d-msg">You seem to be outside campus, so there’s no route from your location. Pick a place instead.</div>'; dOut.classList.add('open'); routeMesh.visible=false; return; } }
   if(nav.from===nav.to){ dOut.innerHTML='<div class="d-msg">Start and destination are the same place.</div>'; dOut.classList.add('open'); routeMesh.visible=false; return; }
-  const R=navRouteGated(nav.from,nav.to);
-  if(!R){ dOut.innerHTML='<div class="d-msg">Couldn’t find a route between these places.</div>'; dOut.classList.add('open'); return; }
+  const sunUp=shadeSun(); const R=navRouteGated(nav.from,nav.to);
+  if(!R){ dOut.innerHTML='<div class="d-msg">'+(navOpt.nosteps?'No route without steps was found on the map between these places. <button class="d-tog" style="display:inline" id="dSteps0">Allow steps</button>':'Couldn’t find a route between these places.')+'</div>'; routeMesh.visible=false; { const b=document.getElementById('dSteps0'); if(b) b.onclick=()=>{ navOpt.nosteps=false; runNav(true); }; } dOut.classList.add('open'); return; }
+  R.shade=sunUp?pathShade(R.pts):1; nav.shade=sunUp?R.shade:null;
   const S=navSteps(R,nav.to.name);
   if(R.gOut){ const f=S.steps[0], P=R.pts; let i=1, acc=0; while(i<P.length-1&&acc<20){ acc+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]); i++; }
     const br=(Math.atan2(P[i][0]-P[1][0],-(P[i][1]-P[1][1]))*180/Math.PI+360)%360, card=['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(br/45)%8];
@@ -206,14 +212,17 @@ function runNav(keepView){
   nav.route={P:R.pts,steps:S.steps}; nav.len=S.total; nav.t0=performance.now();
   buildRouteMesh(R.pts,S.cum); routeMesh.visible=true;
   if(wk.on) exitWalk(true); if(catFilter) setCat('all',false); setFocus(null);
-  dOut.innerHTML=`<div class="d-modes"><button data-m="walk" class="${navMode==='walk'?'on':''}">${WALK_IC}Walk</button><button data-m="cycle" class="${navMode==='cycle'?'on':''}">${BIKE_IC}Cycle</button><button class="d-share" title="Copy link to this route">${SHARE_IC}</button></div>`+
+  dOut.innerHTML=`<div class="d-modes"><button data-m="walk" class="${navMode==='walk'?'on':''}">${WALK_IC}Walk</button><button data-m="cycle" class="${navMode==='cycle'?'on':''}">${BIKE_IC}Cycle</button><button class="d-share" title="Copy link to this route" aria-label="Copy link to this route">${SHARE_IC}</button></div>`+
+    `<div class="d-opts"><button data-o="shade" aria-pressed="${navOpt.shade}" class="${navOpt.shade?'on':''}">Shadiest</button><button data-o="nosteps" aria-pressed="${navOpt.nosteps}" class="${navOpt.nosteps?'on':''}">No steps</button></div>`+
     `<div class="d-sum"><b>${fmtT(R.sec/60)}</b><span>${fmtD(S.total)}</span><button class="d-tog">Steps</button></div>`+
     `<div class="d-go-row"><button class="d-go" data-g="preview">${IC_PLAY}Preview</button><button class="d-go pri" data-g="live">${IC_NAV}Start</button></div>`+
+    `<div class="d-shade">${sunUp?`<i style="--s:${Math.round(R.shade*100)}%"></i>About ${Math.round(R.shade*100)}% in shade at ${fmt(istParts(simMs).min)}`:'The sun is down, so shade makes no difference now'}${navOpt.nosteps?'<br>Avoids steps marked on the map. Kerbs and slopes are not mapped.':''}</div>`+
     (S.via.length?`<div class="d-via">via ${S.via.map(esc).join(' and ')}</div>`:'')+
     `<div id="dSteps">${S.steps.map((s,i)=>`<div class="d-st" data-i="${i}"><i>${arw(s.ic)}</i><span>${s.txt}</span><small>${s.d?fmtD(s.d):''}</small></div>`).join('')}</div>`;
   dOut.classList.add('open'); dOut.classList.remove('steps');
   dOut.querySelector('.d-modes').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.classList.contains('d-share')){ shareLink(); return; } if(b.dataset.m&&b.dataset.m!==navMode){ navMode=b.dataset.m; runNav(true); } };
-  setURL({from:nav.from.name,to:nav.to.name,...(navMode==='cycle'?{mode:'cycle'}:{})}); closeCard();
+  dOut.querySelector('.d-opts').onclick=e=>{ const b=e.target.closest('button'); if(b){ navOpt[b.dataset.o]=!navOpt[b.dataset.o]; runNav(true); } };
+  setURL({from:nav.from.name,to:nav.to.name,...(navMode==='cycle'?{mode:'cycle'}:{}),opt:[navOpt.shade&&'shade',navOpt.nosteps&&'nosteps'].filter(Boolean).join('.')}); closeCard();
   dOut.querySelector('.d-go-row').onclick=e=>{ const b=e.target.closest('.d-go'); if(b) startGuide(b.dataset.g); };
   if(guide&&guide.reroute){ guide.reroute=false; guideRoute(); }
   dOut.querySelector('.d-tog').onclick=e=>{ const on=dOut.classList.toggle('steps'); e.target.textContent=on?'Hide steps':'Steps'; };

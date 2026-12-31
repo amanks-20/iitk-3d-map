@@ -38,9 +38,11 @@
   }
 }
 { const dgMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
-  dgMat.onBeforeCompile=sh=>{ sh.uniforms.uSelf=CATU.uSelf; sh.uniforms.uDim=CATU.uDim; sh.fragmentShader='uniform float uSelf,uDim;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  dgMat.onBeforeCompile=sh=>{ sh.uniforms.uSelf=CATU.uSelf; sh.uniforms.uDim=CATU.uDim; sh.uniforms.uTwin=TWU.uTwin; sh.vertexShader='varying vec3 vDP,vDN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vDP=position; vDN=normal;'); sh.fragmentShader='uniform float uSelf,uDim,uTwin; varying vec3 vDP,vDN;\n'+SURF+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    diffuseColor.rgb*=surf(vDP,vDN,diffuseColor.rgb);
     float nl=max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001);
-    diffuseColor.rgb*=mix(1.,clamp(.2/nl,.32,1.),uDim);`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*min(1.,.16/max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001))*uSelf;'); };
+    diffuseColor.rgb*=mix(1.,clamp(.2/nl,.32,1.),uDim);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55+.25*dot(diffuseColor.rgb,vec3(.3,.59,.11))),uTwin*step(.35,vDP.y)*.85);`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*min(1.,.16/max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001))*uSelf;'); };
   const m=new THREE.Mesh(dg.build(),dgMat); m.castShadow=true; m.receiveShadow=true; scene.add(m);
   const doorMat=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x000000});
   const dm=new THREE.Mesh(doorG.build(),doorMat); dm.receiveShadow=true; scene.add(dm);
