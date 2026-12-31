@@ -21,8 +21,8 @@ function dayEvents(day0){ if(evCache.has(day0)) return evCache.get(day0);
   const r={rise,set,noon}; evCache.set(day0,r); return r; }
 
 const KF=[
- [-18,{top:'#040817',hor:'#1b2746',glow:'#ff9a55',ga:.12,fog:'#111a2f',hs:'#4a64a6',hg:'#121a2c',hi:.58,sc:'#a9bfff',si:.5,ex:1.0,sv:0}],
- [-9 ,{top:'#0b1433',hor:'#38406e',glow:'#ff8a4a',ga:.45,fog:'#262c4c',hs:'#5266a2',hg:'#161c30',hi:.64,sc:'#a9bfff',si:.34,ex:1.02,sv:0}],
+ [-18,{top:'#0a1330',hor:'#2a3a62',glow:'#ff9a55',ga:.12,fog:'#1c2944',hs:'#7f95c4',hg:'#2c3848',hi:.58,sc:'#a9bfff',si:.5,ex:1.0,sv:0}],
+ [-9 ,{top:'#111d44',hor:'#424c7c',glow:'#ff8a4a',ga:.45,fog:'#2e3658',hs:'#8092c0',hg:'#2e384a',hi:.64,sc:'#a9bfff',si:.34,ex:1.02,sv:0}],
  [-3 ,{top:'#2c4180',hor:'#e0906c',glow:'#ff7a40',ga:1.0,fog:'#b08a8c',hs:'#a4a2d2',hg:'#3c3a3c',hi:.95,sc:'#ff8a4a',si:0,ex:1.12,sv:.5}],
  [2  ,{top:'#5274b2',hor:'#ffb47e',glow:'#ff9450',ga:1.1,fog:'#e8b894',hs:'#f2cfc0',hg:'#7a7450',hi:1.15,sc:'#ffa060',si:2.4,ex:1.1,sv:1}],
  [9  ,{top:'#4d86c6',hor:'#f5d3a8',glow:'#ffbf72',ga:.75,fog:'#e9d6bd',hs:'#e6e0ea',hg:'#728448',hi:1.05,sc:'#ffcb8a',si:3.0,ex:1.05,sv:1}],
@@ -78,10 +78,10 @@ function applyAtmos(){
   skyU.glow.value.copy(L.glow); skyU.glowAmt.value=L.ga*(1-w.gray*.85);
   skyU.haze.value=w.haze;
   scene.fog.color.copy(skyU.hor.value);
-  hemi.color.copy(L.hs).lerp(gray,w.gray*.5); hemi.groundColor.copy(L.hg); hemi.intensity=L.hi*w.hemi*(1+1.1*THREE.MathUtils.smoothstep(-e,2,9));   // extra sky light at night, so roads, lawns and trees stay readable
+  hemi.color.copy(L.hs).lerp(gray,w.gray*.5); hemi.groundColor.copy(L.hg); hemi.intensity=L.hi*w.hemi*(1+2.5*THREE.MathUtils.smoothstep(-e,2,9));   // extra sky light at night, so roads, lawns and trees stay readable
   const sd=dirFrom(e,sp.az); skyU.sunDir.value.copy(sd); skyU.sunCol.value.copy(L.sc); skyU.sunVis.value=L.sv*(1-w.gray*.92);
   if(e>-3) LIGHT_DIR.copy(dirFrom(Math.max(e,9),sp.az)); else LIGHT_DIR.copy(MOON_DIR);
-  sun.color.copy(L.sc); sun.intensity=L.si*(e>-3?w.sun:(1-w.gray*.7)*(1+.9*THREE.MathUtils.smoothstep(-e,3,9)));
+  sun.color.copy(L.sc); sun.intensity=L.si*(e>-3?w.sun:(1-w.gray*.7)*(1+2.1*THREE.MathUtils.smoothstep(-e,3,9)));
   renderer.toneMappingExposure=L.ex*(1-w.rain*.08);
   const n=THREE.MathUtils.smoothstep(-e,-3,7);
   const nEff=Math.max(n,w.rain*.42+w.gray*.12*(1-n));

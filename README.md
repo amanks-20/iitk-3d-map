@@ -54,6 +54,7 @@ used from any other file.
 | `data/styles.json` | Building colours and which building gets which look (edit this to recolour a building) |
 | `data/twin.json`, `data/trees.bin` | Storeys and trees measured from satellite data (made by `scripts/build_twin_data.py`; optional, the map falls back to estimates) |
 | `scripts/` | `check.mjs` checks the data and file list, `stamp.mjs` updates every `?v=`, `build_twin_data.py` rebuilds the measured data |
+| `compare/` | Before and after page for reviewing the changes |
 | `campus.json` | Campus map data: buildings, roads, paths, places and details |
 | `people.json` | Professors and their offices |
 | `preview.jpg` | Preview image for link sharing |
