@@ -175,20 +175,28 @@ if len(out)>1:
         nk=np.sqrt(x*x+((z+.006)*.9)**2)-.064; return np.maximum(np.maximum(d,.60-y),np.maximum(y-1.462,-np.maximum(nk,1.43-y)))
     def topm(x,y,z): d=sm(torso(x,y,z)-.010-.003*wr(y+.3*x,z,60)*st(-y,-1.25,-.95),sleeve(x,y,z)[0],.032); nk=np.sqrt(x*x+((z+.006)*.9)**2)-.062; return np.maximum(np.maximum(d,.845-y),np.maximum(y-1.462,-np.maximum(nk,1.43-y)))
     # ---- summer clothes: a dress, a pleated skirt with a tucked-in tee, shorts with a loose tee
-    def slim(x,y,z): return torso(x*(1.05+.13*g(y-1.08,.10)),y,z*1.05)
-    def neck(x,y,z,d,hem): nk=np.sqrt(x*x+((z+.010)*.85)**2)-.070; return np.maximum(np.maximum(d,hem-y),np.maximum(y-1.462,-np.maximum(nk,1.415-y)))
-    def short(x,y,z): d,s_=cone(np.abs(x),y,z,SHO+V(-.018,-.004,0),ELB,.060,.064); return np.maximum(d-.002*wr(s_,z,90),s_-.155)
-    def flare(x,y,z,T,n,a): an=np.arctan2(x,-z); return column(x,y,z,smoothT(T))-a*st(-y,-.98,-.62)*np.sin(an*n)
-    def dress(x,y,z): d=slim(x,y,z)-.009; fl=flare(x,y,z,[[1.10,.122,.090,.0],[1.0,.150,.108,.002],[.82,.190,.150,.004],[.56,.232,.196,.004]],11,.009); d=np.where(y<1.05,np.minimum(d,fl),d); d=sm(d,short(x,y,z),.025)-.004*g(y-1.085,.010); return neck(x,y,z,d,.555)
-    def skirt(x,y,z): d=flare(x,y,z,[[1.03,.150,.110,.0],[.97,.164,.121,.002],[.80,.194,.154,.004],[.56,.228,.192,.004]],20,.0075)-.004*g(y-1.0,.014); return np.maximum(np.maximum(d,.56-y),y-1.02)
-    def tuck(x,y,z): return neck(x,y,z,sm(slim(x,y,z)-.006-.002*wr(y,x,70)*g(y-1.05,.06),short(x,y,z),.025),.975)
-    def loose(x,y,z): d=sm(torso(x*.99,y,z)-.016-.004*wr(y+.3*x,z,55)*st(-y,-1.25,-.95),short(x,y,z)-.006,.035); return neck(x,y,z,d,.80)
+    def slim(x,y,z): return torso(x*(1.06+.17*g(y-1.09,.085)),y,z*(1.06+.07*g(y-1.09,.085)))
+    def neck(x,y,z,d,hem,v=1.345):   # a soft, slight V at the front
+        nk=np.sqrt(x*x+((z+.010)*.85)**2)-.074; d=np.maximum(np.maximum(d,hem-y),np.maximum(y-1.455,-np.maximum(nk,1.425-y))); return np.maximum(d,-np.maximum(np.abs(x)-.60*(y-v),z+.01))
+    def skin(x,y,z): return np.maximum(np.maximum(slim(x,y,z)+.001,np.abs(x)-.10),np.maximum(1.30-y,y-1.45))
+    def short(x,y,z,L=.125): d,s_=cone(np.abs(x),y,z,SHO+V(-.020,-.004,0),ELB,.0565,.060); return np.maximum(d-.0016*wr(s_,z,90),s_-L)
+    def flare(x,y,z,T,n,a): an=np.arctan2(x,-z); return column(x,y,z,smoothT(T))-a*st(-y,-.98,-.60)*np.sin(an*n+1.1*np.sin(an*2+y*3))
+    def dress(x,y,z): d=slim(x,y,z)-.007-.0025*wr(y*.8+np.abs(x)*.6,z,70)*g(y-1.13,.05); fl=flare(x,y,z,[[1.12,.116,.088,.0],[1.02,.138,.104,.002],[.85,.176,.142,.004],[.62,.206,.176,.004],[.44,.226,.198,.004]],9,.011); d=np.where(y<1.07,np.minimum(d,fl),d); d=sm(d,short(x,y,z,.105),.025); d=d-.0045*(np.abs(y-1.085)<.012); return neck(x,y,z,d,.44)
+    def skirt(x,y,z): d=flare(x,y,z,[[1.06,.138,.106,.0],[.99,.154,.119,.002],[.84,.180,.146,.004],[.62,.196,.164,.004],[.42,.212,.182,.004]],8,.010)-.004*(y>1.022); return np.maximum(np.maximum(d,.42-y),y-1.05)
+    def tuck(x,y,z): return neck(x,y,z,sm(slim(x,y,z)-.005-.002*wr(y,x,70)*g(y-1.08,.05),short(x,y,z,.085),.022),1.0)
+    def loose(x,y,z): d=sm(slim(x*.93,y,z*.95)-.010-.003*wr(y+.3*x,z,55)*st(-y,-1.25,-1.0),short(x,y,z,.150)-.005,.03); return neck(x,y,z,d,.985)
+    def wide(x,y,z):   # high-waist, wide-leg jeans
+        X=np.abs(x); d1,_=cone(X,y,z,HP+V(.003,-.005,.003),KN+V(.006,0,0),.084,.074); d2,s2=cone(X,y,z,KN+V(.006,0,0),AN+V(.010,-.02,.004),.074,.090); d=sm(d1,d2-.003*wr(s2,x,60)*st(s2,.15,.35),.02); pel=column(x,y,z,smoothT([[1.07,.142,.108,.0],[1.0,.154,.117,.003],[.90,.168,.120,.008],[.82,.168,.116,.010],[.77,.150,.098,.006]])); d=sm(smx(pel,.815-y,.03),d,.05)-.004*(y>1.022); return np.maximum(np.maximum(d,.035-y),y-1.052)
+    def waves(x,y,z):   # loose, wavy, shoulder length
+        d=(np.sqrt((x/.091)**2+((y-1.645)/.122)**2+((z-.004)/.109)**2)-1)*.092; X=np.abs(x); b,_=cone(X,y,z,V(.045,1.62,.040),V(.066,1.395,.050),.056,.040); b2,_=cone(x,y,z,V(0,1.60,.060),V(0,1.38,.085),.066,.048); d=sm(d,sm(b,b2,.03),.03)-.0045*np.sin(y*62+X*30)*st(-y,-1.64,-1.50)-.002*wr(x,y*.3,190); pt=x-.018; return np.maximum(d,np.minimum(1.722-7*pt*pt-y,-z-.030-.25*np.clip(1.62-y,0,.1)))
+    def sling(x,y,z):   # a small bag worn across
+        b=rbox(x,y,z,V(.190,.925,.010),V(.026,.060,.082),.018)-.002*((y<.935)&(x>.2)); o=slim(x,y,z)-.011; ln=(x*.80+(y-1.20)*.60); t=np.maximum(np.maximum(o-.004,-(o+.006)),np.abs(ln)-.0075); return np.minimum(b,np.maximum(np.maximum(t,y-1.452),.96-y))
     def shorts(x,y,z):
-        X=np.abs(x); d,_=cone(X,y,z,HP+V(.004,-.005,.003),KN+V(.008,0,0),.092,.090); pel=column(x,y,z,smoothT([[1.02,.145,.100,.004],[.95,.156,.106,.006],[.88,.170,.117,.010],[.80,.172,.116,.010]])); d=sm(np.maximum(pel,.80-y),d,.03)-.002*wr(y,x,80); return np.maximum(np.maximum(d,.625-y),y-.985)
+        X=np.abs(x); d,_=cone(X,y,z,HP+V(.004,-.005,.003),KN+V(.008,0,0),.088,.088); pel=column(x,y,z,smoothT([[1.06,.130,.098,.0],[.97,.152,.110,.004],[.88,.170,.117,.010],[.80,.172,.116,.010]])); d=sm(np.maximum(pel,.80-y),d,.03)-.002*wr(y,x,80); return np.maximum(np.maximum(d,.655-y),y-1.05)
     def legs(x,y,z):
         X=np.abs(x); a_,_=cone(X,y,z,HP,KN,.078,.049); b_,s2=cone(X,y,z,KN,AN+V(0,-.02,.004),.047,.033); return np.maximum(sm(a_,b_-.008*g(s2-.11,.08)*(z>-.01),.02),.055-y)
     def tail(x,y,z):   # hair tied up
-        d=(np.sqrt((x/.082)**2+((y-1.645)/.114)**2+((z-.002)/.103)**2)-1)*.088; d=np.maximum(d,np.where(z>.012,1.60,1.682-.4*np.abs(x))-y); d=np.maximum(d,-z-.092); e,_=cone(x,y,z,V(0,1.70,.100),V(0,1.66,.150),.026,.034); e2,_=cone(x,y,z,V(0,1.66,.150),V(0,1.46,.150),.034,.012); return sm(d,sm(e,e2,.02),.012)-.002*wr(x,y*.3,210)
+        d=(np.sqrt((x/.082)**2+((y-1.645)/.114)**2+((z-.002)/.103)**2)-1)*.088; d=np.maximum(d,np.where(z>.020,1.59,np.where(np.abs(x)>.055,1.635,1.716-9*x*x))-y); e,_=cone(x,y,z,V(0,1.70,.100),V(0,1.66,.150),.026,.034); e2,_=cone(x,y,z,V(0,1.66,.150),V(0,1.46,.150),.034,.012); return sm(d,sm(e,e2,.02),.012)-.002*wr(x,y*.3,210)
     def both(fn):   # left and right
         return lambda x,y,z: fn(np.abs(x),y,z)
     ab=both(arm(False)); shoes=lambda x,y,z: shoe(np.abs(x)-.088,y,z); wsh=lambda x,y,z: np.c_[1+0*x,1+0*x,0*x]
@@ -198,13 +206,13 @@ if len(out)>1:
     def wsk(x,y,z): k=.92*st(-y,-.95,-.66)*st(np.abs(x),.0,.07); return np.c_[k,0*x,0*x]
     def wdr(x,y,z): W=wa(x,y,z); W[:,1]=0; W[:,0]=np.where(y<.99,wsk(x,y,z)[:,0],W[:,0]); return W
     def wte(x,y,z): W=wa(x,y,z); W[:,1]=0; W[:,0]=np.where(y<.97,0,W[:,0]); return W
-    KIT=(('man',topm,hairm,wa,jeans,wl),('woman',kurta,hairw,wk,jeans,wl),('dress',dress,hairw,wdr,None,None),('skirt',tuck,hairw,wte,skirt,wsk),('shorts',loose,tail,wte,shorts,wl))
+    KIT=(('man',topm,hairm,wa,jeans,wl,bag),('woman',kurta,hairw,wk,jeans,wl,bag),('dress',dress,waves,wdr,None,None,sling),('skirt',tuck,waves,wte,skirt,wsk,sling),('shorts',loose,tail,wte,shorts,wl,bag),('wide',tuck,waves,wte,wide,wl,bag))
     def upper(x,y,z): d,s_=cone(np.abs(x),y,z,SHO+AD*.07,ELB+AD*.03,.0440,.0415); return d
     def down(q,by=.022): q[0][:,1]-=by; return q
-    for nm,top,hair,wt,low,wlow in KIT:
-        fullf=lambda x,y,z,top=top,low=low or legs: np.minimum(np.minimum(top(x,y,z),low(x,y,z)),bag(x,y,z))
-        join(nm,[piece(top,(-.45,.53,-.24),(.45,1.50,.24),.009,1000,wht,.8,wt,fullf),*([piece(low,(-.27,.02,-.24),(.27,1.05,.24),.008,760,wht,.6,wlow,fullf)] if low else []),*([piece(legs,(-.20,.02,-.15),(.20,1.0,.16),.007,420,wht,.4,wl,fullf)] if low is not jeans else []),piece(bag,(-.24,.95,-.17),(.24,1.50,.34),.008,620,wht,.2,z0),piece(ab,*LA,.0055,620,wht,.4,warm),*([piece(upper,(-.42,1.05,-.07),(.42,1.38,.07),.007,260,wht,.4,warm)] if low is not jeans else []),
-            piece(shoes,(-.16,-.006,-.215),(.16,.135,.08),.005,360,lambda x,y,z: np.where((y<.03)[:,None],.9,.24)*np.ones(3),1.,wsh),down(piece(head,*LH,.0055,900,chead,.4,z0)),down(piece(hair,(-.12,1.25,-.15),(.12,1.79,.20),.006,420,lambda x,y,z: np.tile(np.array([.13,.10,.09],F),(len(x),1)),1.,z0)),down(features(nm!='man'))])
+    for nm,top,hair,wt,low,wlow,carry in KIT:
+        fullf=lambda x,y,z,top=top,low=low or legs,carry=carry: np.minimum(np.minimum(top(x,y,z),low(x,y,z)),carry(x,y,z))
+        join(nm,[piece(top,(-.45,.53,-.24),(.45,1.50,.24),*((.009,1000) if nm in ('man','woman') else (.0062,1700)),wht,.8,wt,fullf),*([piece(low,(-.27,.02,-.24),(.27,1.07,.24),*((.008,760) if low is jeans else (.0068,1000)),wht,.6,wlow,fullf)] if low else []),*([piece(legs,(-.20,.02,-.15),(.20,1.0,.16),.007,420,wht,.4,wl,fullf)] if low not in (jeans,wide) else []),*([piece(skin,(-.11,1.28,-.14),(.11,1.47,.02),.007,150,wht,.4,z0)] if low is not jeans else []),piece(carry,(-.24,.84,-.17),(.24,1.50,.34),*((.008,620) if carry is bag else (.0048,800)),wht,.2,z0),piece(ab,*LA,.0055,620,wht,.4,warm),*([piece(upper,(-.42,1.05,-.07),(.42,1.38,.07),.007,260,wht,.4,warm)] if low is not jeans else []),
+            piece(shoes,(-.16,-.006,-.215),(.16,.135,.08),.005,360,lambda x,y,z: np.where((y<.03)[:,None],.9,.24 if nm=='man' else .80)*np.ones(3),1.,wsh),down(piece(head,*LH,.0055,900,chead,.4,z0)),down(piece(hair,(-.12,1.25,-.15),(.12,1.79,.20),.006,420 if nm=='man' else 760,lambda x,y,z: np.tile(np.array([.13,.10,.09] if nm in ('man','woman') else [.24,.155,.115],F),(len(x),1))*(1+.16*np.sin(x*260+y*22))[:,None],1.,z0)),down(features(nm!='man'))])
     # ---- peafowl: -z is forward; the long train is made in the browser because it opens
     NK=[(0,.545,-.13,.082),(0,.64,-.205,.060),(0,.76,-.222,.044),(0,.88,-.225,.036),(0,.965,-.238,.033)]
     def bird(x,y,z):

@@ -56,6 +56,12 @@ function buildFace(hd,add,m){ // adds everything to the head group; returns the 
   const path=(a0,t0,a1,t1,lift)=>{ const o=[]; for(let i=0;i<=7;i++){ const s=i/7, e=s*s*(3-2*s); o.push(shell(a0+(a1-a0)*e,Math.max(.0,t0+(t1-t0)*s),lift*Math.sin(Math.PI*Math.min(1,s*1.05))+.0006)); } return o; };
   for(let i=0;i<190;i++){ const f=R(), a0=-.75+1.0*f+(R()-.5)*.2, t0=.34+R()*.45, a1=a0+.55+R()*.75, t1=.03+R()*.22; lock(path(a0,t0,a1,t1,.002+R()*.0075),.0026+R()*.0026,.55+R()*.6); }   // the front, swept across
   for(let i=0;i<230;i++){ const a=(R()<.5?-1:1)*(1+R()*2.14), t0=.4+R()*.5, t1=.015+R()*.28; lock(path(a,t0,a+(R()-.5)*.35,t1,.001+R()*.0026),.0024+R()*.0022,.6+R()*.8); }   // sides and back
+  // the crown: a dome that closes the top, and locks that start at a whorl towards the back and lie over it, mostly swept to the front
+  const rim=q=>shell(q,1), C0=[0,0,0]; for(let i=0;i<24;i++) rim(i/24*6.2832).forEach((v,k)=>C0[k]+=v/24);
+  const top=(a,s,ex=0)=>{ const q=rim(a), k=1-s*s; return [C0[0]+(q[0]-C0[0])*s,q[1]*s+C0[1]*(1-s)+.0075*k+ex+.0010*nse(a,s*2)*s,C0[2]+(q[2]-C0[2])*s]; };
+  { const d=grid(60,10,(i,j)=>top(Math.PI*(i*2-1),1-j),hairM,0), c2=[]; for(let i=0;i<61*11;i++){ const v=.75+.5*R(); c2.push(.022*v,.016*v,.013*v); } d.setAttribute('color',new THREE.Float32BufferAttribute(c2,3)); add(head,d,hairM); }
+  const over=(a,s0,t1,turn,lift)=>{ const o=[]; for(let i=0;i<=9;i++){ const q=i/9, r=s0+(1+(1-t1)*1.6-s0)*q, b=a+turn*q*q; if(r<1) o.push(top(b,r,lift*Math.sin(Math.PI*q)+.0009)); else o.push(shell(b,1-(r-1)/1.6,lift*Math.sin(Math.PI*q)+.0009)); } return o; };
+  for(let i=0;i<260;i++){ const front=R()<.6, a=front?(R()-.5)*2.6:(R()*2-1)*Math.PI; lock(over(a,.02+R()*.75,.42+R()*.35,front?.35+R()*.5:(R()-.5)*.6,.0015+R()*.0045),.0030+R()*.0026,.6+R()*.75); }
   { const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(K,3)); g.setIndex(I); g.computeVertexNormals(); add(head,g,hairM); }
   // black rectangular plastic glasses: the front is one solid piece, with a straight, thicker top edge, sides that narrow a little towards the bottom, and flat plastic arms
   const blk=new THREE.MeshPhongMaterial({color:0x0b0b0d,specular:0x777777,shininess:75}), gl=new THREE.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.06,specular:0xffffff,shininess:120,depthWrite:false}), spec=new THREE.Group(); spec.position.set(0,.0095,-.0965); spec.rotation.x=-.05; head.add(spec);
