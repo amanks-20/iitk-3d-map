@@ -4,7 +4,7 @@
 for(const o of decos){ if(o.cust!=='faculty') continue;
   const red=C('#93594b'), cc=C('#b3aa97'), old=C('#938b7c'), ink=C('#232b30'), ac=C('#d9d7cf'), steel=C('#7f8b94'), roof=C('#8d8a83'), pv=C('#26324a'), TOP=21.4;
   const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]], slab=(x0,x1,z0,z1,y,h,col)=>box(dg,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,y,h,0,col);
-  const win=(e,t,off,w,y,h)=>{ const [x,z]=e.at(t,off); box(glowW,x,z,w,.12,y,h,e.ang,ink); }, cool=(e,t,off,y)=>{ const [x,z]=e.at(t,off); if(hash2(Math.round(x*3+y*5),Math.round(z*3))<.55) bx(e,t,off+.25,.75,.5,y,.5,ac); };
+  const win=(e,t,off,w,y,h)=>{ const [x,z]=e.at(t,off); box(hash2(Math.round(x*3+y*7),Math.round(z*3+w))<.36?glowW:dg,x,z,w,.12,y,h,e.ang,ink); }, cool=(e,t,off,y)=>{ const [x,z]=e.at(t,off); if(hash2(Math.round(x*3+y*5),Math.round(z*3))<.55) bx(e,t,off+.25,.75,.5,y,.5,ac); };
   const strip=(e,y)=>{ bx(e,e.L/2,.12,e.L,.3,y,.85,cc); const m=Math.max(2,Math.round(e.L/4)), w=e.L/m;   // concrete band, brick, window strip, concrete shade
     for(let k=0;k<m;k++){ win(e,w*(k+.5),.06,w-.35,y+1.75,1.25); cool(e,w*(k+.5),.06,y+1.8); } bx(e,e.L/2,.5,e.L-.2,1,y+3,.6,old); };
   const tall=e=>{ const n=Math.max(1,Math.round(e.L/8.2)), p=e.L/n;

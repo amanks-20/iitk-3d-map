@@ -15,6 +15,7 @@ if(data.buildings.some(b=>b.cust==='vh')){ const cream=C('#ecdcab'), pale=C('#f3
     for(let f=0;f<2;f++) for(let k=0;k<n;k++){ const y=f*3.35+(f?0:.15), c=(k+.5)*s; if(c<a0||c>a1) continue; const q=k%2?-1:1, dt=c-q*(s/2-.72), wt=c+q*(s/2-1.05);   // doors in pairs, high windows between them
       r(dt,-G+.03,1.06,.06,y,2.12,dfr); r(dt,-G+.06,.88,.06,y,2.03,door); b(dt+.3,-G+.11,.05,.05,y+1,.16,dark); b(wt,-G+.03,1.3,.06,y+1.62,.56,C('#8d9298')); pz(x0+ux*wt+nx*(-G+.08),z0+uz*wt+nz*(-G+.08),along,y+1.68); }
     for(let t=4;t<LR-2;t+=3.6){ b(a0+t,-G-D-.03,1.5,.06,1.1,1.3,C('#8d9298')); b(a0+t,-G-D-.05,1.3,.06,1.2,1.1,GLs); b(a0+t,-G-D-.03,1.5,.06,4.4,1.3,C('#8d9298')); b(a0+t,-G-D-.05,1.3,.06,4.5,1.1,GLs); }
+    for(let t=s;t<L-1;t+=s*2) for(const y of [2.94,6.34]) B((x,z,w,d,yy,h,c)=>box(glowS,x,z,w,d,yy,h,0,c),t,-G/2,1.1,.12,y,.06,C('#fff3d8'));   // tube lights under the galleries
     const P=(t,o)=>[x0+ux*t+nx*o,z0+uz*t+nz*o]; W(P(a0,-G),P(a1,-G),P(a1,-G-D),P(a0,-G-D),P(a0,-G)); for(let t=1.8;t<L-1;t+=3.6) if(R()<.8) potp(...P(t,.75),.9+R()*.3); };
   const pz=(x,z,along,y)=>{ const h=.58; quad(hash2(Math.round(x*3+y*7),Math.round(z*3))<.38?paneL:paneD,along?[x-h,z]:[x,z-h],along?[x+h,z]:[x,z+h],y,y+.44,GLs); };
   wing(-58.5,644.3,22.6,644.3,0,1,10.6,2.9,0);        // north wing: open bays in the north-west corner
@@ -22,7 +23,7 @@ if(data.buildings.some(b=>b.cust==='vh')){ const cream=C('#ecdcab'), pale=C('#f3
   wing(6.9,644.3,6.9,692.6,-1,0,8.1,0,0);             // east wing
   // --- covered walkways: thin cream roof on round black posts, polished grey floor with dark strips
   const walk=(x0,z0,x1,z1,skip=[])=>{ const ns=z1-z0>x1-x0, cx=(x0+x1)/2, cz=(z0+z1)/2, w=x1-x0, d=z1-z0; box(dg,cx,cz,w,d,-.05,.2,0,flr); box(dg,cx,cz,w+.5,d+.5,2.75,.32,0,pale); box(dg,cx,cz,w+.3,d+.3,3.07,.05,0,roof);
-    const L=ns?d:w, n=Math.round(L/3.3); for(let k=0;k<=n;k++){ const t=(ns?z0:x0)+.15+(L-.3)*k/n; for(const o of ns?[x0+.12,x1-.12]:[z0+.12,z1-.12]){ const x=ns?o:t, z=ns?t:o; if(skip.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])) continue; put(new THREE.CylinderGeometry(.085,.085,2.65,10),x,1.45,z,C('#17181a')); } if(k<n) box(dg,ns?cx:t+1.6,ns?t+1.6:cz,ns?w:.22,ns?.22:d,.152,.01,0,C('#77797c')); } };
+    const L=ns?d:w, n=Math.round(L/3.3); for(let k=0;k<=n;k++){ const t=(ns?z0:x0)+.15+(L-.3)*k/n; for(const o of ns?[x0+.12,x1-.12]:[z0+.12,z1-.12]){ const x=ns?o:t, z=ns?t:o; if(skip.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])) continue; put(new THREE.CylinderGeometry(.085,.085,2.65,10),x,1.45,z,C('#17181a')); } if(k<n) if(k%2) box(glowS,ns?cx:t+1.6,ns?t+1.6:cz,.3,.3,2.7,.05,0,C('#fff3d8')); box(dg,ns?cx:t+1.6,ns?t+1.6:cz,ns?w:.22,ns?.22:d,.152,.01,0,C('#77797c')); } };
   walk(-26.1,644.6,-22.8,675.6,[[-26.3,-25.8,656.3,659.3],[-23,-22.6,671.8,675.3]]); walk(-46.9,656.2,-26.1,659.4); walk(-22.8,671.7,6.9,675.6);
   // --- lawns, paving, clipped round trees
   const flat=(x0,z0,x1,z1,y,c)=>box(dg,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,-.1,.1+y,0,c);

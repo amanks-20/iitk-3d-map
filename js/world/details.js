@@ -64,16 +64,22 @@ const SKY=2.6;   // the raised walkway is level all the way, and the library lan
   const deck=C('#aaa59b'), roof=C('#9e9a91'), post=C('#8f8b83'); // raw grey concrete, as on campus
   const items=[];
   for(const r of data.roads) if(r.lv && r.b){ const pts=toPts(r.p), open=/Academic Area Corridors/.test(r.n||''), y=open?SKY:Math.max(1,r.lv)*4.2, k=pts.findIndex(p=>Math.hypot(p[0]+71.5,p[1]-110.2)<1);
-    if(open) for(const p of pts) if(Math.hypot(p[0]+205.3,p[1]-182.4)<1) p[1]=178.4;   // the last 4 m are steps up to the lecture halls: landmarks/library.js
+    if(open) for(const p of pts) { if(Math.hypot(p[0]+205.3,p[1]-182.4)<1) p[1]=178.4; if(p[0]<-330&&Math.abs(p[1]-113.7)<1){ p[0]=-221; p[1]=111.49; } }   // the last 4 m are steps up to the lecture halls: landmarks/library.js
     if(k<0) items.push({pts,y,open}); else if(open) items.push({pts:[...pts.slice(0,k),[-40,110.3]],y,open},{pts:[[-118,111.3],...pts.slice(k+1)],y,open}); }   // the stretch at the P K Kelkar Library, which meets the landing of its stairs, is built in landmarks/library.js
   const insideB=(x,z)=>bInfo.some(b=>Math.abs(b.cx-x)<150&&Math.abs(b.cz-z)<150&&pip(x,z,b.outer));
   for(const l of DL) if(l.t==='corridor'){ const pts=toPts(l.p); let n=0,inn=0; walk(pts,3,0,(x,z)=>{ n++; if(insideB(x,z)) inn++; }); if(n && inn/n>0.4) continue; items.push({pts,y:(l.lv||0)*4.2}); }
   // the main walkway is open to the sky, with concrete walls about 1 m high (from photos); walls stop where another walkway or the ramp joins
   const segD=(x,z,P)=>{ let m=1e9; for(let i=0;i<P.length-1;i++){ const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))); m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)); } return m; };
-  const wallC=C('#aaa496'), cope=C('#bdb7a9'), decks=data.decks||(data.decks=[]);
-  for(const it of items){ if(!it.open) continue; const {pts,y}=it; solidRibbon(dg,pts,3.0,y-.35,y,deck,true,true); for(let i=0;i<pts.length-1;i++) decks.push([...pts[i],...pts[i+1],y,y,2.3]);
-    for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); let run=[]; const flush=()=>{ if(run.length>1){ const q=run.filter((p,i)=>i===0||i===run.length-1||p[2]); solidRibbon(dg,q,.18,y-.35,y+.95,wallC); solidRibbon(dg,q,.34,y+.95,y+1.05,cope,true,true); } run=[]; };
-      for(let i=0;i<L.length-1;i++){ const a=L[i],b=L[i+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.5)); for(let k=i?1:0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, z=a[1]+(b[1]-a[1])*k/n; if((x>-126.3&&x<-124.4&&z>112&&z<114)||items.some(o=>o!==it&&o.open&&segD(x,z,o.pts)<1.35)) flush(); else run.push([x,z,k===n]); } } flush(); }
+  const wallC=C('#aaa496'), cope=C('#bdb7a9'), decks=data.decks||(data.decks=[]), sl=['#c9c2b2','#bdb6a7','#8f897e','#837d73'].map(c=>C(c)), stain=C('#4a463f'), cream=C('#d3c8ae'), capC=C('#6f6a60');
+  // one straight piece of the paving: four square slabs across, light and dark by turns; and one of the walls: cream plaster, black with damp at the foot and under the dark cap (from photos)
+  const paveRun=(a,b,y,k0)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(L/.7)), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L, P=(t,o)=>[a[0]+ux*t-uz*o,a[1]+uz*t+ux*o];
+    for(let k=0;k<n;k++) for(let j=0;j<4;j++){ const t0=L*k/n+.012, t1=L*(k+1)/n-.012, o=-1.4+j*.7, h=hash2(Math.round(a[0]*3)+k,j+Math.round(a[1])), c=sl[((k+k0+j)%2?2:0)+(h<.5?0:1)], q=[P(t0,o+.012),P(t1,o+.012),P(t1,o+.688),P(t0,o+.688)]; dg.flat(...q[0],...q[1],...q[2],y,c); dg.flat(...q[0],...q[2],...q[3],y,c); } return n; };
+  const shade=(a,b,ya,yb,ca,cb)=>{ let nx=a[1]-b[1], nz=b[0]-a[0]; const l=Math.hypot(nx,nz)||1; nx/=l; nz/=l; const P=(p,y,c)=>{ dg.p.push(p[0],y,p[1]); dg.n.push(nx,0,nz); dg.c.push(c.r,c.g,c.b); }; P(a,ya,ca); P(b,ya,ca); P(b,yb,cb); P(a,ya,ca); P(b,yb,cb); P(a,yb,cb); };
+  const plaster=(a,b,y)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(L/1.2)), nx=-(b[1]-a[1])/L*.1, nz=(b[0]-a[0])/L*.1, P=(t,s)=>[a[0]+(b[0]-a[0])*t+nx*s,a[1]+(b[1]-a[1])*t+nz*s];
+    for(let k=0;k<n;k++) for(const s of [-1,1]){ const r=hash2(Math.round(a[0]*7+k*3),Math.round(a[1]*7)+s), h=.24+r*.34, p=P(k/n,s), q=P((k+1)/n,s), A=s>0?p:q, B=s>0?q:p, c=r>.86?stain.clone().lerp(cream,.7):cream; shade(A,B,y,y+h,stain,c); shade(A,B,y+h,y+.82,c,c); shade(A,B,y+.82,y+.95,c,stain); } };
+  for(const it of items){ if(!it.open) continue; const {pts,y}=it; solidRibbon(dg,pts,3.0,y-.35,y-.06,deck,true,true); for(let i=0,k=0;i<pts.length-1;i++){ decks.push([...pts[i],...pts[i+1],y,y,2.3]); k+=paveRun(pts[i],pts[i+1],y,k); }
+    for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); let run=[]; const flush=()=>{ if(run.length>1){ const q=run.filter((p,i)=>i===0||i===run.length-1||p[2]); solidRibbon(dg,q,.18,y-.35,y+.95,wallC); solidRibbon(dg,q,.34,y+.95,y+1.07,capC,true,true); for(let i=0;i<q.length-1;i++) plaster(q[i],q[i+1],y); } run=[]; };
+      for(let i=0;i<L.length-1;i++){ const a=L[i],b=L[i+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.5)); for(let k=i?1:0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, z=a[1]+(b[1]-a[1])*k/n; if((x>-126.3&&x<-124.4&&z>112&&z<114)||(x>-206.1&&x<-204&&z<110.5&&z>108.5)||items.some(o=>o!==it&&o.open&&segD(x,z,o.pts)<1.35)) flush(); else run.push([x,z,k===n]); } } flush(); }
     walk(pts,5.5,1.5,(x,z,dx,dz)=>{ for(const s of [-1.3,1.3]) box(dg,x-dz*s,z+dx*s,.32,.32,0,y-.3,Math.atan2(dz,dx),post); }); }
   for(const it of items){ const {pts,y}=it; if(pts.length<2||it.open) continue;
     if(y>0) solidRibbon(dg,pts,3.0,y-0.4,y,deck,true,true);
@@ -137,7 +143,7 @@ for(const d of DP){
     addMesh(new THREE.CylinderGeometry(3.6*s,3.9*s,0.8,24),stoneMat,x,0.4,z);
     addMesh(new THREE.CylinderGeometry(3.25*s,3.25*s,0.12,24),waterMat,x,0.78,z);
     addMesh(new THREE.CylinderGeometry(0.35,0.55,1.9,10),stoneMat,x,1.2,z);
-    const sp=addMesh(new THREE.IcosahedronGeometry(1,1),sprayMat,x,2.5,z); sp.scale.set(1.1*s,1.4,1.1*s); sp.castShadow=false; markOcc(x,z,4*s); }
+    spouts.push({x,z,y:2.1,w:.86,h:1.5*s,r:1.9*s}); markOcc(x,z,4*s); }
   else if(d.t==='planter'){ box(dg,x,z,2.6,1.3,0,0.7,0,C('#b9a894')); bushes.push([x,z,0.9,0.7]); }
   else if(d.t==='bus'){ const nr=nearestRoad(x,z,25); const ang=nr?nr.ang:0; const c=C('#3c6e8f');
     box(dg,x,z,4.6,2.0,2.6,0.18,ang,c); box(dg,x-Math.cos(ang+Math.PI/2)*0.9,z-Math.sin(ang+Math.PI/2)*0.9,4.4,0.1,0,2.6,ang,C('#bfd5df'));

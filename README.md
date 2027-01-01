@@ -104,6 +104,10 @@ used from any other file.
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls. |
 | `js/landmarks/sports.js` | Swimming pool and its fountain, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |
+| `js/landmarks/faculty-annexe.js` | Faculty Building Annexe: stair towers, terracotta screens, open blue levels. |
+| `js/landmarks/western-block.js` | Western Block Laboratories front, entrance ramp and the skywalk stairs beside it. |
+| `js/landmarks/labs-north.js` | Flight Laboratory with control tower and Cessna VT-DUM, National Aerosol Facility, Technopark, Core Lab, HEAL, Visitors' Hostel 2 and NCC. |
+| `js/landmarks/fountains.js` | Moving fountain water: drops, splashes, mist and rings. |
 | `js/landmarks/_finish.js` | Builds the window glass and the signboard atlas collected by all landmark files, then closes the landmarks block. |
 | `js/world/power-entrances.js` | Power towers and wires, entrance doors on the nearest building wall, lane / point / house-number labels. |
 | `js/twin/foliage.js` | Measured trees, crown shapes and simpler shapes with distance. |

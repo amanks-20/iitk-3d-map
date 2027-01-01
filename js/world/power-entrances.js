@@ -42,7 +42,7 @@
     diffuseColor.rgb*=surf(vDP,vDN,diffuseColor.rgb);
     float nl=max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001);
     diffuseColor.rgb*=mix(1.,clamp(.2/nl,.32,1.),uDim);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55+.25*dot(diffuseColor.rgb,vec3(.3,.59,.11))),uTwin*step(.35,vDP.y)*.85);`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*min(1.,.16/max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001))*uSelf;'); };
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55+.25*dot(diffuseColor.rgb,vec3(.3,.59,.11))),uTwin*step(.35,vDP.y)*.85);`).replace('#include <normal_fragment_maps>',BUMP).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*min(1.,.16/max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.001))*uSelf;'); };
   const m=new THREE.Mesh(dg.build(),dgMat); m.castShadow=true; m.receiveShadow=true; scene.add(m);
   const doorMat=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x000000});
   const dm=new THREE.Mesh(doorG.build(),doorMat); dm.receiveShadow=true; scene.add(dm);

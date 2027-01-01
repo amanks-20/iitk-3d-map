@@ -32,6 +32,13 @@ const cols=(e,y0,y1,step,o,sz,col)=>{ const n=Math.max(1,Math.round(e.L/step)); 
 
 const q3=(a,b,c,d,col)=>{ dg.tri(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],col); dg.tri(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2],col); };
 
+// a solid between 8 corners (4 below, 4 above, same order round): ramps, sloping fins, stair strings
+const hexa=(v,col)=>{ const m=[0,1,2].map(i=>v.reduce((s,p)=>s+p[i],0)/8); for(const f of [[4,5,6,7],[0,1,2,3],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]){ let [p,q,r,t]=f.map(i=>v[i]); const e=[0,1,2].map(i=>q[i]-p[i]), g=[0,1,2].map(i=>r[i]-p[i]); let n=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]]; const l=Math.hypot(...n)||1; n=n.map(c=>c/l);
+    if(n.reduce((s,c,i)=>s+c*(p[i]+r[i]-2*m[i]),0)<0){ n=n.map(c=>-c); [q,t]=[t,q]; } for(const a of [p,q,r,p,r,t]){ dg.p.push(...a); dg.n.push(...n); dg.c.push(col.r,col.g,col.b); } } };
+// a sloping slab along x or z: from a to b, heights ya and yb at the top, th thick, between c0 and c1 across
+const slopeX=(a,b,c0,c1,ya,yb,th,col)=>hexa([[a,ya-th,c0],[b,yb-th,c0],[b,yb-th,c1],[a,ya-th,c1],[a,ya,c0],[b,yb,c0],[b,yb,c1],[a,ya,c1]],col);
+const slopeZ=(a,b,c0,c1,ya,yb,th,col)=>hexa([[c0,ya-th,a],[c0,yb-th,b],[c1,yb-th,b],[c1,ya-th,a],[c0,ya,a],[c0,yb,b],[c1,yb,b],[c1,ya,a]],col);
+
 const flight=(x,z,ang,y0,y1,w,col,solid)=>{ const n=Math.max(2,Math.round((y1-y0)/0.18)), run=0.3, rise=(y1-y0)/n, c=Math.cos(ang), s=Math.sin(ang);
   for(let i=0;i<n;i++){ const t=(i+0.5)*run, yy=y0+(i+1)*rise; if(solid) box(dg,x+c*t,z+s*t,run,w,y0,yy-y0,ang,col); else box(dg,x+c*t,z+s*t,run,w,yy-0.24,0.24,ang,col); }
   return [x+c*n*run,z+s*n*run,n*run]; };

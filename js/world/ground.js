@@ -12,6 +12,7 @@ function addOverlay(geo, color, order, opts={}){
 const SEA={grassMul:{value:new THREE.Vector3(1,1,1)},dry:{value:0},leafMul:{value:new THREE.Vector3(1,1,1)},turn:{value:0},
   turnA:{value:C('#d19a1c')},turnB:{value:C('#a8431a')},bloom:{value:0}};
 const TIME={value:0};
+const spouts=[];   // fountain jets, drawn as moving drops in js/landmarks/fountains.js
 const GRASS=`float gh(vec2 p){ return fract(sin(dot(p,vec2(27.17,91.7)))*43758.5453); } float gn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y); }\n`;
 function seasonize(mat){ mat.onBeforeCompile=sh=>{ sh.vertexShader='varying vec2 vGr;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGr=position.xz;'); sh.uniforms.uGrassMul=SEA.grassMul; sh.uniforms.uDry=SEA.dry;
   sh.fragmentShader='uniform vec3 uGrassMul; uniform float uDry; varying vec2 vGr;\n'+GRASS+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

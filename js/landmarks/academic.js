@@ -1,4 +1,4 @@
-// Academic buildings: IME domes, DJAC, Non Core Labs, Rajeev Motwani, CSE (KD), Tutorial Block, Wind Tunnel, Cessna at the Flight Lab, IITK Motorsports.
+// Academic buildings: IME domes, DJAC, Non Core Labs, Rajeev Motwani, CSE (KD), Tutorial Block, Wind Tunnel, IITK Motorsports.
 // ---- IME foyer skylight domes
 { const b=bInfo.find(q=>/^Industrial & Management/.test(q.name||'')); if(b){ const dm=new THREE.MeshStandardMaterial({color:0xbfd9e2,roughness:0.25,metalness:0.3});
     for(const [ox,oz] of [[-5,0],[5,0]]){ const d=addMesh(new THREE.SphereGeometry(3.4,16,8,0,Math.PI*2,0,Math.PI/2),dm,b.cx+ox,b.H-0.6,b.cz+oz); d.castShadow=false; } } }
@@ -120,25 +120,6 @@ for(const o of decos){ if(o.cust!=='wt') continue; const R0=o.rings, conc=C('#b6
     const cx=w*0.4, cy=h/2, r=h*0.34; g.strokeStyle='#2b5aa6'; g.lineWidth=h*0.05; g.beginPath(); g.arc(cx,cy,r,0,7); g.stroke(); g.lineWidth=h*0.025; for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; g.beginPath(); g.moveTo(cx+Math.cos(a)*r*0.3,cy+Math.sin(a)*r*0.3); g.lineTo(cx+Math.cos(a)*r*0.85,cy+Math.sin(a)*r*0.85); g.stroke(); }
     g.font=`bold ${h*0.27|0}px sans-serif`; g.fillText('NATIONAL WIND TUNNEL',w*0.73,h*0.33,w*0.5); g.fillText('FACILITY  IITK',w*0.73,h*0.68,w*0.5); },W,H);
   signOn(e,e.L/2,4.9+Hm/2,Lm,Hm,m,0.12); const nf=Math.round(e.L/9); for(let k=1;k<nf;k++) bx(e,e.L*k/nf,0.35,0.6,0.55,4.7,6.5,conc); }
-
-// ---- Cessna VT-DUM on display near the Flight Lab
-{ const x=-186, z=-602, ang=0.35, K=1.6, wh=C('#f3f1ec'), tri=[C('#e0802f'),C('#f3f1ec'),C('#2f8a3a')];
-  disc(dg,x,z,12.5,0.14,C('#7cbc52'),32);
-  for(let i=0;i<30;i++){ const a=i/30*Math.PI*2; box(dg,x+Math.cos(a)*11.8,z+Math.sin(a)*11.8,0.25,0.25,0,1.1,0,tri[i%3]); }
-  const P=(u,v)=>[x+Math.cos(ang)*u*K-Math.sin(ang)*v*K, z+Math.sin(ang)*u*K+Math.cos(ang)*v*K];
-  const B=(u,v,w,d,y,h,col)=>{ const [a,b]=P(u,v); box(dg,a,b,w*K,d*K,y*K,h*K,ang,col); };
-  B(0,0,8.4,1.3,0.9,1.35,wh); B(1.2,0,2.6,1.25,2.2,0.7,C('#7fb3bf')); B(0.9,0,1.6,11.2,2.95,0.18,wh);
-  B(-3.9,0,1.4,0.2,2.2,2.2,wh); B(-3.9,0,1.2,3.8,2.1,0.12,wh); B(-3.9,0,1.5,0.24,3.2,0.5,C('#c8453a'));
-  B(4.3,0,0.2,2.2,1.2,0.2,C('#333'));
-  for(const sd of [-2.6,2.6]) B(0.9,sd,0.12,0.12,0.9,2.1,wh);
-  for(const [u,v] of [[2.6,0],[-0.2,-1.2],[-0.2,1.2]]) B(u,v,0.6,0.25,0,0.6,C('#222'));
-  // a "P" painted on both sides of the fuselage
-  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='#d62828'; g.font='bold 110px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('P',64,70);
-  const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace;
-  for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3*K,1.3*K),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
-    const [a,b]=P(-1.4,sd*0.69); m.position.set(a,1.58*K,b); m.rotation.y=-ang+(sd>0?0:Math.PI); scene.add(m); }
-  markOcc(x,z,13);
-  labels.push({name:'Cessna VT-DUM',x,z,y:7,rank:5,tier:3,cat:'civic',alt:['Plane','Aircraft at airstrip','Aeroplane'],size:12}); }
 
 // ---- IITK Motorsports: small black-and-red workshop / garage, roller shutters facing the road (east)
 { const x=-414, z=216, w=9, d=10, H=4.2, blk=C('#232427'), red=C('#b3262b');
