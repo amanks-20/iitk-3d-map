@@ -4,14 +4,14 @@ const ROAD={primary:[11,1],primary_link:[8,1],secondary_link:[8,1],tertiary_link
   runway:[30,1],taxiway:[14,1],track:[3.2,2],footway:[2.4,3],path:[2.0,3],cycleway:[2.6,3],pedestrian:[3,3],crossing:[3,3],steps:[2,3]};
 const rg={foot:new Geo(),curb:new Geo(),asph:new Geo(),mark:new Geo(),edge:new Geo(),rail:new Geo(),railTop:new Geo()};
 const asphaltCol=C('#6c6f73'), curbCol=C('#d7d2c6'), footCol=C('#cbbdb3'), brickCol=C('#b4937c'), trackCol=C('#c7ad80'), markCol=C('#f3efe3'), yellow=C('#e8c34d');
-const vehicular=[], footways=[];
+const vehicular=[], footways=[], sideLined=[];
 // Photos: every path in the Academic Area, and the cycle tracks, are old reddish-brown brick with dust on it; the footpath along the main road is pale pink-grey tiles
 const brickPath=(t,p)=>{ const [x,z]=p[p.length>>1]; return t==='cycleway'||(x>-420&&x<110&&z>-330&&z<300); };
 oc.lineCap='round'; oc.lineJoin='round'; oc.strokeStyle='#fff';
 for(const r of data.roads){
   const spec=ROAD[r.t]; if(!spec) continue;
   const pts=toPts(r.p); if(pts.length<2) continue;
-  const [w0,kind]=spec, w=r.w||w0;  // r.w: a lane narrowed to fit between houses
+  const main=r.n==='IIT Kanpur Main Road'&&r.p[0]<900, [w0,kind]=spec, w=r.w||(main?8.4:w0); if(main||(r.t==='residential'&&Math.hypot(r.p[2]-961.3,r.p[3]-290.7)<.5)) sideLined.push({r,pts,w});  // r.w: a lane narrowed to fit between houses
   oc.lineWidth=(w+(kind===1?4:2))*pxPerM; ctxLine(oc,pts); oc.stroke();
   if(kind===3 && r.lv && r.b) continue;
   if(kind===3 || kind===2) footways.push({pts,w,t:r.t});
@@ -31,6 +31,12 @@ for(const r of data.roads){
 }
 { const X=64.1, Z=324.5; for(const sx of [-1,1]) for(const sz of [-1,1]){ const arc=r=>Array.from({length:13},(_,i)=>{ const a=i/12*Math.PI/2; return [X+sx*(12.8-Math.cos(a)*r),Z+sz*(12.8-Math.sin(a)*r)]; }), A=arc(9), B=arc(7.7); oc.fillStyle='#fff'; oc.beginPath(); oc.moveTo(toPx(X),toPx(Z));
   for(const p of B) oc.lineTo(toPx(p[0]),toPx(p[1])); oc.closePath(); oc.fill(); for(let i=0;i<12;i++){ rg.asph.flat(X,Z,...A[i],...A[i+1],.2,asphaltCol); rg.curb.flat(...A[i],...A[i+1],...B[i],.16,curbCol); rg.curb.flat(...A[i+1],...B[i+1],...B[i],.16,curbCol); } } }   // Kargil Chowk: the wide open middle with rounded corners (satellite view)
+// The main road, and the loop by the main gate: a solid white line down each side with a strip for cycles beside it, and black and white kerbs (photos of June 2024 and June 2025, satellite view). They stop where other roads join.
+for(const {r,pts,w} of sideLined){ const segs=[]; for(const o of data.roads){ const q=ROAD[o.t]; if(o===r||!q||q[1]!==1) continue; for(let i=0;i+3<o.p.length;i+=2) segs.push([o.p[i],o.p[i+1],o.p[i+2],o.p[i+3],(o.w||q[0])/2+1.4]); }
+  const blocked=(x,z)=>{ for(const [ax,az,bx,bz,d] of segs){ if(x<Math.min(ax,bx)-d||x>Math.max(ax,bx)+d||z<Math.min(az,bz)-d||z>Math.max(az,bz)+d) continue; const dx=bx-ax, dz=bz-az, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))); if(Math.hypot(ax+dx*t-x,az+dz*t-z)<d) return true; } return false; };
+  const blk=C('#2b2c2e'), wht=C('#ece9e0'), strip=(P,o0,o1,y,col)=>{ const [ax,az,bx,bz,nx,nz]=P, a=[ax+nx*o0,az+nz*o0], b=[bx+nx*o0,bz+nz*o0], c=[bx+nx*o1,bz+nz*o1], d=[ax+nx*o1,az+nz*o1]; rg.mark.flat(...a,...b,...c,y,col); rg.mark.flat(...a,...c,...d,y,col); }; let k=0;
+  for(let i=1;i<pts.length;i++){ const [ax,az]=pts[i-1],[bx,bz]=pts[i], L=Math.hypot(bx-ax,bz-az); if(L<.1) continue; const n=Math.max(1,Math.round(L/.9)), ux=(bx-ax)/L, uz=(bz-az)/L;
+    for(let j=0;j<n;j++,k++) for(const s of [1,-1]){ const t0=j/n*L, t1=(j+1)/n*L, m=(t0+t1)/2, nx=-uz*s, nz=ux*s; if(blocked(ax+ux*m+nx*w/2,az+uz*m+nz*w/2)) continue; const P=[ax+ux*t0,az+uz*t0,ax+ux*t1,az+uz*t1,nx,nz]; strip(P,w/2-1.02,w/2-.87,.26,markCol); strip(P,w/2,w/2+.26,.27,k%2?blk:wht); } } }
 for(const rl of data.rails){ const pts=toPts(rl); ribbon(rg.rail,pts,4.2,0.1,C('#9b8f7f'),false);
   oc.lineWidth=8*pxPerM; ctxLine(oc,pts); oc.stroke();
   for(const s of [-0.75,0.75]){ const sh=pts.map((p,i)=>{ const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)]; let dx=q[0]-o[0],dz=q[1]-o[1]; const l=Math.hypot(dx,dz)||1; return [p[0]-dz/l*s,p[1]+dx/l*s]; });

@@ -8,7 +8,7 @@ const placeNames=new Set(data.places.map(p=>p.n));
   for(const r of IF) if(/^[12]\d\d$/.test(r.n)&&r.x<-210&&r.x>-260&&r.z>245&&r.z<295) labels.push({name:'TB '+r.n,short:'TB '+r.n,x:r.x,z:r.z,y:+r.lv?9:5,rank:0,tier:4.5,kind:'blk',cat:'academic',alt:['TB'+r.n,'Tutorial Block '+r.n,'Room '+r.n,r.n],sub:(+r.lv?'First floor':'Ground floor')+', Tutorial Block',size:10});
   // tennis courts and Kargil Circle
   for(const r of IF) if(/^C[1-6]$/.test(r.n)&&r.k==='pitch') labels.push({name:'Tennis Court '+r.n,short:'Court '+r.n,x:r.x,z:r.z,y:2,rank:0,tier:3.5,kind:'blk',cat:'sports',alt:[r.n+' tennis court','Tennis '+r.n,r.n],size:20});
-  const kg=IF.find(r=>r.n==='Kargil circle'); if(kg&&!ex.has('kargil circle')) labels.push({name:'Kargil Circle',x:kg.x,z:kg.z,y:3,rank:15,tier:3,cat:'civic',alt:['Kargil Chowk','Kargil Heights','Kargil circle'],size:20}); }
+  const kg=IF.find(r=>r.n==='Kargil circle'); if(kg&&!ex.has('kargil circle')) labels.push({name:'Kargil Heights',x:kg.x,z:kg.z,y:3,rank:15,tier:3,cat:'civic',alt:['Kargil Chowk','Kargil Circle','Kargil circle'],size:20}); }
 for(const [k,g] of hallGroups) if(!placeNames.has(k)) labels.push({name:k,x:g.x/g.n,z:g.z/g.n,y:g.H+3,rank:Math.sqrt(g.area)*1.2,cat:'hostel'});
 const have=new Set(labels.map(l=>l.name.toLowerCase()));
 for(const p of data.places){

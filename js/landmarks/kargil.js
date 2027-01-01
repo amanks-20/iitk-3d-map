@@ -42,4 +42,4 @@
     const a=run[0], b=run[run.length-1], l=Math.hypot(b[0]-a[0],b[1]-a[1]), an=Math.atan2(uz,ux); box(dg,(a[0]+b[0])/2,(a[1]+b[1])/2,l,.3,0,.42,an,C('#222326')); box(dg,(a[0]+b[0])/2,(a[1]+b[1])/2,l+.06,.36,.42,.05,an,cop); W(a,b);
     const n=Math.max(2,Math.round(l/1.9)), pt=k=>[a[0]+(b[0]-a[0])*k/n+nx*.45,a[1]+(b[1]-a[1])*k/n+nz*.45]; for(let k=0;k<=n;k++){ const [x,z]=pt(k); box(dg,x,z,.06,.06,0,1.25,0,C('#9a9ea2')); ball([x,1.28,z],.055,C('#b4b8bb')); if(k<n){ const [x2,z2]=pt(k+1), m=[(x+x2)/2,.92,(z+z2)/2]; tube([x,1.16,z],m,.012,C('#8d9195')); tube(m,[x2,1.16,z2],.012,C('#8d9195')); } }
     for(let k=0;k<9;k++){ const t=(k+.5)/9, x=a[0]+(b[0]-a[0])*t+nx*(1.1+R()*1.1), z=a[1]+(b[1]-a[1])*t+nz*(1.1+R()*1.1); if(k%3===2) bushes.push([x,z,.5+R()*.3,.1]); else for(let i=0;i<8;i++){ const q=i*2.4+R(), g=.45+R()*.35; tube([x,.05,z],[x+Math.cos(q)*g*.55,.05+g,z+Math.sin(q)*g*.55],.025,leafs[(k+i)%3]); } } }
-  markOcc(X,Z,4.5); const l=labels.find(q=>q.name==='Kargil Circle'); if(l) l.y=5; DBG.kargil=[X,Z]; } }
+  markOcc(X,Z,4.5); const l=labels.find(q=>q.name==='Kargil Heights'); if(l) l.y=5; DBG.kargil=[X,Z]; } }
