@@ -1,4 +1,4 @@
-// Main gate (name walls, WELCOME board, cabin, guard hut), Kendriya Vidyalaya gate, Kargil Chowk.
+// Main gate (name walls, WELCOME board, cabin, guard hut), Kendriya Vidyalaya gate.
 // ---- main gate (from Aman's photos of June 2025, placed by their GPS): a red-brick name wall on each side of the road, Hindi on the north and English on the
 //      south, with floodlights in front; a railed planter between the lanes with WELCOME and THANKS boards; the grey-brick cabin with a green roof edge
 { const red=C('#dc7468'), redD=C('#bd5c52'), navy=C('#1d2a3d'), iron=C('#25292e'), pav=C('#a89f95'), lampC=C('#dcdcd8');
@@ -47,12 +47,3 @@
     const bxp=g.x+cx*s*(w/2+5.2), bzp=g.z+cz*s*(w/2+5.2), ba=ang+Math.PI/2; box(dg,bxp,bzp,7.6,0.3,0,1.6,ba,C('#c4283a')); box(dg,bxp,bzp,7.9,0.45,0,0.3,ba,C('#e8e3d8'));
     plane(bxp+Math.cos(ang)*0.17,0.95,bzp+Math.sin(ang)*0.17,Math.atan2(Math.cos(ang),Math.sin(ang)),7.4,0.95,s<0?m:m2,0,0.34); } } }
 
-// ---- Kargil Chowk: soldier statue on a black stepped pedestal
-{ const kg=(data.info||[]).find(r=>r.n==='Kargil circle'); if(kg){ const x=kg.x, z=kg.z, blk=C('#2a2a2c'), ol=C('#5a5640'), S=1.5;
-  addMesh(new THREE.CylinderGeometry(2.9,3.1,0.6,24),stdMat(0x2c2c2e),x,0.3,z); addMesh(new THREE.CylinderGeometry(1.9,2.1,0.7,20),stdMat(0x353537),x,0.95,z);
-  box(dg,x,z,1.5,1.5,1.3,2.3,0,blk); box(dg,x,z,1.9,1.9,3.6,0.25,0,blk);
-  const y=3.85; for(const s of [-1,1]) box(dg,x+s*0.17*S,z,0.24*S,0.3*S,y,0.95*S,0,ol); box(dg,x,z,0.7*S,0.4*S,y+0.95*S,0.9*S,0,ol);
-  box(dg,x-0.45*S,z,0.18*S,0.22*S,y+1.05*S,0.8*S,0,ol); box(dg,x+0.45*S,z-0.12*S,0.18*S,0.22*S,y+1.3*S,0.6*S,0,ol); box(dg,x+0.52*S,z-0.25*S,0.08*S,0.08*S,y+0.7*S,1.75*S,0,blk);
-  addMesh(new THREE.SphereGeometry(0.19*S,10,8),stdMat(0x5a5640),x,y+2.05*S,z); addMesh(new THREE.CylinderGeometry(0.22*S,0.24*S,0.14*S,10),stdMat(0x45432f),x,y+2.22*S,z);
-  for(let k=0;k<20;k++){ const a=k/20*Math.PI*2; box(dg,x+Math.cos(a)*4.2,z+Math.sin(a)*4.2,1.3,0.35,0,0.3,a+Math.PI/2,C(k%2?'#f3f1ec':'#c8372d')); }
-  markOcc(x,z,4.5); const l=labels.find(q=>q.name==='Kargil Circle'); if(l) l.y=9; } }

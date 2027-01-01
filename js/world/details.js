@@ -62,7 +62,8 @@ const DL=data.dlines||[], DP=data.dpts||[];
 {
   const deck=C('#aaa59b'), roof=C('#9e9a91'), post=C('#8f8b83'); // raw grey concrete, as on campus
   const items=[];
-  for(const r of data.roads) if(r.lv && r.b) items.push({pts:toPts(r.p),y:Math.max(1,r.lv)*4.2,open:/Academic Area Corridors/.test(r.n||'')});
+  for(const r of data.roads) if(r.lv && r.b){ const pts=toPts(r.p), y=Math.max(1,r.lv)*4.2, open=/Academic Area Corridors/.test(r.n||''), k=pts.findIndex(p=>Math.hypot(p[0]+71.5,p[1]-110.2)<1);
+    if(k<0) items.push({pts,y,open}); else if(open) items.push({pts:[...pts.slice(0,k),[-40,110.3]],y,open},{pts:[[-118,111.3],...pts.slice(k+1)],y,open}); }   // at the P K Kelkar Library the walkway comes down to the landing of the stairs: built in landmarks/library.js
   const insideB=(x,z)=>bInfo.some(b=>Math.abs(b.cx-x)<150&&Math.abs(b.cz-z)<150&&pip(x,z,b.outer));
   for(const l of DL) if(l.t==='corridor'){ const pts=toPts(l.p); let n=0,inn=0; walk(pts,3,0,(x,z)=>{ n++; if(insideB(x,z)) inn++; }); if(n && inn/n>0.4) continue; items.push({pts,y:(l.lv||0)*4.2}); }
   // the main walkway is open to the sky, with concrete walls about 1 m high (from photos); walls stop where another walkway or the ramp joins

@@ -29,6 +29,8 @@ for(const r of data.roads){
     vehicular.push({pts,w,t:r.t,n:r.n});
   }
 }
+{ const X=64.1, Z=324.5; for(const sx of [-1,1]) for(const sz of [-1,1]){ const arc=r=>Array.from({length:13},(_,i)=>{ const a=i/12*Math.PI/2; return [X+sx*(12.8-Math.cos(a)*r),Z+sz*(12.8-Math.sin(a)*r)]; }), A=arc(9), B=arc(7.7); oc.fillStyle='#fff'; oc.beginPath(); oc.moveTo(toPx(X),toPx(Z));
+  for(const p of B) oc.lineTo(toPx(p[0]),toPx(p[1])); oc.closePath(); oc.fill(); for(let i=0;i<12;i++){ rg.asph.flat(X,Z,...A[i],...A[i+1],.2,asphaltCol); rg.curb.flat(...A[i],...A[i+1],...B[i],.16,curbCol); rg.curb.flat(...A[i+1],...B[i+1],...B[i],.16,curbCol); } } }   // Kargil Chowk: the wide open middle with rounded corners (satellite view)
 for(const rl of data.rails){ const pts=toPts(rl); ribbon(rg.rail,pts,4.2,0.1,C('#9b8f7f'),false);
   oc.lineWidth=8*pxPerM; ctxLine(oc,pts); oc.stroke();
   for(const s of [-0.75,0.75]){ const sh=pts.map((p,i)=>{ const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)]; let dx=q[0]-o[0],dz=q[1]-o[1]; const l=Math.hypot(dx,dz)||1; return [p[0]-dz/l*s,p[1]+dx/l*s]; });

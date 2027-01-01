@@ -8,7 +8,8 @@ function buildNet(list){ const polys=[]; let total=0;
   const idx=new Map(); const key=q=>Math.round(q[0]/1.5)+','+Math.round(q[1]/1.5);
   polys.forEach((p,pi)=>p.pts.forEach((q,vi)=>{ const k=key(q); (idx.get(k)||idx.set(k,[]).get(k)).push([pi,vi]); }));
   return {polys,idx,total,key}; }
-const carNet=buildNet(vehicular.filter(v=>v.t!=='runway'&&v.t!=='taxiway'));
+const kargil=p=>Math.hypot(p[0]-64.1,p[1]-324.5)<23;                         // cars go round Kargil Chowk on the slip roads: the middle is closed by barricades
+const carNet=buildNet(vehicular.filter(v=>v.t!=='runway'&&v.t!=='taxiway').flatMap(v=>{ if(!v.pts.some(kargil)) return [v]; const out=[]; let run=[]; for(const p of v.pts){ if(kargil(p)){ if(run.length>1) out.push({...v,pts:run}); run=[]; } else run.push(p); } if(run.length>1) out.push({...v,pts:run}); return out; }));
 const bikeNet=buildNet([...vehicular.filter(v=>v.t!=='runway'&&v.t!=='taxiway'),...footways.map(f=>({...f,foot:true}))]);
 const footNet=buildNet([...footways.map(f=>({...f,foot:true})),...vehicular.filter(v=>v.t==='residential'||v.t==='service'||v.t==='living_street')]);
 const LR=rng(4242);
