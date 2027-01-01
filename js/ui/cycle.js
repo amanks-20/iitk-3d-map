@@ -23,7 +23,7 @@ function buildCycle(){
   // crank and pedals
   const ring=new THREE.TorusGeometry(.085,.01,6,20); ring.rotateY(Math.PI/2); add(g,ring,steel,.05,bb[1],bb[2]); const arms=[0,1].map(()=>add(g,new THREE.CylinderGeometry(.012,.012,1,6),steel)), peds=[0,1].map(()=>add(g,new THREE.BoxGeometry(.09,.02,.07),dark));
   // rider: the same student as on foot
-  const rider=student(); g.add(rider.g); rider.tor.position.set(0,1.03,.27); rider.tor.rotation.x=-.44; rider.hd.rotation.x=.36;
+  const rider=student(true); g.add(rider.g); rider.g.visible=false; loadBody().then(()=>{ rider.g.visible=true; }); rider.tor.position.set(0,1.03,.27); rider.tor.rotation.x=-.44; rider.hd.rotation.x=.36;
   // headlight pool on the road, at night
   const bm=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,-.5),new THREE.MeshBasicMaterial({map:glowTexture('rgba(255,238,200,.95)'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); bm.scale.set(4.5,1,9); bm.position.set(0,.14,-.6); bm.renderOrder=13.5; bm.visible=false; g.add(bm);
   g.rotation.order='YXZ'; g.visible=false; scene.add(g); Object.assign(ride,{g,rear,front,fork,arms,peds,rider,beam:bm,lamp}); pose(); }

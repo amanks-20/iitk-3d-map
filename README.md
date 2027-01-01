@@ -54,6 +54,7 @@ used from any other file.
 | `js/main.js` | Start-up: loads three.js, the data and the code files |
 | `data/styles.json` | Building colours and which building gets which look (edit this to recolour a building) |
 | `data/twin.json`, `data/trees.bin` | Storeys and trees measured from satellite data (made by `scripts/build_twin_data.py`; optional, the map falls back to estimates) |
+| `data/student.bin` | The walking and cycling student's clothes, hands, shoes and backpack (made in Blender by `scripts/student-body.py`) |
 | `scripts/` | `check.mjs` checks the data and file list, `stamp.mjs` updates every `?v=`, `build_twin_data.py` rebuilds the measured data |
 | `compare/` | Before and after page for reviewing the changes |
 | `campus.json` | Campus map data: buildings, roads, paths, places and details |
