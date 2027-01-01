@@ -143,6 +143,7 @@ for(const d of DP){
       let sd=0; for(const s of [1,-1]){ const gx=x+cx*s*(w/2+3.4), gz=z+cz*s*(w/2+3.4); if(!roadAt(gx,gz)&&!roadAt(gx+cx*s*1.4,gz+cz*s*1.4)&&!bInfo.some(b=>Math.abs(b.cx-gx)<90&&Math.abs(b.cz-gz)<90&&pip(gx,gz,b.outer))){ sd=s; break; } }
       if(sd){ const gx=x+cx*sd*(w/2+3.4), gz=z+cz*sd*(w/2+3.4); box(dg,gx,gz,2.6,2.6,0,2.6,ang,br); box(dg,gx-cx*sd*1.31,gz-cz*sd*1.31,1.2,0.06,1.1,0.9,ang,C('#2b3640'));
         box(dg,gx,gz,3.0,3.0,2.6,0.2,ang,C('#cfc8bb')); box(dg,gx,gz,2.2,2.2,2.8,0.45,ang,C('#b4553a')); markOcc(gx,gz,2.5); } }
+    else if(d.t==='gate'&&x>1100&&x<1120) ;   // the main gate itself is modelled in js/landmarks/gates.js
     else if(d.t==='gate'){ const pc=C('#d9cdb4'); for(const s of [-1,1]) box(dg,x+cx*s*(w/2+0.6),z+cz*s*(w/2+0.6),1.1,1.1,0,d.n?4.6:2.6,ang,pc);
       if(d.n){ box(dg,x,z,1.0,w+2.4,4.6,1.0,ang,pc); } }
     else { box(dg,x+cx*(-w/2-0.5),z+cz*(-w/2-0.5),0.45,0.45,0,1.2,ang,C('#3b4048'));

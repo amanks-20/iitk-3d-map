@@ -86,7 +86,9 @@ used from any other file.
 | `js/landmarks/academic.js` | Academic buildings: IME domes, DJAC, Non Core Labs, Rajeev Motwani, CSE (KD), Tutorial Block, Wind Tunnel, Cessna at the Flight Lab, IITK Motorsports. |
 | `js/landmarks/lecture-halls.js` | Old Lecture Hall Complex (L1–L15) and its sign, L20 (New Lecture Hall Complex) and the old stage on its lawn. |
 | `js/landmarks/mandir.js` | LHC Mandir. |
-| `js/landmarks/gates.js` | Main gate (walls, truss sign, guard hut), Kendriya Vidyalaya gate, Kargil Chowk. |
+| `js/landmarks/gates.js` | Main gate (name walls, WELCOME board, cabin, guard hut), Kendriya Vidyalaya gate, Kargil Chowk. |
+| `js/landmarks/guards.js` | SIS security guards at the main gate, the Academic Area gates and the west gate. |
+| `js/landmarks/boundary.js` | Red-brick campus boundary wall, along the OpenStreetMap campus outline (`bound` in `campus.json`), open at every road and path. |
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel. |
 | `js/landmarks/sports.js` | Swimming pool, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |

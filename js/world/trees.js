@@ -6,7 +6,7 @@ const denAt=(x,z)=>{ const i=(toPx(z)|0)*OCC+(toPx(x)|0); if(i<0||i>=OCC*OCC) re
 
 // --- trees
 const trees=[]; // [x,z,type,scale,colorIdx]
-const MAXT=isCoarse?11000:24000;
+const MAXT=isCoarse?11000:28000;
 const MEAS=measuredTrees(MAXT);   // measured from satellite data (js/twin/foliage.js); if missing, trees are placed by the rules below
 if(MEAS) for(const t of MEAS) trees.push(t);
 else {

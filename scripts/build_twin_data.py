@@ -30,7 +30,7 @@ KX, KZ = math.cos(math.radians(LAT)) * 111320, 110540
 STOREY, PARAPET = 3.3, 0.7                                # same as js/world/buildings.js
 HEIGHTS = '/vsicurl/https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/399c4_2023_06_30/tile_0tUgkIRM9Cc.tif'
 CANOPY = '/vsicurl/https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/123132010.tif'
-MIN_AREA, MIN_COVER, MAX_TREES, MIN_TREE = 60, 0.5, 24000, 3
+MIN_AREA, MIN_COVER, MAX_TREES, MIN_TREE = 60, 0.5, 28000, 3
 
 
 def window(url, bands, cache):
@@ -132,8 +132,12 @@ def main():
     bz, bx = np.nonzero(L.sum(2) >= 16); k = V[bz, bx].argmax(1); fz, fx = bz * 7 + k // 7, bx * 7 + k % 7; peaks = len(zz)
     zz, xx = np.r_[zz, fz], np.r_[xx, fx]; crown = np.r_[crown, np.full(len(fz), 3.6)]; hgt = np.r_[hgt, np.maximum(C[fz, fx], S[fz, fx])]
     X, Z = xx + .5 - EXT, zz + .5 - EXT; total = len(X); print('single peaks', peaks, 'closed-canopy fill', len(fz))
-    d = np.hypot(X + 60, Z - 250)                          # keep the campus first if there are too many
-    o = np.argsort(d)[:MAX_TREES]                         # nearest first, so phones can take the first part of the file
+    d = np.hypot(X + 60, Z - 250); bound = json.loads((ROOT / 'campus.json').read_text()).get('bound')
+    campus = rasterize([(Polygon(pts(bound)).buffer(40), 1)], out_shape=C.shape, transform=grid_t(1))[zz, xx] > 0 if bound else d >= 0
+    o = np.lexsort((d, ~campus))[:MAX_TREES]              # every tree on campus first, then the nearest ones outside it
+    o = o[np.argsort(d[o])]; far = o[6000:]; pick = np.arange(len(far)) % max(1, len(far) // 5000) == 0
+    o = np.r_[o[:6000], far[pick], far[~pick]]            # phones read the first 11000: the centre in full, the rest thinned evenly
+    print('on campus', int(campus.sum()), 'kept there', int(campus[o].sum()))
     buf = b''.join(struct.pack('<HHBB', int((X[i] + EXT) * 10), int((Z[i] + EXT) * 10), min(255, int(round(hgt[i] * 5))), min(255, int(round(crown[i] * 20)))) for i in o)
     (ROOT / 'data/trees.bin').write_bytes(buf)
     print('trees found', total, 'kept', len(o), 'median height', float(np.median(hgt[o])), 'cover', round(float((C >= 3).mean()), 3))

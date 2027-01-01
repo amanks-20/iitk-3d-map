@@ -1,21 +1,33 @@
-// Main gate (walls, truss sign, guard hut), Kendriya Vidyalaya gate, Kargil Chowk.
-// ---- main gate (as in the videos): long red boundary walls along both sides of the entry road with the institute name
-//      (Hindi on the north wall, English on the south wall), the red "IIT Kanpur" truss sign, the blue board and the welcome board
-{ const red=C('#b0483a'), cap=C('#cdc6b9');
-  const wallX=(x0,x1,z)=>{ box(dg,(x0+x1)/2,z,x1-x0,0.5,0,2.4,0,red); box(dg,(x0+x1)/2,z,x1-x0+0.2,0.7,2.4,0.16,0,cap); for(let x=x0;x<=x1+0.01;x+=4.4) box(dg,x,z,0.7,0.62,0,2.6,0,red); for(let x=x0;x<=x1;x+=3) markOcc(x,z,1.4); };
-  wallX(1028,1094,286.4); wallX(1028,1094,305.8);
-  plane(1062,1.25,286.4+0.34,0,32,1.3,txt(['भारतीय प्रौद्योगिकी संस्थान कानपुर'],null,'#f1e8dc','bold 78px sans-serif',1024,104),0.25);
-  plane(1062,1.25,305.8-0.34,Math.PI,32,1.2,txt(['INDIAN INSTITUTE OF TECHNOLOGY KANPUR'],null,'#f1e8dc','bold 66px sans-serif',1024,96),0.25);
-  const sx=1101, sz=280.5; box(dg,sx,sz,0.5,11,3.2,2.2,0,red); for(const s of [-4.2,4.2]){ box(dg,sx-0.6,sz+s,0.5,0.5,0,4.4,0,red); box(dg,sx+0.8,sz+s,0.5,0.5,0,3.4,0,red); }
-  plane(sx+0.27,4.3,sz,Math.PI/2,10.6,2.0,txt(['आईआईटी कानपुर'],'#b4583c','#f3efe6','bold 70px sans-serif',512,100),0.4,0.54);
-  const bxp=1104, bzp=312.5; for(const s of [-3.6,3.6]) box(dg,bxp,bzp+s,0.3,0.3,0,6,0,C('#9aa0a6')); box(dg,bxp,bzp,0.25,8.4,4,2.4,0,C('#2463b0'));
-  plane(bxp+0.14,5.2,bzp,Math.PI/2,8.2,2.2,txt(['भारतीय प्रौद्योगिकी संस्थान, कानपुर','INDIAN INSTITUTE OF TECHNOLOGY KANPUR'],'#2463b0','#ffffff',['bold 40px sans-serif','bold 32px sans-serif'],512,128),0.4,0.28);
-  markOcc(sx,sz,6); markOcc(bxp,bzp,5);
-  // red "Welcome I.I.T. Kanpur / 30 Speed Limit" board on the island between the lanes, by the barrier and the cabin
-  const wx=1011, wz=290.6; box(dg,wx,wz,2.4,1.3,0,0.45,0,C('#b4553a')); for(const s of [-0.8,0.8]) box(dg,wx,wz+s,0.1,0.1,0.45,2.9,0,C('#3a3d42')); box(dg,wx,wz,0.08,1.8,1.1,2.4,0,C('#f4f1ea'));
-  const wm=txt(['WELCOME','I.I.T.','KANPUR','( 30 )','Speed Limit'],'#c8312b','#ffffff',['bold 34px sans-serif','bold 62px sans-serif','bold 30px sans-serif','bold 44px sans-serif','bold 26px sans-serif'],256,330);
-  plane(wx+0.05,2.3,wz,Math.PI/2,1.7,2.2,wm,0.3,0.1); markOcc(wx,wz,2);
-  labels.push({name:'Main Gate (SIS)',x:1040,z:297,y:6,rank:12,tier:2,cat:'civic',alt:['Main Gate','IIT Gate','Entrance','SIS hut','Security'],size:12}); }
+// Main gate (name walls, WELCOME board, cabin, guard hut), Kendriya Vidyalaya gate, Kargil Chowk.
+// ---- main gate (from Aman's photos of June 2025, placed by their GPS): a red-brick name wall on each side of the road, Hindi on the north and English on the
+//      south, with floodlights in front; a railed planter between the lanes with WELCOME and THANKS boards; the grey-brick cabin with a green roof edge
+{ const red=C('#dc7468'), redD=C('#bd5c52'), navy=C('#1d2a3d'), iron=C('#25292e'), pav=C('#a89f95'), lampC=C('#dcdcd8');
+  const face=(x0,x1,z,s,cv)=>{ const cx=(x0+x1)/2, L=x1-x0;                                            // s: +1 faces south, -1 faces north
+    box(dg,cx,z,L,.45,0,2.5,0,red); box(dg,cx,z,L+.12,.55,2.5,.14,0,redD); box(dg,cx,z+s*.04,L+.04,.46,0,.32,0,redD);
+    for(const k of [-1,1]){ const a=-k*s*.38, hx=cx+k*(L/2+1.5*Math.cos(.38)), hz=z-s*1.5*Math.sin(.38); box(dg,hx,hz,3.1,.4,0,2.3,a,red); box(dg,hx,hz,3.2,.5,2.3,.12,a,redD); }   // ends turned back a little
+    plane(cx,1.72,z+s*.27,s>0?0:Math.PI,L*.9,.78,cv,.28);
+    box(dg,cx,z+s*2.1,L+3,3.4,0,.07,0,pav);                                                            // paved strip, so no tree grows in front of the name
+    for(let k=0;k<4;k++){ const x=x0+L*(k+.5)/4, zz=z+s*3.2; for(const d of [-.18,.18]) box(dg,x+d,zz,.06,.06,0,.5,0,lampC); box(dg,x,zz,.46,.2,.5,.05,0,lampC); box(dg,x,zz-s*.03,.36,.24,.55,.2,0,lampC); } };
+  face(1112,1124.5,284,1,txt(['भारतीय प्रौद्योगिकी संस्थान कानपुर'],null,'#25272b','bold 82px sans-serif',1024,96));
+  face(1119.5,1132.5,305.2,-1,txt(['INDIAN INSTITUTE OF TECHNOLOGY KANPUR'],null,'#25272b','bold 64px sans-serif',1024,96));
+  box(dg,1105,306.2,20,.4,0,2.1,0,red); box(dg,1105,306.2,20.1,.5,2.1,.12,0,redD);                     // plain red wall carrying on inside the gate
+  for(const [x,w,t] of [[1101.5,1.5,['जन-सुविधाएं','PUBLIC CONVENIENCE']],[1098,2.6,['IIT KANPUR']]]){ for(const d of [-w*.4,w*.4]) box(dg,x+d,303.4,.07,.07,0,1.6,0,lampC); box(dg,x,303.4,w,.06,1.6,t.length>1?.6:1.1,0,C('#1f4d38')); if(t.length>1) plane(x,1.9,303.35,Math.PI,w*.96,.56,txt(t,'#1f4d38','#f2f4ee',['bold 46px sans-serif','bold 34px sans-serif'],256,96),.15); }
+  // railed planter between the lanes
+  const mz=295.15, x0=1104, x1=1113; box(dg,(x0+x1)/2,mz,x1-x0,.8,0,.45,0,C('#8f8a82')); box(dg,(x0+x1)/2,mz,x1-x0-.2,.6,.45,.05,0,C('#4f4031'));
+  for(const s of [-.42,.42]){ for(const y of [.55,1.45]) box(dg,(x0+x1)/2,mz+s,x1-x0,.05,y,.06,0,iron); for(let x=x0;x<=x1+.01;x+=.18) box(dg,x,mz+s,.035,.035,.1,1.55,0,iron); }
+  for(let x=x0+.8;x<x1-.5;x+=1.1) bushes.push([x,mz,.34,.45]);
+  const board=(x,ry,top,low)=>{ for(const s of [-.5,.5]) box(dg,x,mz+s,.16,.16,0,1.75,0,navy); const o=Math.sin(ry); box(dg,x,mz,.1,1.3,1.5,.62,0,C('#c01f2c')); plane(x+o*.06,1.81,mz,ry,1.26,.58,top,.3); if(low){ box(dg,x,mz,.08,.84,.2,1.26,0,C('#f2f0ea')); plane(x+o*.05,.84,mz,ry,.82,1.22,low,.2); } };
+  board(x1+.15,Math.PI/2,txt(['WELCOME','I.I.T.','KANPUR'],'#c01f2c','#ffffff',['bold 30px sans-serif','bold 62px sans-serif','bold 30px sans-serif'],256,124),
+    tex((g,W,H)=>{ g.fillStyle='#f2f0ea'; g.fillRect(0,0,W,H); g.strokeStyle=g.fillStyle='#c01f2c'; g.lineWidth=6; g.strokeRect(4,4,W-8,H-8); g.textAlign='center'; g.textBaseline='middle'; for(const [t,y,f] of [['गति सीमा',40,'bold 34px sans-serif'],['किमी प्र.घं.',80,'20px sans-serif'],['30',140,'bold 44px sans-serif'],['KMPH',202,'18px sans-serif'],['Speed Limit',238,'bold 26px sans-serif']]){ g.font=f; g.fillText(t,W/2,y); } g.lineWidth=4; g.beginPath(); g.arc(W/2,139,36,0,7); g.stroke(); },190,272));
+  board(x0-.15,-Math.PI/2,txt(['THANKS'],'#c01f2c','#ffffff','bold 60px sans-serif',256,116));
+  (data.noWalk||(data.noWalk=[])).push([x0-.3,x1+.3,mz-.55,mz+.55]);
+  // the cabin: painted grey brick, green roof edge, a big window on the road side and the red name board on its roof
+  const bx0=1095.6, bx1=1104.2, bz0=269.8, bz1=284.4, cx=(bx0+bx1)/2, cz=(bz0+bz1)/2, grey=C('#8393a3'); box(dg,cx,cz,bx1-bx0,bz1-bz0,0,4.1,0,grey); box(dg,cx,cz,bx1-bx0+.8,bz1-bz0+.8,4.05,.45,0,C('#1f8a78'));
+  for(const [x,z,w,d] of [[cx,bz1+.03,4.4,.06],[bx1+.03,cz+4,.06,3.6],[bx1+.03,cz-2,.06,3.6]]){ box(dg,x,z,w+(w>1?.3:0.02),d+(d>1?.3:0.02),1.0,.12,0,lampC); box(dg,x,z,w,d,1.1,1.5,0,C('#26313b')); }
+  const sx=1102.4, sz=277.5; for(const s of [-4.2,0,4.2]) box(dg,sx-.25,sz+s,.18,.18,4.4,1.9,0,iron); box(dg,sx,sz,.3,10.8,4.7,1.7,0,C('#b4583c'));
+  plane(sx+.17,5.55,sz,Math.PI/2,10.4,1.55,txt(['आईआईटी कानपुर'],'#b4583c','#f3efe6','bold 70px sans-serif',512,80),.4,.34);
+  for(const [x,z] of [[1115,284],[1121,284],[1123,305.2],[1129,305.2],[1105,306.2],[1099,306.2]]) markOcc(x,z,4);
+  const l={name:'Main Gate (SIS)',x:1108,z:295,y:7,rank:12,tier:2,cat:'civic',alt:['Main Gate','IIT Gate','Entrance','SIS hut','Security'],size:12}; labels.push(l); }
 
 // ---- main gate: brick-red guard hut with a tiled hip roof, on the left as you drive in, a little past the cabin, right at the road edge
 { const x=990, z=317.4, w=7, d=4.4, H=2.8, brick=C('#9f4a37'), tile=C('#b4553b');
