@@ -119,6 +119,7 @@ used from any other file.
 | `js/world/weather-fx.js` | Clouds and rain. |
 | `js/world/life.js` | Life: traffic, cyclists, people, car lights, birds. |
 | `js/ui/walk.js` | Walk mode and its joystick. |
+| `js/ui/face.js` | The student's head: face, skin, beard, eyes, hair and glasses, all made in code. |
 | `js/ui/student.js` | The student you play as, on foot and on the cycle, and the view from behind. |
 | `js/ui/cycle.js` | Cycle ride: the cycle and rider, steering, and the camera that follows. |
 | `js/ui/search.js` | Search box, results, focus marker, category chips. |
