@@ -142,15 +142,15 @@ used from any other file.
 
 ## Credits and sources
 
-- Made by **Nisarg Parashar** and **Parul**, students at IITK.
-- Measured storeys and trees, campus data, shadiest and no-steps routes, and accessibility work by **Aman Kumar Singh**.
+- Original map: **Nisarg Parashar** (Earth Sciences, 2024–28 batch) and **Parul Parmar** (2024–28 batch), students at IITK.
+- Features added later: **Aman Kumar Singh**, IITK alumnus. Cycle ride, places rebuilt from photos, campus data, measured storeys and trees, shadiest and no-steps routes, and accessibility.
 - Building outlines, roads and footpaths start from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL), then corrected and detailed by hand.
 - Professors' offices come from IIT Kanpur's public [faculty directory](https://www.iitk.ac.in/iitk-faculty).
 - Satellite storey estimates are derived from Google [Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal) (2023), CC BY 4.0.
 - Tree positions, heights and crown sizes are derived from the Meta and World Resources Institute [canopy height map](https://datasets.wri.org/datasets/meta-tree-canopy-height), CC BY 4.0.
 - 3D rendering with [three.js](https://threejs.org).
 
-This is a student project and isn't an official IIT Kanpur map.
+This is an unofficial student and alumni project and isn't an official IIT Kanpur map.
 
 ## Something off?
 

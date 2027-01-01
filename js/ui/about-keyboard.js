@@ -6,31 +6,19 @@ addEventListener('keydown',e=>{ const tag=(e.target.tagName||'').toLowerCase(), 
 // ---- about
 function showAbout(){ setURL(null);
   const pm=peopleMeta;
-  cardShell('IIT Kanpur in 3D','About this map',`<p class="c-note">A hand-built 3D model of the IIT Kanpur campus that you can explore, search and find your way around. Halls, lecture halls, the OAT, the main gate, cafés, shops and other landmarks are modelled from real photos and campus videos, with matching colours, signboards, entrances and even the street lamps at night.</p>
-  <div class="c-sec">What you can do</div>
+  cardShell('IIT Kanpur in 3D','About this map',`<p class="c-note">Explore the IIT Kanpur campus in 3D: search for a place, get directions, or walk and cycle around.</p>
+  <div class="c-sec">Who made this</div>
+  <p class="c-note"><b>Original map</b><br>Nisarg Parashar, Earth Sciences, 2024–28 batch<br>Parul Parmar, 2024–28 batch</p>
+  <p class="c-note" style="margin-top:8px"><b>Features added later</b><br>Aman Kumar Singh, IITK alumnus: cycle ride, places rebuilt from photos, campus data, shadiest and no-steps routes, accessibility. <a style="color:var(--accent)" href="compare/" target="_blank" rel="noopener">See before and after</a></p>
+  <p class="c-note" style="margin-top:8px">Unofficial student and alumni project, not an official IIT Kanpur map. The seal belongs to IIT Kanpur.</p>
+  <div class="c-sec">Quick start</div>
   <ul class="c-note" style="margin:4px 0 0;padding-left:18px;line-height:1.55">
-    <li><b>Search anything</b>: halls and their blocks, departments, lecture halls, canteens, cafés, shops, roads and landmarks, by their real names or the short ones people use (CC, L20, CCD, MT, H12, ESB2…).</li>
-    <li><b>Find a professor's office</b>: type a professor's name to see their department, building and room on the map.</li>
-    <li><b>Directions from anywhere to anywhere</b>: pick a From and a To (or use your location) to get the walking route with distance and time.</li>
-    <li><b>Walk the route</b>: Start follows you live with GPS, turn by turn; Preview plays the walk so you can see it first.</li>
-    <li><b>Shadiest and no-steps routes</b>: prefer shade from buildings and trees at the time shown, or avoid steps marked on the map.</li>
-    <li><b>Campus data</b>: colour buildings by storeys, see how sure each number is, measure distances and download the building outlines.</li>
-    <li><b>Useful spots</b>: cycle repair, drinking water, toilets, ATMs and banks, photocopy, laundry, pharmacy, salons, post office, cycle parking, EV charging and lecture halls, each highlighted on the map with a list of the nearest ones.</li>
-    <li><b>Look around in 3D</b>: right-drag (or two fingers) turns and tilts the view, or press <b>Rotate</b> to do it with a plain drag. On a keyboard, <b>W A S D</b> or the arrows fly, <b>Q E</b> turn, <b>R F</b> tilt, <b>+ −</b> zoom, and <b>Shift</b> goes faster.</li>
-    <li><b>Walk mode</b>: drop down to street level and stroll around campus.</li>
-    <li><b>Cycle ride</b>: get on a cycle and ride the campus roads, with a headlight at night.</li>
-    <li><b>Double-tap anywhere</b>: get that spot's name, coordinates and directions, and share it as a link.</li>
-    <li><b>Day and night</b>: the sun, shadows and seasons follow the real time in Kanpur; at night windows and street lamps light up.</li>
-    <li><b>2D map and angle lock</b>: switch to a flat map, or lock the tilt to zoom in easily; double-tap to zoom.</li>
-    <li><b>Filters and sharing</b>: show only academic, hostels, food, shops, sports, health or worship, and share a link to any place or route.</li>
-    <li><b>Works on any phone</b>: a lighter mode switches on by itself on slower phones.</li>
+    <li><b>Search</b> a hall, shop, department or professor.</li>
+    <li><b>Cycle</b> or <b>Walk</b> to go around at street level.</li>
+    <li><b>Tap</b> any building for details and directions.</li>
   </ul>
-  <div class="c-sec">Tips</div><p class="c-note">Tap any building or label for details. <b>/</b> or <b>Ctrl K</b> jumps to search, <b>Tab</b> on a result starts directions there, <b>Esc</b> closes panels. Try searching <b>water</b>, <b>atm</b>, <b>photocopy</b> or a professor's name.</p>
-  <div class="c-sec">Sources</div><p class="c-note">Building outlines, roads and footpaths start from ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} (ODbL), then corrected and detailed by hand. Directions use the campus road and footpath network.</p>
-  <p class="c-note" style="margin-top:8px">Professors: IIT Kanpur's public ${link('https://www.iitk.ac.in/iitk-faculty','faculty directory')}${pm?` (${pm.items.length} people, as listed on ${esc(pm.fetched)})`:''}. Offices are placed from the room listed there; where none is given, the department's building is used.</p>
-  <p class="c-note" style="margin-top:8px">Storeys marked as satellite estimates come from Google Open Buildings 2.5D Temporal (2023) and tree positions and heights from the Meta and World Resources Institute canopy height map, both CC BY 4.0. Tap a building to see which kind of number it has.</p>
-  <div class="c-sec">Who made this</div><p class="c-note"><b>Unofficial student project.</b> This isn't an official IIT Kanpur map. The seal belongs to IIT Kanpur and is shown only to say which campus this is.</p><p class="c-note" style="margin-top:8px">Made by Nisarg and Parul. Measured storeys and trees, campus data, shadiest and no-steps routes, and accessibility work by Aman Kumar Singh.</p>
-  <div class="c-sec">Something off?</div><p class="c-note">Spotted a building in the wrong place, a missing shop or a wrong colour? Let us know and it'll be fixed in the next update.</p>`); }
+  <details class="c-note" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Data sources</summary>
+  <p class="c-note" style="margin-top:6px">Outlines, roads and paths: ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')} (ODbL), corrected by hand. Professors: IIT Kanpur's public ${link('https://www.iitk.ac.in/iitk-faculty','faculty directory')}${pm?` (as listed on ${esc(pm.fetched)})`:''}. Estimated storeys: Google Open Buildings 2.5D Temporal (2023), CC BY 4.0. Trees: Meta and World Resources Institute canopy height map, CC BY 4.0.</p></details>`); }
 const aboutLink=document.getElementById('aboutLink'); aboutLink.onclick=showAbout; aboutLink.onkeydown=e=>{ if(e.key==='Enter') showAbout(); };
 
 let dirty=true, idleT=performance.now(), atmosDirty=true, shadowDirty=true, camDist=1000;
