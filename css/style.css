@@ -87,6 +87,7 @@
   #loader{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
     background:radial-gradient(ellipse at 50% 40%,#e9f3e0 0%,#bcd9a5 100%);transition:opacity .9s}
   #loader.done{opacity:0;pointer-events:none}
+  #loader img{display:block;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
   #loader h2{margin:0;font:700 30px "Josefin Sans",sans-serif;color:#24402f}
   #loader p{margin:0;font-size:14px;color:#4c6a55}
   .bar{width:180px;height:4px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden}
