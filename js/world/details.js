@@ -60,6 +60,7 @@ const DL=data.dlines||[], DP=data.dpts||[];
 }
 // ---- raised academic-area walkways & covered corridors
 const SKY=2.6;   // the raised walkway is level all the way, and the library landing and the ramp join it at this height (an estimate from photos: people walk under it with a little room to spare)
+let walkUnder;   // builds the underside of a walkway; also used by landmarks/library.js
 {
   const deck=C('#aaa59b'), roof=C('#9e9a91'), post=C('#8f8b83'); // raw grey concrete, as on campus
   const items=[];
@@ -77,10 +78,22 @@ const SKY=2.6;   // the raised walkway is level all the way, and the library lan
   const shade=(a,b,ya,yb,ca,cb)=>{ let nx=a[1]-b[1], nz=b[0]-a[0]; const l=Math.hypot(nx,nz)||1; nx/=l; nz/=l; const P=(p,y,c)=>{ dg.p.push(p[0],y,p[1]); dg.n.push(nx,0,nz); dg.c.push(c.r,c.g,c.b); }; P(a,ya,ca); P(b,ya,ca); P(b,yb,cb); P(a,ya,ca); P(b,yb,cb); P(a,yb,cb); };
   const plaster=(a,b,y)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(L/1.2)), nx=-(b[1]-a[1])/L*.1, nz=(b[0]-a[0])/L*.1, P=(t,s)=>[a[0]+(b[0]-a[0])*t+nx*s,a[1]+(b[1]-a[1])*t+nz*s];
     for(let k=0;k<n;k++) for(const s of [-1,1]){ const r=hash2(Math.round(a[0]*7+k*3),Math.round(a[1]*7)+s), h=.24+r*.34, p=P(k/n,s), q=P((k+1)/n,s), A=s>0?p:q, B=s>0?q:p, c=r>.86?stain.clone().lerp(cream,.7):cream; shade(A,B,y,y+h,stain,c); shade(A,B,y+h,y+.82,c,c); shade(A,B,y+.82,y+.95,c,stain); } };
+  // below the walkway (photo of 20 February 2025, taken under the junction by the Western Block): warm brown concrete overhead with a beam at each pair of pillars, and pale stone slabs on the ground
+  // these faces never see the sun, so their normals lean upwards to catch the light of the sky; otherwise they turn black
+  const beamC=C('#665c4f'), ceilC=C('#776c5d'), pilC=C('#8f846f'), joint=C('#8a8376'), slabs=['#bdb09a','#c7baa3','#b1a691'].map(c=>C(c));
+  const cars=data.roads.filter(r=>!r.lv&&ROAD[r.t]&&ROAD[r.t][0]>=4.5).map(r=>[toPts(r.p),ROAD[r.t][0]/2+.3]), onRoad=(x,z)=>cars.some(([P,w])=>segD(x,z,P)<w);
+  // q: four corners, o: the side it is seen from, n: the normal used for light
+  const face=(q,o,n,c)=>{ const e=[0,1,2].map(i=>q[1][i]-q[0][i]), f=[0,1,2].map(i=>q[2][i]-q[0][i]), d=(e[1]*f[2]-e[2]*f[1])*o[0]+(e[2]*f[0]-e[0]*f[2])*o[1]+(e[0]*f[1]-e[1]*f[0])*o[2]; for(const k of d>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]){ dg.p.push(...q[k]); dg.n.push(...n); dg.c.push(c.r,c.g,c.b); } };
+  const under=walkUnder=(pts,y,floor=true)=>{ const yb=y-.37;
+    for(let i=0;i<pts.length-1;i++){ const a=pts[i], b=pts[i+1], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<.5) continue; const ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L, P=(t,o,h)=>[a[0]+ux*t-uz*o,h,a[1]+uz*t+ux*o];
+      face([P(0,-1.5,yb),P(L,-1.5,yb),P(L,1.5,yb),P(0,1.5,yb)],[0,-1,0],[0,.95,.3],ceilC); for(const o of [-1.38,1.38]) face([P(0,o-.12,yb-.1),P(L,o-.12,yb-.1),P(L,o+.12,yb-.1),P(0,o+.12,yb-.1)],[0,-1,0],[0,.9,.4],beamC), face([0,1].flatMap(i=>{ const v=o-.12*Math.sign(o); return i?[P(L,v,yb),P(L,v,yb-.1)]:[P(0,v,yb-.1),P(0,v,yb)]; }),[uz*Math.sign(o),0,-ux*Math.sign(o)],[0,.9,.4],beamC);
+      const n=floor?Math.max(1,Math.round(L/.9)):0; for(let k=0;k<n;k++) for(let j=0;j<3;j++){ const t0=L*k/n+.012, t1=L*(k+1)/n-.012, o=-1.62+j*1.08, c=slabs[Math.floor(hash2(Math.round(a[0])+k,j+Math.round(a[1]))*3)%3], x=a[0]+ux*(t0+t1)/2, z=a[1]+uz*(t0+t1)/2; if(onRoad(x,z)) continue; const q=[P(t0,o+.012,0),P(t1,o+.012,0),P(t1,o+1.068,0),P(t0,o+1.068,0)].map(p=>[p[0],p[2]]), g=[P(t0-.012,o,0),P(t1+.012,o,0),P(t1+.012,o+1.08,0),P(t0-.012,o+1.08,0)]; dg.flat(g[0][0],g[0][2],g[1][0],g[1][2],g[2][0],g[2][2],.15,joint); dg.flat(g[0][0],g[0][2],g[2][0],g[2][2],g[3][0],g[3][2],.15,joint); dg.flat(...q[0],...q[1],...q[2],.17,c); dg.flat(...q[0],...q[2],...q[3],.17,c); } }
+    walk(pts,5.5,1.5,(x,z,dx,dz)=>{ const P=(u,v,h)=>[x+dx*u-dz*v,h,z+dz*u+dx*v], w=.17; for(const s of [-1.3,1.3]) for(const [u0,v0,u1,v1] of [[-w,-w,-w,w],[w,w,w,-w],[w,-w,-w,-w],[-w,w,w,w]]){ const nx=(u0+u1)/2/w, nv=(v0+v1)/2/w; face([P(u0,s+v0,0),P(u1,s+v1,0),P(u1,s+v1,yb),P(u0,s+v0,yb)],[dx*nx-dz*nv,0,dz*nx+dx*nv],[(dx*nx-dz*nv)*.6,.8,(dz*nx+dx*nv)*.6],pilC); }
+      face([P(-.15,-1.3,yb-.16),P(.15,-1.3,yb-.16),P(.15,1.3,yb-.16),P(-.15,1.3,yb-.16)],[0,-1,0],[0,.9,.4],beamC); for(const d of [-1,1]) face((d>0?[[.15,1.3],[.15,-1.3]]:[[-.15,-1.3],[-.15,1.3]]).flatMap(([u,v],i)=>i?[P(u,v,yb),P(u,v,yb-.16)]:[P(u,v,yb-.16),P(u,v,yb)]),[dx*d,0,dz*d],[dx*d*.5,.85,dz*d*.5],beamC); }); };
   for(const it of items){ if(!it.open) continue; const {pts,y}=it; solidRibbon(dg,pts,3.0,y-.35,y-.06,deck,true,true); for(let i=0,k=0;i<pts.length-1;i++){ decks.push([...pts[i],...pts[i+1],y,y,2.3]); k+=paveRun(pts[i],pts[i+1],y,k); }
     for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); let run=[]; const flush=()=>{ if(run.length>1){ const q=run.filter((p,i)=>i===0||i===run.length-1||p[2]); solidRibbon(dg,q,.18,y-.35,y+.95,wallC); solidRibbon(dg,q,.34,y+.95,y+1.07,capC,true,true); for(let i=0;i<q.length-1;i++) plaster(q[i],q[i+1],y); } run=[]; };
       for(let i=0;i<L.length-1;i++){ const a=L[i],b=L[i+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.5)); for(let k=i?1:0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, z=a[1]+(b[1]-a[1])*k/n; if((x>-126.3&&x<-124.4&&z>112&&z<114)||(x>-206.1&&x<-204&&z<110.5&&z>108.5)||items.some(o=>o!==it&&o.open&&segD(x,z,o.pts)<1.35)) flush(); else run.push([x,z,k===n]); } } flush(); }
-    walk(pts,5.5,1.5,(x,z,dx,dz)=>{ for(const s of [-1.3,1.3]) box(dg,x-dz*s,z+dx*s,.32,.32,0,y-.3,Math.atan2(dz,dx),post); }); }
+    under(pts,y); }
   for(const it of items){ const {pts,y}=it; if(pts.length<2||it.open) continue;
     if(y>0) solidRibbon(dg,pts,3.0,y-0.4,y,deck,true,true);
     solidRibbon(dg,pts,4.0,y+2.6,y+3.3,roof,true,true); if(y>0) for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); solidRibbon(dg,L,0.18,y,y+1.0,deck); }
