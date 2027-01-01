@@ -60,9 +60,9 @@ function rideToWalk(){ endRide(); wk.pitch=-.04; wk.trans={t0:performance.now(),
 function stepRide(dt,now){
   const k=wk.keys, c=THREE.MathUtils.clamp, moving=!wk.trans;
   const th=moving?c((k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-wk.jy,-1,1):0, st=moving?c((k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0)+wk.jx,-1,1):0;
-  const onRoad=roadAt(wk.x,wk.z), top=(k.ShiftLeft||k.ShiftRight||Math.hypot(wk.jx,wk.jy)>.95?8.5:6)*(onRoad?1:.55);
+  const onRoad=roadAt(wk.x,wk.z), top=(k.ShiftLeft||k.ShiftRight||Math.hypot(wk.jx,wk.jy)>.95?13:9)*(onRoad?1:.5);
   // pedal, brake, then roll slowly to a stop
-  const want=th>.08?th*top:th<-.08?(ride.v>.15?0:th*1.3):0, rate=th>.08?2.4:th<-.08?(ride.v>.15?7:2):(Math.abs(ride.v)>top?2.5:.9);
+  const want=th>.08?th*top:th<-.08?(ride.v>.15?0:th*1.3):0, rate=th>.08?3.6:th<-.08?(ride.v>.15?9:2):(Math.abs(ride.v)>top?4:1.1);
   ride.v+=c(want-ride.v,-rate*dt,rate*dt);
   ride.steer+=(st-ride.steer)*Math.min(1,dt*6);
   wk.yaw-=ride.steer*1.55*c(ride.v/2.2,-1,1)/(1+Math.abs(ride.v)/11)*dt;
@@ -76,7 +76,7 @@ function stepRide(dt,now){
   // camera: behind the cycle, swinging round after it; dragging looks around and eases back once you are moving
   ride.cy+=angDiff(ride.cy,wk.yaw)*(1-Math.exp(-dt*3.4));
   if(!wk.look&&now-ride.lookT>1200&&ride.v>1){ const e=Math.exp(-dt*2); ride.lx*=e; ride.ly*=e; }
-  const a=ride.cy+ride.lx, bx=Math.sin(a), bz=Math.cos(a); let d=innerWidth<innerHeight?7.4:5.8, far=d; for(let q=1;q<=d+.5;q+=.5) if(blocked(wk.x+bx*q,wk.z+bz*q)){ far=Math.max(1.5,q-1); break; }   // never inside a building
+  const a=ride.cy+ride.lx, bx=Math.sin(a), bz=Math.cos(a); let d=(innerWidth<innerHeight?7.4:5.8)+Math.max(0,ride.v)*.1, far=d; for(let q=1;q<=d+.5;q+=.5) if(blocked(wk.x+bx*q,wk.z+bz*q)){ far=Math.max(1.5,q-1); break; }   // never inside a building
   ride.cam+=(far-ride.cam)*Math.min(1,dt*(far<ride.cam?12:2.5));
   const el=c(.3+ride.ly,.06,1.2), p=_ca.set(wk.x+bx*ride.cam*Math.cos(el),1.35+ride.cam*Math.sin(el),wk.z+bz*ride.cam*Math.cos(el)).clone(), look=_cb.set(wk.x-bx*2,1.05,wk.z-bz*2);
   _cm.lookAt(p,look,_U); _cq.setFromRotationMatrix(_cm);

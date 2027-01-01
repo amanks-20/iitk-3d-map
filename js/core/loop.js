@@ -31,7 +31,7 @@ function frame(now){
   else if(guide){ stepGuide(now,dt); controls.update(); }
   else {
     if(!lessMotion && !angleLock && !flat2D && !controls.autoRotate && !fly && !focusLbl && !catFilter && !routeMesh.visible && now-idleT>30000){ controls.autoRotate=true; controls.autoRotateSpeed=0.25; }
-    controls.update(); if(controls.autoRotate) dirty=true;
+    stepExplore(dt); controls.update(); if(controls.autoRotate) dirty=true;
     clampTarget();
   }
   stepTrees(now); if(dirty) shadowDirty=true;

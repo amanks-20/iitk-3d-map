@@ -78,7 +78,8 @@ function applyAtmos(){
   skyU.glow.value.copy(L.glow); skyU.glowAmt.value=L.ga*(1-w.gray*.85);
   skyU.haze.value=w.haze;
   scene.fog.color.copy(skyU.hor.value);
-  hemi.color.copy(L.hs).lerp(gray,w.gray*.5); hemi.groundColor.copy(L.hg); hemi.intensity=L.hi*w.hemi*(1+2.5*THREE.MathUtils.smoothstep(-e,2,9));   // extra sky light at night, so roads, lawns and trees stay readable
+  hemi.color.copy(L.hs).lerp(gray,w.gray*.5); hemi.groundColor.copy(L.hg); hemi.intensity=L.hi*w.hemi*(1+2.5*THREE.MathUtils.smoothstep(-e,2,9))*(wk.on?1+.8*THREE.MathUtils.smoothstep(e,-2,8):1);   // at street level more sky light reaches shaded walls by day
+    // extra sky light at night, so roads, lawns and trees stay readable
   const sd=dirFrom(e,sp.az); skyU.sunDir.value.copy(sd); skyU.sunCol.value.copy(L.sc); skyU.sunVis.value=L.sv*(1-w.gray*.92);
   if(e>-3) LIGHT_DIR.copy(dirFrom(Math.max(e,9),sp.az)); else LIGHT_DIR.copy(MOON_DIR);
   sun.color.copy(L.sc); sun.intensity=L.si*(e>-3?w.sun:(1-w.gray*.7)*(1+2.1*THREE.MathUtils.smoothstep(-e,3,9)));

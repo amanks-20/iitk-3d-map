@@ -5,7 +5,7 @@ function setURL(o){ try{ const u=new URL(location.href); for(const k of ['place'
 function shareLink(){ const url=location.href; const ok=()=>showHint('Link copied, paste it anywhere to share',3500);
   if(isTouch&&navigator.share){ navigator.share({title:document.title,url}).catch(()=>{}); return; }
   try{ navigator.clipboard.writeText(url).then(ok,()=>showHint(url,9000)); }catch(e){ showHint(url,9000); } }
-const findPl=n=>{ if(!n) return null; const k=n.toLowerCase(); const it=searchItems.find(i=>!i.person&&i.l.name.toLowerCase()===k)||searchItems.find(i=>!i.person&&nrm(i.l.name)===nrm(n)); return it?it.l:null; };
+const findPl=n=>{ if(!n) return null; const k=n.toLowerCase(); const it=searchItems.find(i=>!i.person&&i.l.name.toLowerCase()===k)||searchItems.find(i=>!i.person&&nrm(i.l.name)===nrm(n))||searchItems.find(i=>!i.person&&i.keys.includes(nrm(n))); return it?it.l:null; };
 let urlDone=false;
 function applyURL(late){ if(urlDone) return; let q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
   const pl=q.get('place'), f=q.get('from'), t=q.get('to'), pn=q.get('pin');

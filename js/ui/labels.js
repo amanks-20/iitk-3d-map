@@ -23,7 +23,8 @@ const tmpV=new THREE.Vector3();
 let labelsOn=true;
 let catFilter=null, focusLbl=null, spotsOn=0, lblCamD=1000, angleLock=false, flat2D=false;
 function placeLabel(l,W,H,placed){
-  tmpV.copy(l.v).project(camera);
+  tmpV.copy(l.v); if(wk.on) tmpV.y=Math.min(tmpV.y,2.4+Math.hypot(l.x-camera.position.x,l.z-camera.position.z)*.17);   // at street level: near eye level, not above the roof
+  tmpV.project(camera);
   if(!(tmpV.z<1 && Math.abs(tmpV.x)<1.05 && Math.abs(tmpV.y)<1.05)) return false;
   const x=(tmpV.x*.5+.5)*W, y=(-tmpV.y*.5+.5)*H;
   if(!l.w) l.w=l.el.offsetWidth||l.name.length*7+24;
@@ -38,9 +39,13 @@ let uiRects=[], uiT=0;
 function uiBoxes(now){ if(now-uiT<500) return uiRects; uiT=now; uiRects=[];
   for(const el of document.querySelectorAll('#title,#sbox,#chips,#viewCtl .pill,#dock .pill,#card.open,#dirPanel,#skyPanel.open,#layPop.open,#twinPop.open,#msBar,#tourBar')){ const r=el.getBoundingClientRect(); if(r.width&&r.height) uiRects.push([r.left-2,r.top-2,r.right+2,r.bottom+2]); }
   return uiRects; }
+// ...and not behind a building: step along the line of sight on the 2 m map until close to the labelled place itself
+function streetSees(l,d){ const ox=camera.position.x, oz=camera.position.z, L=Math.hypot(l.x-ox,l.z-oz), b=l.sb===undefined?(l.sb=buildingAt(l.x,l.z)):l.sb;
+  for(let s=3;s<L-2;s+=2){ const x=ox+(l.x-ox)*s/L, z=oz+(l.z-oz)*s/L; if(blocked(x,z)){ if(!b) return false; return L-s<6||pip(x,z,b.outer)||pip(x+(l.x-ox)/L*3,z+(l.z-oz)/L*3,b.outer); } }
+  return true; }
 function updateLabels(){
   if(!labelsOn) return;
-  const W=innerWidth,H=innerHeight, placed=wk.on?[]:uiBoxes(performance.now()).slice();
+  const W=innerWidth,H=innerHeight, placed=uiBoxes(performance.now()).slice();
   let shown=0; const cd=lblCamD=camera.position.distanceTo(controls.target), MAX=isCoarse?(cd>900?9:14):(cd>900?18:28), PAD=isCoarse?10:6;
   if(spotsOn){ placeLabel.pad=PAD;
     const act=pins.filter(p=>p.on), R=Math.max(110,Math.min(260,cd*0.16));
@@ -60,8 +65,8 @@ function updateLabels(){
     const d=camera.position.distanceTo(l.v);
     let reach = l.tier===0 ? cd*2.2+700 : l.tier===1 ? Math.min(2600,cd*1.35+250) : l.tier===2 ? 700 + l.rank*3 : l.tier===2.5 ? 900 : l.tier===3 ? 420 : l.tier===3.5 ? (cd<520?480:-1) : l.tier===4.5 ? -1 : 210;
     if(catFilter && l.tier!==0) reach = (l.cat===catFilter && (!l.kind||l.kind==='feat')) ? 1e9 : -1;
-    if(wk.on) reach=Math.min(reach, l.tier<=1?1100 : l.tier===2.5?140 : l.tier===3.5?120 : l.tier>=3?70 : 420);
-    if(d<reach && shown<MAX && placeLabel(l,W,H,placed)){ vis=true; shown++; }
+    if(wk.on) reach=Math.min(reach, l.tier<=1?170 : l.tier===2?130 : l.tier===2.5?90 : l.tier===3.5?70 : 55);   // on foot or cycling: only what is near you...
+    if(d<reach && shown<(wk.on?8:MAX) && (!wk.on||streetSees(l,d)) && placeLabel(l,W,H,placed)){ vis=true; shown++; }
     setVis(l,vis);
   }
 }

@@ -63,3 +63,11 @@ const plane=(x,y,z,ry,w,h,cv,glow=0,back=0)=>{ signs.push({x,y,z,ry,w,h,cv,glow}
 const signOn=(e,t,y,w,h,cv,o=0.14,glow=0)=>{ const [x,z]=e.at(t,o); plane(x,y,z,Math.atan2(e.nx,e.nz),w,h,cv,glow); };
 
 const hallSign=(n)=>txt(['छात्रावास - '+n,'HALL OF RESIDENCE - '+n],'#f3ede2','#3b2f2a',['bold 40px sans-serif','bold 44px sans-serif'],512,128);
+
+// ---- any three.js shape, a thin pole between two points, and a parked cycle, all merged into the shared mesh
+const put=(geo,x,y,z,col,ry=0,lean=0)=>{ let g=geo.index?geo.toNonIndexed():geo; if(lean) g.rotateZ(lean); if(ry) g.rotateY(ry); const p=g.attributes.position.array; for(let i=0;i<p.length;i+=9) dg.tri(p[i]+x,p[i+1]+y,p[i+2]+z,p[i+3]+x,p[i+4]+y,p[i+5]+z,p[i+6]+x,p[i+7]+y,p[i+8]+z,col); };   // any three.js shape, merged into the shared mesh
+const tube=(a,b,r,col)=>{ const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]), L=v.length(), g=new THREE.CylinderGeometry(r,r,L,5,1,true); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize())); put(g,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,col); };
+const parkedCycle=(x,z,ry,col)=>{ const c=Math.cos(ry), s=Math.sin(ry), P=(u,y)=>[x+u*c,y,z-u*s], bk=C('#1d2024'), st=C('#a9afb6');
+  for(const u of [-.52,.52]) put(new THREE.TorusGeometry(.32,.022,4,14),x+u*c,.34,z-u*s,bk,ry);
+  tube(P(-.52,.34),P(-.12,.3),.016,col); tube(P(-.12,.3),P(.36,.74),.02,col); tube(P(-.25,.8),P(.36,.76),.018,col); tube(P(-.12,.3),P(-.28,.86),.018,col); tube(P(-.52,.34),P(-.25,.78),.012,col); tube(P(.52,.34),P(.36,.96),.016,st);
+  box(dg,x-.29*c,z+.29*s,.24,.13,.86,.06,-ry,bk); box(dg,x+.34*c,z-.34*s,.05,.5,.95,.04,-ry,bk); };

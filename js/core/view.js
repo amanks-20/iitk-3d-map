@@ -8,8 +8,8 @@ composer.addPass(bloom); composer.addPass(new OutputPass());
 
 const controls=new MapControls(camera,canvas);
 controls.enableDamping=true; controls.dampingFactor=0.08;
-controls.minDistance=70; controls.maxDistance=3400;
-controls.maxPolarAngle=1.36; controls.minPolarAngle=0.15;
+controls.minDistance=35; controls.maxDistance=3400;
+controls.maxPolarAngle=1.45; controls.minPolarAngle=0.15;
 controls.screenSpacePanning=false; controls.zoomToCursor=true;
 controls.touches.ONE=THREE.TOUCH.PAN; controls.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;
 

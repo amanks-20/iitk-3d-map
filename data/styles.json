@@ -33,8 +33,7 @@
     "newshop": {"wall":"#a24e3c","frame":"#eaa98a","bay":5},
     "subway": {"wall":"#3d7a39","frame":"#f1c40f"},
     "sbux": {"wall":"#3a3d40","frame":"#8b5a3a"},
-    "chem": {"wall":"#8f968f","frame":"#e3ddcc","bay":4},
-    "nescafe": {"wall":"#8a5a3a","frame":"#2b2b2b","awn":"#2f2f2f"}
+    "chem": {"wall":"#8f968f","frame":"#e3ddcc","bay":4}
   },
   "byName": {
     "Main Auditorium": "audi",
@@ -45,7 +44,7 @@
     "subway": "subway",
     "Starbucks": "sbux",
     "Tutorial Block": "tb",
-    "DJAC": "djac2",
+    "Diamond Jubilee Academic Complex (DJAC)": "djac2",
     "Rajeev Motwani Building": "rm",
     "H.R. Kadim Diwan Building": "cse",
     "Indoor Sports Complex": "sac",
@@ -66,6 +65,7 @@
     ["^L[1-7]$","lhcr"]
   ],
   "custom": {
+    "Nescafé": "nescafe",
     "P K Kelkar Library": "library",
     "Cafe Coffee Day": "ccd",
     "Wind Tunnel Facility": "wt",

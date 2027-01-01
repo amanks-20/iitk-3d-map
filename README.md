@@ -81,6 +81,7 @@ used from any other file.
 | `js/landmarks/oat-sac.js` | Open Air Theatre (stage, bowl, stage house, wings), SAC tower, Students' Activity Centre and Indoor Sports Complex, OAT/SAC boundary wall, New SAC Road lanterns and gate board. |
 | `js/landmarks/pronite.js` | Pronite ground: brick stage, fest bunting, light towers and entry arch. |
 | `js/landmarks/shops-food.js` | Shops and food spots: Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals. |
+| `js/landmarks/nescafe.js` | The Nescafé kiosk beside NCL. |
 | `js/landmarks/services.js` | Health Centre, CMHW and the post office. |
 | `js/landmarks/academic.js` | Academic buildings: IME domes, DJAC, Non Core Labs, Rajeev Motwani, CSE (KD), Tutorial Block, Wind Tunnel, Cessna at the Flight Lab, IITK Motorsports. |
 | `js/landmarks/lecture-halls.js` | Old Lecture Hall Complex (L1–L15) and its sign, L20 (New Lecture Hall Complex) and the old stage on its lawn. |
@@ -112,6 +113,7 @@ used from any other file.
 | `js/ui/my-location.js` | My location (GPS). |
 | `js/ui/links.js` | Shareable links (place, directions, pins). |
 | `js/twin/panel.js` | Campus data panel, measuring, tour and GeoJSON download. |
+| `js/ui/explore.js` | Rotate button, hold-to-turn arrows and keys to fly, turn, tilt and zoom in the normal 3D view. |
 | `js/ui/about-keyboard.js` | Keyboard shortcuts and the About panel. |
 | `js/core/loop.js` | Automatic lite mode, the render loop, start-up, and window.__api for testing. |
 

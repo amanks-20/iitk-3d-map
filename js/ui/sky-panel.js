@@ -36,7 +36,7 @@ const bLock=document.getElementById('bLock');
 function setAngleLock(on){ angleLock=on; bLock.classList.toggle('on',on); bLock.setAttribute('aria-pressed',on);
   document.getElementById('lockTxt').textContent=on?'Angle locked':'Lock angle';
   controls.enableRotate=!on; controls.touches.TWO=on?THREE.TOUCH.DOLLY_PAN:THREE.TOUCH.DOLLY_ROTATE;
-  if(on) controls.autoRotate=false;
+  if(on){ controls.autoRotate=false; setRotate(false,true); }
   showHint(on?'Angle locked · double-tap to zoom in':'Angle unlocked',3000); kick(); }
 bLock.onclick=()=>setAngleLock(!angleLock);
 // ---- 2D map: straight down, north up, no rotation
@@ -44,10 +44,10 @@ const b2D=document.getElementById('b2D');
 function set2D(on,quiet){ if(on===flat2D) return; flat2D=on; document.body.classList.toggle('flat',on);
   b2D.classList.toggle('on',on); b2D.setAttribute('aria-pressed',on); b2D.setAttribute('aria-label',on?'Switch to 3D view':'Switch to 2D map');
   document.getElementById('b2DTxt').textContent=on?'3D':'2D'; document.getElementById('viewTxt').textContent=on?'view':'map';
-  const d=camera.position.distanceTo(controls.target);
+  const d=camera.position.distanceTo(controls.target); if(on) setRotate(false,true);
   if(on){ controls.minPolarAngle=0; controls.maxPolarAngle=0.0001; controls.enableRotate=false; controls.touches.TWO=THREE.TOUCH.DOLLY_PAN; controls.autoRotate=false;
     fly=null; camera.position.copy(controls.target).add(new THREE.Vector3(0,d,0.01)); camera.up.set(0,1,0); controls.update(); }
-  else { controls.maxPolarAngle=1.36; controls.minPolarAngle=0.15; controls.enableRotate=!angleLock; controls.touches.TWO=angleLock?THREE.TOUCH.DOLLY_PAN:THREE.TOUCH.DOLLY_ROTATE;
+  else { controls.maxPolarAngle=1.45; controls.minPolarAngle=0.15; controls.enableRotate=!angleLock; controls.touches.TWO=angleLock?THREE.TOUCH.DOLLY_PAN:THREE.TOUCH.DOLLY_ROTATE;
     flyTo(controls.target.clone(),HOME_OFF.clone().normalize().multiplyScalar(d),900,true); }
   try{ localStorage.setItem('iitk3d.view',on?'2d':'3d'); }catch(e){}
   if(!quiet) showHint(on?'2D map · drag to move, pinch to zoom':'Back to 3D',2500); kick(); }

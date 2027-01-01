@@ -57,7 +57,9 @@
   #viewCtl .pill{position:static}
   #viewBtn b{font:700 13px Outfit,sans-serif;letter-spacing:.02em}
   #viewBtn button{gap:5px}
-  body.flat #lockBtn{display:none}
+  body.flat #lockBtn,body.flat #rotBtn{display:none}
+  #rotBtn{position:absolute!important;right:0;bottom:calc(100% + 8px);display:flex} #rotBtn button{gap:7px;touch-action:none;-webkit-user-select:none;user-select:none}
+  @media (max-width:720px){ #viewCtl #rotBtn{position:static!important} #bTurnL,#bTurnR,#rotBtn span{display:none} #rotBtn button{padding:9px} }
   body.walking #viewCtl{display:none}
   #lockBtn button{gap:7px}
   #lockBtn .lk-on{display:none} #lockBtn button.on .lk-on{display:block} #lockBtn button.on .lk-off{display:none}

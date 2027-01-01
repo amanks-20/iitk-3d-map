@@ -3,17 +3,37 @@
 { const b=bInfo.find(q=>/^Industrial & Management/.test(q.name||'')); if(b){ const dm=new THREE.MeshStandardMaterial({color:0xbfd9e2,roughness:0.25,metalness:0.3});
     for(const [ox,oz] of [[-5,0],[5,0]]){ const d=addMesh(new THREE.SphereGeometry(3.4,16,8,0,Math.PI*2,0,Math.PI/2),dm,b.cx+ox,b.H-0.6,b.cz+oz); d.castShadow=false; } } }
 
-// ---- DJAC (from the video): a tall grey colonnade on the ground floor under a deep beam, a grey floor of deep-set windows,
-//      then two terracotta-red boxes each with one continuous glass strip, a dark recessed floor between them
-{ const b=BN(/^DJAC$/); if(b){ const gy=C('#b3b2ad'), gy2=C('#c6c5c0'), rd=C('#a9543f'), dk=C('#2f3338'), H=b.H;
-  for(const e of edges(b.outer)){ if(e.L<3) continue;
-    cl(e,0,e.L,0,7.2,C('#a6a6a2'),0.06); for(let t=1.6;t<e.L-1;t+=4.2){ pane(e,t-1.0,t+1.0,0.9,2.9,0.09,dk); pane(e,t-1.0,t+1.0,4.0,6.2,0.09,dk); }
-    if(e.L>6) cols(e,0,7.2,3.3,1.9,0.55,gy2); bx(e,e.L/2,1.2,e.L+0.3,2.6,7.2,0.8,gy);
-    cl(e,0,e.L,8.0,10.8,gy,0.08); for(let t=2;t<e.L-1.5;t+=4.5) pane(e,t-1.4,t+1.4,8.5,10.3,0.12,dk);
-    if(e.L>9){ for(const [y0,y1,g0,g1] of [[10.8,15.4,12.3,14.1],[16.6,H-0.2,17.6,19.2]]){
-        bx(e,e.L/2,0.45,e.L-0.4,0.9,y0,y1-y0,rd); quad(glowW,e.at(e.L-0.8,0.92),e.at(0.8,0.92),g0,g1,C('#5d87a6')); for(let t=0.8;t<e.L-0.6;t+=1.6) bx(e,t,0.93,0.06,0.05,g0,g1-g0,C('#c9ccd0')); }
-      cl(e,0,e.L,15.4,16.6,dk,0.05); for(let t=2;t<e.L-1;t+=5) bx(e,t,0.3,0.25,0.25,15.36,0.04,C('#fff4dc')); }
-    else cl(e,0,e.L,10.8,H,gy,0.08); } } }
+// ---- DJAC (from photos): two storeys set back behind tall concrete fins under a deep beam, glass at the corners and a white balcony between
+//      the floors; above, two terracotta boxes with long window strips and a dark recessed floor with ceiling lights between them
+{ const b=BN(/\(DJAC\)$/); if(b){ const con=C('#d3cfc6'), con2=C('#bcb8af'), wht=C('#e6e4dd'), rd=C('#d07e61'), rj=C('#b0664c'), dk=C('#33373c'), gl=C('#7d9dab'), wn=C('#54707f'), stl=C('#c3c7ca'), H=b.H;
+  // the outline has extra points along straight walls: drop them, so each side is one clean face
+  let o=b.outer.slice(); for(let hit=true;hit;){ hit=false; for(let i=0;i<o.length&&o.length>4;i++){ const p=o[(i+o.length-1)%o.length],q=o[i],r=o[(i+1)%o.length], L=Math.hypot(r[0]-p[0],r[1]-p[1]); if(Math.abs((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]))/L<1.2){ o.splice(i,1); hit=true; break; } } }
+  const es=edges(o), west=es.slice().sort((p,q)=>p.nx-q.nx)[0];
+  for(const e of es){ const n=Math.round(e.L/3.1), st=e.L/n, en=e===west?(e.a[1]>e.b[1]?4:n-5):-9;          // en: the bays with the entrance steps
+    cl(e,0,e.L,0,8.5,wht,0.06);
+    for(let k=0;k<n;k++){ const t0=k*st+.3, t1=(k+1)*st-.3, m=(t0+t1)/2;
+      if(k<4||k>=n-4){ quad(glowW,e.at(t1,1.0),e.at(t0,1.0),.25,7.1,gl); for(const y of [2.4,4.7]) bx(e,m,1.03,t1-t0,.05,y,.06,stl); bx(e,m,1.03,.05,.05,.25,6.85,stl); }   // tall corner glazing
+      else { const door=k>=en&&k<en+2; quad(k%3?paneD:paneL,e.at(t0+.15,.1),e.at(t1-.15,.1),door?.5:1.1,2.9,wn); pane(e,t0+.15,t1-.15,4.9,6.7,.1,wn);
+        for(const [y0,y1] of [[door?.5:1.1,2.9],[4.9,6.7]]){ bx(e,m,.12,.06,.06,y0,y1-y0,stl); bx(e,m,.12,t1-t0-.2,.07,y0-.05,.06,stl); bx(e,m,.12,t1-t0-.2,.07,y1,.06,stl); } } }
+    bx(e,e.L/2,.55,e.L-8*st,1.0,3.35,1.1,wht); bx(e,e.L/2,.55,e.L-8*st,1.04,3.25,.12,con2);                                // first-floor balcony
+    bx(e,-1,1,2,2,0,7.2,con); for(let k=1;k<n;k++) bx(e,k*st,1.35,.34,1.35,0,7.2,k%2?con:C('#cac6bd'));       // a thick pier at each corner, and the fins
+    bx(e,e.L/2,1.05,e.L+4.2,2.1,7.2,1.35,con); bx(e,e.L/2,2.13,e.L+4.3,.08,8.3,.28,con2); bx(e,e.L/2,1.2,e.L+2,2.3,0,.14,C('#cfccc4'));
+    // terracotta boxes: [bottom, top, strip from, strip to (share of the side), strip sill, strip head]
+    cl(e,0,e.L,8.5,H,dk,.05);
+    for(const [y0,y1,f0,f1,g0,g1] of [[9.4,13.3,.3,.93,10.7,12.1],[14.9,H+.5,.07,.62,16.5,18.0]]){
+      bx(e,e.L/2,.75,e.L+3,1.5,y0,g0-y0,rd); bx(e,e.L/2,.75,e.L+3,1.5,g1,y1-g1,rd); const a=e.L*f0, c=e.L*f1; bx(e,(a-1.5)/2,.75,a+1.5,1.5,g0,g1-g0,rd); bx(e,(c+e.L+1.5)/2,.75,e.L+1.5-c,1.5,g0,g1-g0,rd);
+      quad(glowW,e.at(c,1.3),e.at(a,1.3),g0,g1,C('#6f95b5')); for(let t=a;t<=c+.01;t+=(c-a)/Math.round((c-a)/1.7)) bx(e,t,1.34,.06,.07,g0,g1-g0,stl);
+      for(let y=y0+.65;y<y1-.2;y+=.65){ if(y>g0-.05&&y<g1+.05){ bx(e,(a-1.5)/2,1.505,a+1.5,.012,y,.03,rj); bx(e,(c+e.L+1.5)/2,1.505,e.L+1.5-c,.012,y,.03,rj); } else bx(e,e.L/2,1.505,e.L+3,.012,y,.03,rj); }   // tile joints
+      for(let k=0;k<3;k++) bx(e,f0>.2?a*.55:e.L-(e.L-c)*.45,1.9,4.4,.7,g0+.1+k*.55,.05,C('#a9a6a8')); }                       // sun-shade blades
+    for(let t=2;t<e.L-1;t+=4){ bx(e,t,.5,.3,.9,13.3,1.6,con2); quad(glowW,e.at(t+2.2,.9),e.at(t+1.8,.9),14.72,14.86,C('#fff4dc')); } bx(e,e.L/2,.3,e.L,.5,13.3,.9,C('#8b8880'));
+    if(e===west){ const t=(en+1)*st, w=st*2.6, [x,z]=e.at(t,3.4);                                                          // entrance: platform, steps, ramp and rails
+      bx(e,t,3.3,w,2.4,0,.5,wht); for(let i=0;i<3;i++) bx(e,t,4.65+i*.3,w,.3,0,.38-i*.12,con); const s=e.a[1]>e.b[1]?1:-1; for(let i=0;i<8;i++) bx(e,t+s*(w/2+.4+i*.8),3.3,.8,1.5,0,.46-i*.055,con);
+      for(const y of [.95,1.25,1.5]){ bx(e,t+s*(w/2+3.2),4.0,6.4,.04,y-.2,.04,stl); bx(e,t-s*w*.5,3.3,.04,2.4,y,.04,stl); } for(let i=0;i<5;i++) bx(e,t+s*(w/2+i*1.6),4.0,.05,.05,0,1.34,stl);
+      // parked cycles and low plants along the road side
+      const cc=['#2f6fb0','#1f2328','#c2415d','#3f7d4a','#b8352c','#6b7078'].map(C); for(let i=0;i<26;i++){ const q=e.L*.3+i*.72; if(q>e.L-3||Math.abs(q-t)<w/2+7) continue; const [cx,cz]=e.at(s>0?q:e.L-q,4.6); parkedCycle(cx,cz,-e.ang+Math.PI/2+(hash2(i,7)-.5)*.24,cc[(hash2(i,3)*6)|0]); }
+      for(let q=e.L*.3;q<e.L*.3+19&&q<e.L-3;q+=1.5){ if(Math.abs(q-t)<w/2+7) continue; const [px,pz]=e.at(s>0?q:e.L-q,3.0); bushes.push([px,pz,.75+hash2(q|0,5)*.3,.05]); } } }
+  // white stair and machine room on the roof
+  box(dg,-255.5,-345,8,14,H-.65,3.6,0,C('#e3e1da')); box(dg,-255.5,-345,8.5,14.5,H+2.95,.25,0,con); } }
 
 // ---- Non Core Labs (from the video): red-brick blocks and beige stone blocks side by side, beige stair towers rising above the roof,
 //      punched windows in the stone and wider ones in the brick, and a big slatted concrete pergola over the roof terrace
