@@ -1,4 +1,4 @@
-// Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel.
+// Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls.
 // ---- Hall 1: red brick with white balconies;  Hall 3: white frame with light-blue tile panels;  Hall 10 / 11: light beige with a slim roof pergola
 for(const o of decos){ if(o.st!==STY.hall1&&o.st!==STY.hall3&&o.st!==STY.hall10&&o.st!==STY.hall8) continue; const es=edges(o.outer), fl=Math.max(1,Math.round((o.H-0.7)/3.3));
   if(o.st===STY.hall1){ for(const e of es.filter(q=>q.L>14)) { const n=Math.max(1,Math.round(e.L/7.2)); for(let f=1;f<fl;f++) for(let k=0;k<n;k++) bx(e,(k+0.5)*e.L/n,0.65,2.6,1.3,f*3.3-0.15,1.15,C('#f1eee8')); } }
@@ -63,17 +63,3 @@ for(const b of bInfo){ if(!b.name||b.H<8||!/^(Hall|Girls Hall|GH|Hall of Residen
   for(const e of (lg.L>45?[sh,lg]:[sh])){ const t=e===lg?e.L*0.5:e.L/2; quad(glowW,e.at(t+0.7,0.14),e.at(t-0.7,0.14),1.2,b.H-1.3,C('#e9d6b4')); for(let y=3.3;y<b.H-1;y+=3.3) bx(e,t,0.18,1.7,0.08,y-0.15,0.18,C('#c9c2b4')); }
   { const t=lg.L*0.5; bx(lg,t+(lg.L>45?2.6:0),0.3,0.6,0.25,2.9,0.08,C('#fff1d6')); const [x,z]=lg.at(t+(lg.L>45?2.6:0),0.3); box(glowS,x,z,0.5,0.2,2.86,0.04,0,C('#fff1d6')); box(glowF,x+lg.nx*1.2,z+lg.nz*1.2,3.2,3.2,0.03,0.01,0,C('#b9b3a8')); } }
 
-// ---- Visitor Hostel (from the videos): beige exposed-concrete blocks with stair towers topped by open pergola crowns,
-//      and a big slatted concrete pergola over the forecourt
-{ const b=BN(/^Visitor Hostel$/); if(b){ const cc=C('#cdbb9a'), cc2=C('#bba887'), es=edges(b.outer).filter(e=>e.L>5);
-  const crown=(x,z,ang,y)=>{ const c=Math.cos(ang),s=Math.sin(ang), P=(u,v)=>[x+u*c-v*s,z+u*s+v*c];
-    for(const [u,v] of [[-1.6,-1.6],[1.6,-1.6],[1.6,1.6],[-1.6,1.6]]){ const [px,pz]=P(u,v); box(dg,px,pz,0.45,0.45,y,2.6,ang,cc); }
-    for(const v of [-1.6,1.6]){ const [px,pz]=P(0,v); box(dg,px,pz,4.2,0.45,y+2.6,0.45,ang,cc); }
-    for(let u=-1.8;u<=1.81;u+=0.6){ const [px,pz]=P(u,0); box(dg,px,pz,0.22,4.4,y+3.05,0.35,ang,cc2); } };
-  const sorted=es.slice().sort((p,q)=>q.L-p.L); const used=[];
-  for(const e of sorted){ for(const t of [1.8,e.L-1.8]){ const [x,z]=e.at(t,-1.8); if(used.some(u=>Math.hypot(u[0]-x,u[1]-z)<14)) continue; used.push([x,z]);
-      box(dg,x,z,3.6,3.6,0,b.H+0.6,e.ang,cc2); crown(x,z,e.ang,b.H+0.6); if(used.length>=5) break; } if(used.length>=5) break; }
-  const e=sorted[0], H=6.2, o0=3, o1=10, n=Math.max(2,Math.round(e.L*0.55/4));
-  for(let k=0;k<=n;k++){ const t=e.L*0.225+e.L*0.55*k/n; for(const o of [o0,o1]) bx(e,t,o,0.6,0.6,0,H,cc); }
-  for(const o of [o0,o1]) bx(e,e.L/2,o,e.L*0.55+0.8,0.6,H,0.6,cc);
-  for(let t=e.L*0.225-0.4;t<=e.L*0.775+0.4;t+=0.9) bx(e,t,(o0+o1)/2,0.3,o1-o0+2.2,H+0.6,0.45,cc2); } }

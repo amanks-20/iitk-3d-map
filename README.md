@@ -93,7 +93,12 @@ used from any other file.
 | `js/landmarks/walkway-ramp.js` | The ramp up to the raised Academic Area walkway, west of the library, which you can walk up. |
 | `js/landmarks/gate3.js` | Academic Area Gate 3, the Academic Area brick wall where photos show it, and the outside of BSBE. |
 | `js/landmarks/kargil.js` | Kargil Chowk: soldier statue, name plates, flower-pot barricades and corner gardens. |
-| `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel. |
+| `js/landmarks/vh.js` | Visitors' Hostel 1: room wings, lawn courtyards, covered walkways, red staircase, entrance wall. |
+| `js/landmarks/waterfront-gate.js` | The red sandstone "WATERFRONT 79S" arch in front of the library fountain. |
+| `js/landmarks/hall9-junction.js` | Three-way junction by Hall 9: planted island, railing, notice board, fences. |
+| `js/landmarks/hall-offices.js` | Hall 8 and 9 office blocks, pot gardens, and the Hall 9 mess roof. |
+| `js/landmarks/laal.js` | Laal Building: orange and brown walls, small windows, open fire stair. |
+| `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls. |
 | `js/landmarks/sports.js` | Swimming pool and its fountain, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |
 | `js/landmarks/_finish.js` | Builds the window glass and the signboard atlas collected by all landmark files, then closes the landmarks block. |
