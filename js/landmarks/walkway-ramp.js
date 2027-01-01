@@ -1,5 +1,5 @@
 // The ramp up to the raised Academic Area walkway, just west of the P K Kelkar Library: two flights with brown railings, from photos and the OpenStreetMap footpath.
-{ const con=C('#a39c90'), dark=C('#857f75'), rail=C('#5a3f39'), tile=C('#b3aea4'), H=4.2, M=2.15, W=1.8;
+{ const con=C('#a39c90'), dark=C('#857f75'), rail=C('#5a3f39'), tile=C('#b3aea4'), H=SKY, M=SKY/2+.05, W=1.8;
   // a sloping slab along x: top from y0 to y1, th thick
   const slope=(x0,x1,zc,w,y0,y1,th,col)=>{ const a=zc-w/2, b=zc+w/2, q=(p,r,s,t,c)=>{ dg.tri(...p,...r,...s,c); dg.tri(...p,...s,...t,c); }, lo=y=>Math.max(0,y-th), c2=col.clone().multiplyScalar(.84);
     q([x0,y0,a],[x1,y1,a],[x1,y1,b],[x0,y0,b],col); q([x0,lo(y0),a],[x1,lo(y1),a],[x1,lo(y1),b],[x0,lo(y0),b],c2); for(const z of [a,b]) quadS(x0,x1,z,lo(y0),y0,lo(y1),y1,z===a?-1:1,c2); },

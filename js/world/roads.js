@@ -31,6 +31,10 @@ for(const r of data.roads){
 }
 { const X=64.1, Z=324.5; for(const sx of [-1,1]) for(const sz of [-1,1]){ const arc=r=>Array.from({length:13},(_,i)=>{ const a=i/12*Math.PI/2; return [X+sx*(12.8-Math.cos(a)*r),Z+sz*(12.8-Math.sin(a)*r)]; }), A=arc(9), B=arc(7.7); oc.fillStyle='#fff'; oc.beginPath(); oc.moveTo(toPx(X),toPx(Z));
   for(const p of B) oc.lineTo(toPx(p[0]),toPx(p[1])); oc.closePath(); oc.fill(); for(let i=0;i<12;i++){ rg.asph.flat(X,Z,...A[i],...A[i+1],.2,asphaltCol); rg.curb.flat(...A[i],...A[i+1],...B[i],.16,curbCol); rg.curb.flat(...A[i+1],...B[i+1],...B[i],.16,curbCol); } } }   // Kargil Chowk: the wide open middle with rounded corners (satellite view)
+// The blue cycle track with white edges, beside the brick wall from the New Lecture Hall Complex to 4th Avenue (photos of 2023, 2024 and 2025; its line is from a satellite view)
+{ const blue=C('#66809c'), W=2.3; for(const P of [[[-59.5,317.3],[-50,316.9],[-34,315.3],[-1,314.6]],[[19.5,315.2],[27,314.2],[31.5,312.3],[36.8,308.4],[44,303.3],[48,299],[52.6,292]]]){
+  oc.lineWidth=(W+1.6)*pxPerM; ctxLine(oc,P); oc.stroke(); ribbon(rg.mark,P,W,.24,blue,false);
+  for(const s of [-1,1]) ribbon(rg.mark,P.map((p,i)=>{ const q=P[Math.min(i+1,P.length-1)],o=P[Math.max(i-1,0)], dx=q[0]-o[0], dz=q[1]-o[1], l=Math.hypot(dx,dz)||1; return [p[0]-dz/l*s*(W/2-.1),p[1]+dx/l*s*(W/2-.1)]; }),.1,.25,markCol,false); } }
 // The main road, and the loop by the main gate: a solid white line down each side with a strip for cycles beside it, and black and white kerbs (photos of June 2024 and June 2025, satellite view). They stop where other roads join.
 for(const {r,pts,w} of sideLined){ const segs=[]; for(const o of data.roads){ const q=ROAD[o.t]; if(o===r||!q||q[1]!==1) continue; for(let i=0;i+3<o.p.length;i+=2) segs.push([o.p[i],o.p[i+1],o.p[i+2],o.p[i+3],(o.w||q[0])/2+1.4]); }
   const blocked=(x,z)=>{ for(const [ax,az,bx,bz,d] of segs){ if(x<Math.min(ax,bx)-d||x>Math.max(ax,bx)+d||z<Math.min(az,bz)-d||z>Math.max(az,bz)+d) continue; const dx=bx-ax, dz=bz-az, t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))); if(Math.hypot(ax+dx*t-x,az+dz*t-z)<d) return true; } return false; };

@@ -59,20 +59,22 @@ const DL=data.dlines||[], DP=data.dpts||[];
       for(const s of [-1,1]) box(dg,st.x+Math.cos(best+Math.PI/2)*s*22,st.z+Math.sin(best+Math.PI/2)*s*22,10,7,0,7.2,best,C('#e1dbd0')); st.y=19; } }
 }
 // ---- raised academic-area walkways & covered corridors
+const SKY=2.6;   // the raised walkway is level all the way, and the library landing and the ramp join it at this height (an estimate from photos: people walk under it with a little room to spare)
 {
   const deck=C('#aaa59b'), roof=C('#9e9a91'), post=C('#8f8b83'); // raw grey concrete, as on campus
   const items=[];
-  for(const r of data.roads) if(r.lv && r.b){ const pts=toPts(r.p), y=Math.max(1,r.lv)*4.2, open=/Academic Area Corridors/.test(r.n||''), k=pts.findIndex(p=>Math.hypot(p[0]+71.5,p[1]-110.2)<1);
-    if(k<0) items.push({pts,y,open}); else if(open) items.push({pts:[...pts.slice(0,k),[-40,110.3]],y,open},{pts:[[-118,111.3],...pts.slice(k+1)],y,open}); }   // at the P K Kelkar Library the walkway comes down to the landing of the stairs: built in landmarks/library.js
+  for(const r of data.roads) if(r.lv && r.b){ const pts=toPts(r.p), open=/Academic Area Corridors/.test(r.n||''), y=open?SKY:Math.max(1,r.lv)*4.2, k=pts.findIndex(p=>Math.hypot(p[0]+71.5,p[1]-110.2)<1);
+    if(open) for(const p of pts) if(Math.hypot(p[0]+205.3,p[1]-182.4)<1) p[1]=178.4;   // the last 4 m are steps up to the lecture halls: landmarks/library.js
+    if(k<0) items.push({pts,y,open}); else if(open) items.push({pts:[...pts.slice(0,k),[-40,110.3]],y,open},{pts:[[-118,111.3],...pts.slice(k+1)],y,open}); }   // the stretch at the P K Kelkar Library, which meets the landing of its stairs, is built in landmarks/library.js
   const insideB=(x,z)=>bInfo.some(b=>Math.abs(b.cx-x)<150&&Math.abs(b.cz-z)<150&&pip(x,z,b.outer));
   for(const l of DL) if(l.t==='corridor'){ const pts=toPts(l.p); let n=0,inn=0; walk(pts,3,0,(x,z)=>{ n++; if(insideB(x,z)) inn++; }); if(n && inn/n>0.4) continue; items.push({pts,y:(l.lv||0)*4.2}); }
   // the main walkway is open to the sky, with concrete walls about 1 m high (from photos); walls stop where another walkway or the ramp joins
   const segD=(x,z,P)=>{ let m=1e9; for(let i=0;i<P.length-1;i++){ const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))); m=Math.min(m,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)); } return m; };
   const wallC=C('#aaa496'), cope=C('#bdb7a9'), decks=data.decks||(data.decks=[]);
-  for(const it of items){ if(!it.open) continue; const {pts,y}=it; solidRibbon(dg,pts,3.0,y-.45,y,deck,true,true); for(let i=0;i<pts.length-1;i++) decks.push([...pts[i],...pts[i+1],y,y,2.3]);
-    for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); let run=[]; const flush=()=>{ if(run.length>1){ const q=run.filter((p,i)=>i===0||i===run.length-1||p[2]); solidRibbon(dg,q,.18,y-.45,y+.95,wallC); solidRibbon(dg,q,.34,y+.95,y+1.05,cope,true,true); } run=[]; };
+  for(const it of items){ if(!it.open) continue; const {pts,y}=it; solidRibbon(dg,pts,3.0,y-.35,y,deck,true,true); for(let i=0;i<pts.length-1;i++) decks.push([...pts[i],...pts[i+1],y,y,2.3]);
+    for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); let run=[]; const flush=()=>{ if(run.length>1){ const q=run.filter((p,i)=>i===0||i===run.length-1||p[2]); solidRibbon(dg,q,.18,y-.35,y+.95,wallC); solidRibbon(dg,q,.34,y+.95,y+1.05,cope,true,true); } run=[]; };
       for(let i=0;i<L.length-1;i++){ const a=L[i],b=L[i+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.5)); for(let k=i?1:0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, z=a[1]+(b[1]-a[1])*k/n; if((x>-126.3&&x<-124.4&&z>112&&z<114)||items.some(o=>o!==it&&o.open&&segD(x,z,o.pts)<1.35)) flush(); else run.push([x,z,k===n]); } } flush(); }
-    walk(pts,5.5,1.5,(x,z,dx,dz)=>{ for(const s of [-1.3,1.3]) box(dg,x-dz*s,z+dx*s,.32,.32,0,y-.4,Math.atan2(dz,dx),post); }); }
+    walk(pts,5.5,1.5,(x,z,dx,dz)=>{ for(const s of [-1.3,1.3]) box(dg,x-dz*s,z+dx*s,.32,.32,0,y-.3,Math.atan2(dz,dx),post); }); }
   for(const it of items){ const {pts,y}=it; if(pts.length<2||it.open) continue;
     if(y>0) solidRibbon(dg,pts,3.0,y-0.4,y,deck,true,true);
     solidRibbon(dg,pts,4.0,y+2.6,y+3.3,roof,true,true); if(y>0) for(const s of [-1.45,1.45]){ const [L]=offsets(pts,s); solidRibbon(dg,L,0.18,y,y+1.0,deck); }

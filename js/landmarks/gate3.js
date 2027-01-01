@@ -1,5 +1,5 @@
-// Academic Area Gate 3, the brick wall beside it and the outside of BSBE, from Aman's photos. The wall is only where photos show it: along the main road and the south part of
-// 6th Avenue. Its line follows the mapped footpath, and heights are judged from photos, not measured.
+// Academic Area Gate 3, the brick wall beside it and the outside of BSBE, from Aman's photos. The wall is only where photos or the satellite view show it: along the main road, the south part of
+// 6th Avenue and the first 45 m of 4th Avenue. Its line follows the mapped footpath, and heights are judged from photos, not measured.
 { const red=C('#bd5544'), foot=C('#9c8f80'), plaster=C('#d8d0bd'), iron=C('#2a2422'), blue=C('#1f4f86'), white=C('#eef0f0'), kerb=C('#cfcabf'), slab=C('#b0604f'), W=(...p)=>(data.walls||(data.walls=[])).push(p);
   // --- wall: full brick panels, every third one low with iron bars on top; plastered on the inside; open where a path crosses
   const crossing=(a,b)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L; return data.roads.some(r=>{ const sp=ROAD[r.t]; if(!sp||r.lv) return false; const p=r.p; for(let i=0;i+3<p.length;i+=2){ const dx=p[i+2]-p[i], dz=p[i+3]-p[i+1], l=Math.hypot(dx,dz), cr=ux*dz-uz*dx; if(!l||Math.abs(cr)/l<.4) continue;
@@ -13,7 +13,8 @@
         if(!run.length) run.push(a); run.push(b); for(let c=0;c<s;c+=1.5) markOcc(a[0]+ux*c,a[1]+uz*c,1.2); } } end(); };
   const gx=-273.1, gz=304.3;
   wall([[-387.5,152],[-387.5,307.2],[-366.4,306.6],[gx-4.9,gz]],-1);
-  wall([[gx+4.9,gz],[-158,300.5],[-143,314.2],[-56,314.6]],-1);
+  wall([[gx+4.9,gz],[-158,300.5],[-143,314.2],[-56,314.6],[-36,312.3],[-2,311.6]],-1);
+  wall([[19.5,312.6],[30,310],[35,306],[42.4,301],[46.2,296.8],[50.2,288],[51.3,277.8],[51.3,247]],-1);   // past the Starbucks entrance and round the corner into 4th Avenue: photos, and its line in a satellite view
   // --- gate: brick pillars with lamps, two wide blue leaves standing open, a small side gate on the east
   const pillar=(x,lamp)=>{ box(dg,x,gz,.55,.55,0,2.3,0,red); W([x-.28,gz],[x+.28,gz]); markOcc(x,gz,1.6); if(lamp){ box(dg,x,gz,.06,.06,2.3,.3,0,white); put(new THREE.CylinderGeometry(.24,.1,.2,10),x,2.7,gz,white); } };
   const leaf=(x,z,len,ang,sheet)=>{ const c=Math.cos(ang), s=Math.sin(ang), X=x+c*len/2, Z=z+s*len/2; for(const y of [.12,.5,2.05]) box(dg,X,Z,len,.06,y,.08,ang,blue); for(const t of [0,len]) box(dg,x+c*t,z+s*t,.08,.08,.05,2.1,ang,blue); box(dg,X,Z,len-.1,.04,.2,.3,ang,blue);
