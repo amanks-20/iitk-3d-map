@@ -52,6 +52,7 @@ function roadStart(x,z,yaw){ // the nearest proper road with room ahead: where t
   return best; }
 function enterRide(at){ if(wk.ride) return; const fresh=!wk.on; if(cardEl.classList.contains('open')) closeCard(); enterWalk(at); if(fresh){ const s=roadStart(wk.x,wk.z,wk.yaw); if(s) Object.assign(wk,s); } if(!ride.g) buildCycle();
   if(!wk.trans) wk.trans={t0:performance.now(),dur:900,p0:camera.position.clone(),q0:camera.quaternion.clone()};
+  if(wk.h>.05||!freeAt(wk.x,wk.z)){ [wk.x,wk.z]=findSpot(wk.x,wk.z); wk.h=0; }   // no cycling on the walkway: start from the nearest path
   wk.ride=true; wk.look=null; Object.assign(ride,{v:0,steer:0,lean:0,cy:wk.yaw,lx:0,ly:0,cam:5,dist:0,ui:0}); ride.g.visible=true; rideUI();
   showHint(isTouch?'Stick up to pedal, sideways to steer':'W or ↑ to pedal · A D to steer · S to brake · Shift to go faster · Esc to exit',8000); kick(); }
 function endRide(){ if(!wk.ride) return; wk.ride=false; ride.g.visible=false; rideUI(); }

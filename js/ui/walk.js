@@ -1,6 +1,6 @@
 // Walk mode (first person) and its joystick.
 /* ================= WALK MODE ================= */
-const wk={on:false,yaw:0,pitch:0,x:0,z:0,keys:{},jx:0,jy:0,bob:0,trans:null,look:null};
+const wk={on:false,yaw:0,pitch:0,x:0,z:0,h:0,keys:{},jx:0,jy:0,bob:0,trans:null,look:null};
 let blockD;
 { const bc=document.createElement('canvas'); bc.width=bc.height=OCC; const x=bc.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,OCC,OCC); x.fillStyle='#fff';
   for(const b of bInfo){ ctxPoly(x,[b.outer]); x.fill(); }
@@ -10,7 +10,11 @@ let blockD;
   const id=x.getImageData(0,0,OCC,OCC).data; blockD=new Uint8Array(OCC*OCC); for(let i=0;i<blockD.length;i++) blockD[i]=id[i*4]>110?1:0; }
 const blocked=(x,z)=>{ if(Math.abs(x)>EXT-25||Math.abs(z)>EXT-25) return true; return blockD[(toPx(z)|0)*OCC+(toPx(x)|0)]===1; };
 const inPool=(x,z)=>(data.noWalk||[]).some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]);   // the library pools: you walk round them, but can see across
-const freeAt=(x,z)=>!inPool(x,z)&&!blocked(x,z)&&!blocked(x+.5,z)&&!blocked(x-.5,z)&&!blocked(x,z+.5)&&!blocked(x,z-.5);
+const freeAt=(x,z)=>!inPool(x,z)&&!blocked(x,z)&&!blocked(x+.5,z)&&!blocked(x-.5,z)&&!blocked(x,z+.5)&&!blocked(x,z-.5)&&!lowDeck(x,z);
+// ramps and raised walkways (data.decks): height of the deck at a point, the one nearest to h; on the ground, the low part of a ramp is solid and the high part can be walked under
+const deckAt=(x,z,h,m=0)=>{ let y=null; for(const [x0,z0,x1,z1,y0,y1,w] of data.decks||[]){ const dx=x1-x0, dz=z1-z0, L=Math.hypot(dx,dz)||1, t=((x-x0)*dx+(z-z0)*dz)/L; if(t<-.3||t>L+.3||Math.abs((x-x0)*dz-(z-z0)*dx)/L>w/2+m) continue; const v=y0+(y1-y0)*Math.max(0,Math.min(1,t/L)); if(y===null||Math.abs(v-h)<Math.abs(y-h)) y=v; } return y; };
+const lowDeck=(x,z)=>{ const y=deckAt(x,z,1.2,.35); return y!==null&&y>.45&&y<2.3; };
+const stepTo=(x,z)=>{ const y=deckAt(x,z,wk.h); if(y!==null&&Math.abs(y-wk.h)<.5&&(wk.h>.05||y<.45)){ wk.h=y; return true; } if(wk.h<.5&&freeAt(x,z)){ wk.h=0; return true; } return false; };
 function findSpot(x,z){ for(let r=0;r<300;r+=3){ const n=Math.max(1,Math.round(r*1.6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; if(roadAt(px,pz)&&freeAt(px,pz)) return [px,pz]; } } return [x,z]; }
 const EYE=1.7+0.2;
 const hintEl=document.getElementById('hint'); const isTouch=matchMedia('(pointer:coarse)').matches; if(isTouch) document.body.classList.add('touch');
@@ -20,7 +24,7 @@ function enterWalk(at){
   const t=at||controls.target; const [x,z]=findSpot(t.x,t.z);
   const f=new THREE.Vector3().subVectors(controls.target,camera.position); f.y=0; if(f.lengthSq()<1) f.set(0,0,-1); f.normalize();
   const nr=nearestRoad(x,z,14); if(nr){ let dx=Math.cos(nr.ang), dz=Math.sin(nr.ang); if(dx*f.x+dz*f.z<0){dx=-dx;dz=-dz;} f.set(dx,0,dz); }
-  atmosDirty=true; wk.on=true; wk.x=x; wk.z=z; wk.yaw=Math.atan2(-f.x,-f.z); wk.pitch=-0.04; wk.keys={}; wk.jx=wk.jy=0;
+  atmosDirty=true; wk.on=true; wk.x=x; wk.z=z; wk.h=0; wk.yaw=Math.atan2(-f.x,-f.z); wk.pitch=-0.04; wk.keys={}; wk.jx=wk.jy=0;
   const q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(wk.pitch,wk.yaw,0,'YXZ'));
   wk.trans={t0:performance.now(),dur:2000,p0:camera.position.clone(),q0:camera.quaternion.clone(),p1:new THREE.Vector3(x,EYE,z),q1};
   controls.enabled=false; camera.near=0.25; camera.updateProjectionMatrix();
@@ -48,9 +52,10 @@ function stepWalk(dt,now){
     const mag=Math.min(1,Math.hypot(fw,st)); const run=k.ShiftLeft||k.ShiftRight||Math.hypot(wk.jx,wk.jy)>0.92;
     if(mag>0.05){ const sp=(run?11:4.5)*mag*dt, a=Math.atan2(st,fw); const fx=-Math.sin(wk.yaw), fz=-Math.cos(wk.yaw);
       const mx=(fx*Math.cos(a)-fz*Math.sin(a))*sp, mz=(fz*Math.cos(a)+fx*Math.sin(a))*sp;
-      if(freeAt(wk.x+mx,wk.z+mz)){ wk.x+=mx; wk.z+=mz; } else if(freeAt(wk.x+mx,wk.z)) wk.x+=mx; else if(freeAt(wk.x,wk.z+mz)) wk.z+=mz;
+      if(wk.h>.45){ const y=deckAt(wk.x,wk.z,wk.h); if(y===null||Math.abs(y-wk.h)>.6) wk.h=0; }
+      if(stepTo(wk.x+mx,wk.z+mz)){ wk.x+=mx; wk.z+=mz; } else if(stepTo(wk.x+mx,wk.z)) wk.x+=mx; else if(stepTo(wk.x,wk.z+mz)) wk.z+=mz;
       wk.bob+=sp*(run?1.3:1.9); }
-    camera.position.set(wk.x,EYE+Math.sin(wk.bob)*.045,wk.z);
+    camera.position.set(wk.x,EYE+wk.h+Math.sin(wk.bob)*.045,wk.z);
     camera.rotation.set(wk.pitch,wk.yaw,0,'YXZ');
   }
   const fx=-Math.sin(wk.yaw), fz=-Math.cos(wk.yaw);

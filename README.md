@@ -77,7 +77,7 @@ used from any other file.
 | `js/world/details.js` | Shared night-glow geometry, metro viaduct, raised walkways, bridges, steps, fences, canal, bleachers, point features (gates, towers, fountains, kiosks…). |
 | `js/landmarks/_kit.js` | Helpers shared by every landmark file (opens the landmarks block, which _finish.js closes). Use: edges(outline) → wall edges with .at(t,o); bx(edge,t,o,w,d,y,h,col) box on a wall; band, cols, cl (paint a wall), pane (window glass, some lit at night), q3 (quad), txt / tex / plane / signOn (signboards), BN(/name/) finds a building. |
 | `js/landmarks/facades.js` | Facade details for every styled building: concrete frames, floor bands, balcony stripes, awnings. |
-| `js/landmarks/library.js` | P K Kelkar Library (glass ground floor, brick upper floors, crown), the Crow sculpture, and the library forecourt (fountain channels, planters, pergolas, terraces). |
+| `js/landmarks/library.js` | P K Kelkar Library (open ground floor with cycle stands, brick upper floors, two crowns), the Crow sculpture, and the library forecourt (fountain channels, planters, pergolas, terraces). |
 | `js/landmarks/oat-sac.js` | Open Air Theatre (stage, bowl, stage house, wings), SAC tower, Students' Activity Centre and Indoor Sports Complex, OAT/SAC boundary wall, New SAC Road lanterns and gate board. |
 | `js/landmarks/pronite.js` | Pronite ground: brick stage, fest bunting, light towers and entry arch. |
 | `js/landmarks/shops-food.js` | Shops and food spots: Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals. |
@@ -90,6 +90,7 @@ used from any other file.
 | `js/landmarks/guards.js` | SIS security guards at the main gate, the Academic Area gates and the west gate. |
 | `js/landmarks/boundary.js` | Red-brick campus boundary wall, along the OpenStreetMap campus outline (`bound` in `campus.json`), open at every road and path. |
 | `js/landmarks/hall-gates.js` | Hall gates, guard cabins, entrance blocks and name boards (Halls 3, 4, 5, 6, 9, 10, 11), from photos. |
+| `js/landmarks/walkway-ramp.js` | The ramp up to the raised Academic Area walkway, west of the library, which you can walk up. |
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel. |
 | `js/landmarks/sports.js` | Swimming pool, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |
