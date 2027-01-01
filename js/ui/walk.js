@@ -4,6 +4,7 @@ const wk={on:false,yaw:0,pitch:0,x:0,z:0,keys:{},jx:0,jy:0,bob:0,trans:null,look
 let blockD;
 { const bc=document.createElement('canvas'); bc.width=bc.height=OCC; const x=bc.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,OCC,OCC); x.fillStyle='#fff';
   for(const b of bInfo){ ctxPoly(x,[b.outer]); x.fill(); }
+  x.fillStyle='#000'; for(const r of data.open||[]){ ctxPoly(x,[r]); x.fill(); } x.fillStyle='#fff';   // open ground floors you can walk through (the library)
   for(const a of data.areas) if(a.t==='water'){ ctxPoly(x,a.r.map(toPts)); x.fill('evenodd'); }
   x.strokeStyle='#fff'; x.lineWidth=Math.max(1.5,.6*pxPerM); for(const w of data.walls||[]) { ctxLine(x,w); x.stroke(); }   // the campus boundary wall
   const id=x.getImageData(0,0,OCC,OCC).data; blockD=new Uint8Array(OCC*OCC); for(let i=0;i<blockD.length;i++) blockD[i]=id[i*4]>110?1:0; }

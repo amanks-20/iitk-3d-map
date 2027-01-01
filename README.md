@@ -89,6 +89,7 @@ used from any other file.
 | `js/landmarks/gates.js` | Main gate (name walls, WELCOME board, cabin, guard hut), Kendriya Vidyalaya gate, Kargil Chowk. |
 | `js/landmarks/guards.js` | SIS security guards at the main gate, the Academic Area gates and the west gate. |
 | `js/landmarks/boundary.js` | Red-brick campus boundary wall, along the OpenStreetMap campus outline (`bound` in `campus.json`), open at every road and path. |
+| `js/landmarks/hall-gates.js` | Hall gates, guard cabins, entrance blocks and name boards (Halls 3, 4, 5, 6, 9, 10, 11), from photos. |
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel. |
 | `js/landmarks/sports.js` | Swimming pool, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |

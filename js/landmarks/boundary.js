@@ -13,7 +13,7 @@
   const runs=[]; let cur=null; for(let i=0;i<=N;i++){ const q=at(i), ok=i<N&&q.o!==null, last=cur&&cur[cur.length-1], mid=last&&(Math.hypot(last[0]-q.x,last[1]-q.z)>22||!free((last[0]+q.x)/2,(last[1]+q.z)/2));
     if(cur&&(!ok||mid)){ if(cur.length>3) runs.push(cur); cur=null; } if(ok) (cur||(cur=[])).push([q.x,q.z]); }
   const thin=r=>{ const out=[r[0]]; for(let i=1;i<r.length-1;i++){ const a=out[out.length-1], b=r[i+1], L=Math.hypot(b[0]-a[0],b[1]-a[1])||1; if(Math.abs((r[i][0]-a[0])*(b[1]-a[1])-(r[i][1]-a[1])*(b[0]-a[0]))/L>.06||Math.hypot(r[i][0]-a[0],r[i][1]-a[1])>60) out.push(r[i]); } out.push(r[r.length-1]); return out; };
-  let len=0; data.walls=[]; for(const r of runs){ const t=thin(r); data.walls.push(t); solidRibbon(dg,t,.42,0,.4,base); solidRibbon(dg,t,.3,.4,H,red,false); solidRibbon(dg,t,.46,H,H+.12,cap);
+  let len=0; data.walls=data.walls||[]; for(const r of runs){ const t=thin(r); data.walls.push(t); solidRibbon(dg,t,.42,0,.4,base); solidRibbon(dg,t,.3,.4,H,red,false); solidRibbon(dg,t,.46,H,H+.12,cap);
     let d=6; for(let i=0;i<r.length;i++){ const a=r[i], b=r[Math.min(i+1,r.length-1)], e=i===0||i===r.length-1; if(i<r.length-1){ const s=Math.hypot(b[0]-a[0],b[1]-a[1]); len+=s; d+=s; } markOcc(a[0],a[1],1.3);
       if(e||d>=8){ d=0; const c=r[Math.max(0,i-1)], ang=Math.atan2(b[1]-c[1],b[0]-c[0]), w=e?.8:.5; box(dg,a[0],a[1],w,w,0,H+(e?.55:.22),ang,red); box(dg,a[0],a[1],w+.16,w+.16,H+(e?.55:.22),.12,ang,cap); } } }
   DBG.wall={runs:runs.length,len:Math.round(len),outline:Math.round(N*STEP),ends:runs.map(r=>[r[0],r[r.length-1]].map(p=>p.map(Math.round)))}; }

@@ -100,7 +100,8 @@ for(const l of DL){ const pts=toPts(l.p);
   if(wat.p.length){ const m=new THREE.Mesh(wat.build(),makeWater(0x3a7f8f)); m.renderOrder=6.2; m.receiveShadow=true; scene.add(m); }
 }
 // ---- bleachers (stepped)
-for(const a of data.areas){ if(a.t!=='bleachers') continue; const r=toPts(a.r[0]); const foy=r[0][0]>-115&&r[0][0]<-90&&r[0][1]>268&&r[0][1]<290;
+for(const a of data.areas){ if(a.t!=='bleachers') continue; const r=toPts(a.r[0]); const foy=r[0][0]>-115&&r[0][0]<-90&&r[0][1]>268&&r[0][1]<290; if(foy) continue;   // the theatre beside L20 has its own model (lecture-halls.js)
+ 
   for(let k=0;k<4;k++){ const ring=k?offsetRing(r,k*1.3):r; prism(dg,ring,0,(k+1)*0.75,foy?(k%2?C('#b39a7a'):C('#d6c6a8')):(k%2?C('#3d6fd6'):C('#d6d2ca'))); } oc.fillStyle='#fff'; ctxPoly(oc,[r]); oc.fill(); }
 // ---- point features
 const towerMat=stdMat(0xd9d5cc), tankMat=stdMat(0xcfd8dc), steelMat=stdMat(0xa3a9af), redMat=stdMat(0xc8453a), whiteMat=stdMat(0xf1efe9),

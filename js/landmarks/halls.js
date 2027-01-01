@@ -1,9 +1,13 @@
 // Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls, Visitor Hostel.
 // ---- Hall 1: red brick with white balconies;  Hall 3: white frame with light-blue tile panels;  Hall 10 / 11: light beige with a slim roof pergola
-for(const o of decos){ if(o.st!==STY.hall1&&o.st!==STY.hall3&&o.st!==STY.hall10) continue; const es=edges(o.outer), fl=Math.max(1,Math.round((o.H-0.7)/3.3));
+for(const o of decos){ if(o.st!==STY.hall1&&o.st!==STY.hall3&&o.st!==STY.hall10&&o.st!==STY.hall8) continue; const es=edges(o.outer), fl=Math.max(1,Math.round((o.H-0.7)/3.3));
   if(o.st===STY.hall1){ for(const e of es.filter(q=>q.L>14)) { const n=Math.max(1,Math.round(e.L/7.2)); for(let f=1;f<fl;f++) for(let k=0;k<n;k++) bx(e,(k+0.5)*e.L/n,0.65,2.6,1.3,f*3.3-0.15,1.15,C('#f1eee8')); } }
   else if(o.st===STY.hall3){ const bl=C('#b6cad9'); for(const e of es) if(e.L>4){ const n=Math.max(1,Math.round(e.L/4.2)); for(let f=0;f<fl;f++) for(let k=0;k<n;k++){ const t=(k+0.5)*e.L/n, hw=e.L/n/2-0.35; cl(e,t-hw,t+hw,f*3.3+0.25,f*3.3+1.05,bl,0.08); } } }
-  else { const lt=C('#ece2cf'); for(const e of es.filter(q=>q.L>16).sort((p,q)=>q.L-p.L).slice(0,2)){ const n=Math.max(2,Math.round(e.L/9.2)); for(let k=0;k<=n;k++) bx(e,e.L*k/n,0.3,0.35,0.35,o.H-0.7,2.0,lt); band(e,o.H+1.1,0.22,0.3,0.35,lt); band(e,o.H+1.1,0.22,1.4,0.22,lt); } } }
+  else if(o.st===STY.hall8){ const pk=C('#dba795'), wh=C(STY.hall8.wall);          // Halls 8 and 9: plain off-white panels between window strips, pink brick under the windows and round the roof
+    for(const e of es){ if(e.L<1.5) continue; band(e,o.H-0.55,1.15,0.12,0.4,pk,0.4); band(e,o.H-0.7,0.16,0.3,0.7,wh,0.6); const n=Math.max(1,Math.round(e.L/3.4)), w=e.L/n;
+      for(let k=0;k<n;k++) if(k%2){ for(let f=0;f<fl;f++) cl(e,k*w+0.1,(k+1)*w-0.1,f*3.3+0.2,f*3.3+1.0,pk,0.08); } else if(n>1) bx(e,(k+0.5)*w,0.12,w,0.3,0,o.H-0.6,wh);
+      for(let f=1;f<fl;f++) band(e,f*3.3-0.05,0.1,0.2,0.24,wh); } }
+  else if(!o.ph){ const lt=C('#ece2cf'); for(const e of es.filter(q=>q.L>16).sort((p,q)=>q.L-p.L).slice(0,2)){ const n=Math.max(2,Math.round(e.L/9.2)); for(let k=0;k<=n;k++) bx(e,e.L*k/n,0.3,0.35,0.35,o.H-0.7,2.0,lt); band(e,o.H+1.1,0.22,0.3,0.35,lt); band(e,o.H+1.1,0.22,1.4,0.22,lt); } } }
 
 { const h3=BN(/^Hall 3 Block 1$/); if(h3){ const cv=txt(['छात्रावास III             HOSTEL III'],null,'#22303c','bold 62px sans-serif',1024,100); for(const e of edges(h3.outer).sort((p,q)=>q.L-p.L).slice(0,2)) signOn(e,e.L*0.32,3.95,15,1.4,cv,0.56); } }
 
@@ -28,7 +32,8 @@ hallEntrance(/^Hall 13 Canteen$/,/^Hall 13 Block A$/,'XIII'); hallEntrance(/^Hal
 // ---- Hall 13: corridors (walkway on the ground and each level up to the given level, slatted roof) and cycle stands (ground floor only, roof with one grilled strip)
 for(const [x0,x1,z0,z1,lv,kind,g0,g1] of (window.__h13cor||[])){ const cr=C('#efc9a4'), sl=C('#aaa69e'), mx=(x0+x1)/2, mz=(z0+z1)/2, w=x1-x0, d=z1-z0;
   if(kind==='r'){ // plain covered corridor: solid flat concrete roof like the blocks, pillars, paved floor
-    const SS=STY[g0]||STY.hallB, wc=C(SS.wall), H=g1||3.4, pc=wc, rf=C('#aaa69e').lerp(wc,0.12), fa=wc.clone().multiplyScalar(0.8), ex=w>d, L=ex?w:d, Wd=ex?d:w, n=Math.max(1,Math.round(L/3.6));
+    const SS=STY[g0]||STY.hallB, h45=(mx<-590&&mx>-700&&mz>335&&mz<520)||(mx>-335&&mx<-190&&mz>620&&mz<790), h789=mx<-600&&mx>-880&&mz>520&&mz<1010;   // walkway colours seen in photos: cream in Halls 4 and 5, white in Halls 7 to 9
+    const wc=C(h45?'#eee2b8':h789?'#f0ebe1':SS.wall), H=g1||3.4, pc=wc, rf=C('#aaa69e').lerp(wc,0.12), fa=wc.clone().multiplyScalar(0.8), ex=w>d, L=ex?w:d, Wd=ex?d:w, n=Math.max(1,Math.round(L/3.6));
     box(dg,mx,mz,w,d,0,0.12,0,C('#b9b3a8')); box(dg,mx,mz,w+0.3,d+0.3,H,0.3,0,rf);
     if(ex){ for(const z of [z0,z1]) box(dg,mx,z,w+0.3,0.18,H-0.25,0.55,0,fa); } else { for(const x of [x0,x1]) box(dg,x,mz,0.18,d+0.3,H-0.25,0.55,0,fa); }
     for(let i=0;i<=n;i++){ const a=-L/2+0.25+(L-0.5)*i/n; for(const s of [-1,1]){ const o=s*(Wd/2-0.25); ex?box(dg,mx+a,mz+o,0.35,0.35,0,H,0,pc):box(dg,mx+o,mz+a,0.35,0.35,0,H,0,pc); } }

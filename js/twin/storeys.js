@@ -5,6 +5,6 @@
 const STOREY_SRC={map:['Mapped','#1f8a74'],sat:['Satellite estimate','#3d6fd6'],type:['Guessed from building type','#e0782f'],model:['Hand-made model','#9aa3ad']};
 { const M=new Map(((TWIN&&TWIN.buildings)||[]).map(r=>[r.slice(0,4).join(),r]));
   const guess=b=>{ const ar=Math.abs(signedArea(toPts(b.r[0]))), known={university:3,dormitory:4,residential:3,house:2,school:2,kindergarten:1,construction:2}, f=known[b.t]??(ar>900?3:ar>250?2:1); return b.t==='university'&&ar>2500?4:f; };
-  for(const b of data.buildings){ if(b.cust){ b.hs='model'; continue; } if(b.l||b.h){ b.hs='map'; continue; }
+  for(const b of data.buildings){ if(b.ph){ b.l=b.ph; b.hs='model'; continue; } if(b.cust){ b.hs='model'; continue; } if(b.l||b.h){ b.hs='map'; continue; }
     const r=M.get(b.r[0].slice(0,4).join()); if(!r||(b.sty&&r[4]<guess(b)+2)){ b.hs='type'; continue; }
     b.l=r[4]; b.hs='sat'; b.hm=r[5]; } }

@@ -1,4 +1,4 @@
-// SIS security guards on duty at the main gate, the five Academic Area gates and the west gate. Uniform from photos: dark grey-green shirt and
+// SIS security guards on duty at the main gate, the four Academic Area gates and the west gate. Uniform from photos: dark grey-green shirt and
 // trousers, dark red shoulder cord, red SIS badge, wide belt; either a black beret with long sleeves or a wide-brim hat with a tricolour band. Where they stand is illustrative.
 { const shirt=C('#4a5456'), fold=C('#414a4c'), trou=C('#363e41'), blk=C('#16171a'), web=C('#2a2f30'), skin=C('#8f6244'), cord=C('#a3203a'), red=C('#b3262d'), silver=C('#c3c8cc'), brass=C('#c9a552'), cane=C('#a9763f'), hair=C('#211a17');
   const no=data.noWalk||(data.noWalk=[]), badge=txt(['SIS','SECURITY'],'#b3262d','#ffffff',['bold 44px sans-serif','bold 21px sans-serif'],112,96);

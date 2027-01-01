@@ -18,7 +18,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,3,12000);
 scene.fog=new THREE.Fog(0xdbe9f2,1500,5200);
 
-const hemi=new THREE.HemisphereLight(0xdff0ff,0x7a9a58,1.2); scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xdff0ff,0x86876a,1.2); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,2.6); sun.castShadow=true;
 sun.shadow.mapSize.set(isCoarse?2048:4096,isCoarse?2048:4096);
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.8;

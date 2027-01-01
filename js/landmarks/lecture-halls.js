@@ -1,4 +1,4 @@
-// Old Lecture Hall Complex (L1–L15) and its sign, L20 (New Lecture Hall Complex) and the old stage on its lawn.
+// Old Lecture Hall Complex (L1–L15) and its sign, L20 (New Lecture Hall Complex), the open-air theatre beside it and the old stage on its lawn.
 // ---- old Lecture Hall Complex (L10–L15): red brick halls raised on concrete pillars, with outside stairs
 for(const o of decos){ if(o.cust!=='lhc') continue; const R0=o.rings, cr=C('#bdb8ae'), red=C('#a24d39');
   ringPrism(R0.map((r,i)=>i?offsetRing(r,-1.4):offsetRing(r,1.4)),0,3.5,C('#8c8882'));
@@ -71,3 +71,13 @@ for(const o of decos){ if(o.cust!=='lhc') continue; const R0=o.rings, cr=C('#bdb
   for(const v of vs){ const [x,z]=Lp(0,v); box(dg,x,z,14.1,0.12,H,0.12,A,wp); }
   for(const u of us){ const [x,z]=Lp(u,-1.8); box(dg,x,z,0.12,8.5,H,0.12,A,wp); }
   oc.fillStyle='#fff'; oc.fillRect(toPx(X-9),toPx(Z-9.5),18.5*pxPerM,19*pxPerM); }
+
+// ---- the small open-air theatre beside L20 (from photos; its curve is the mapped outline): four grass terraces with stone edges rising to a tall curved wall, two flights of steps, a paved round floor
+{ const X=-105.5, Z=285, A0=-118*Math.PI/180, A1=10*Math.PI/180, st=C('#a3927d'), cop=C('#b59a8c'), gr=C('#a3a765'), stp=C('#cfcabf'), flo=C('#b79d94'), N=40, da=(A1-A0)/N, P=(r,a)=>[X+Math.cos(a)*r,Z+Math.sin(a)*r];
+  const arc=(r,w,y,h,col,a0=0,a1=N)=>{ for(let k=a0;k<a1;k++){ const a=A0+(k+.5)*da, [x,z]=P(r,a); box(dg,x,z,w,2*r*Math.sin(da/2)+w*.08+.03,y,h,a,col); } };
+  { const g=new THREE.CircleGeometry(6.2,40); g.rotateX(-Math.PI/2); const p=g.attributes.position; for(let i=0;i<p.count;i++) p.setZ(i,Math.min(p.getZ(i),2.6)); put(g,X,.17,Z,flo); const q=new THREE.RingGeometry(1.9,2.15,36); q.rotateX(-Math.PI/2); put(q,X,.19,Z,stp); }
+  for(let i=0;i<4;i++){ const r=6.2+i*1.5, h=.5*(i+1); arc(r+.2,.4,0,h,st); arc(r+.2,.5,h,.09,cop); arc(r+.95,1.15,0,h+.02,gr); }
+  arc(12.4,.4,0,4,st); arc(12.4,.5,4,.14,C('#8f8373'));
+  for(const u of [.24,.74]) for(let j=0;j<8;j++){ const a=A0+(A1-A0)*u, [x,z]=P(5.15+j*.75+.37,a); box(dg,x,z,.78,1.7,0,.25*(j+1)+.02,a,stp); }
+  const wl=data.walls||(data.walls=[]); for(const r of [6.2,12.4]) wl.push(Array.from({length:N+1},(_,k)=>P(r,A0+k*da))); for(const a of [A0,A1]) wl.push([P(6.2,a),P(12.4,a)]);
+  for(let k=0;k<=N;k+=5) for(const r of [3,8,12]) markOcc(...P(r,A0+k*da),2.5); markOcc(X,Z,5); DBG.theatre=[X,Z]; }

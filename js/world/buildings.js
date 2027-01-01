@@ -130,7 +130,7 @@ for(const b of data.buildings){
       }
     }
   }
-  if(st) decos.push({st,outer,H,floors,area,rings});
+  if(st) decos.push({st,outer,H,floors,area,rings,ph:b.ph});
   // solar panels on some big flat roofs
   if(!didHip && area>450 && t!=='house' && (b.sol!=null?(R(),b.sol):R()<0.4) && panels.length<5000)
     gridInPoly(rings,4.3,3.4,2.6,(x,z,ang)=>panels.push([x,z,H-0.65+0.45,ang,4,1.9]));

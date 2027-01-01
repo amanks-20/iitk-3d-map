@@ -3,8 +3,10 @@
 const ROAD={primary:[11,1],primary_link:[8,1],secondary_link:[8,1],tertiary_link:[7,1],trunk:[12,1],trunk_link:[9,1],secondary:[10,1],tertiary:[9,1],unclassified:[7,1],residential:[7,1],living_street:[5.5,1],service:[4.6,1],
   runway:[30,1],taxiway:[14,1],track:[3.2,2],footway:[2.4,3],path:[2.0,3],cycleway:[2.6,3],pedestrian:[3,3],crossing:[3,3],steps:[2,3]};
 const rg={foot:new Geo(),curb:new Geo(),asph:new Geo(),mark:new Geo(),edge:new Geo(),rail:new Geo(),railTop:new Geo()};
-const asphaltCol=C('#6c6f73'), curbCol=C('#d7d2c6'), footCol=C('#dccaa4'), trackCol=C('#c7ad80'), markCol=C('#f3efe3'), yellow=C('#e8c34d');
+const asphaltCol=C('#6c6f73'), curbCol=C('#d7d2c6'), footCol=C('#cbbdb3'), brickCol=C('#b4937c'), trackCol=C('#c7ad80'), markCol=C('#f3efe3'), yellow=C('#e8c34d');
 const vehicular=[], footways=[];
+// Photos: every path in the Academic Area, and the cycle tracks, are old reddish-brown brick with dust on it; the footpath along the main road is pale pink-grey tiles
+const brickPath=(t,p)=>{ const [x,z]=p[p.length>>1]; return t==='cycleway'||(x>-420&&x<110&&z>-330&&z<300); };
 oc.lineCap='round'; oc.lineJoin='round'; oc.strokeStyle='#fff';
 for(const r of data.roads){
   const spec=ROAD[r.t]; if(!spec) continue;
@@ -13,7 +15,7 @@ for(const r of data.roads){
   oc.lineWidth=(w+(kind===1?4:2))*pxPerM; ctxLine(oc,pts); oc.stroke();
   if(kind===3 && r.lv && r.b) continue;
   if(kind===3 || kind===2) footways.push({pts,w,t:r.t});
-  if(kind===3){ ribbon(rg.foot,pts,w,0.14,footCol); dashes(rg.edge,pts,1.2,1.2,0.22,0.2,yellow); }
+  if(kind===3)ribbon(rg.foot,pts,w,0.14,brickPath(r.t,pts)?brickCol:footCol);   // no painted line in any photo
   else if(kind===2){ ribbon(rg.foot,pts,w,0.13,trackCol); }
   else {
     ribbon(rg.curb,pts,w+2.6,0.16,curbCol);
@@ -32,7 +34,15 @@ for(const rl of data.rails){ const pts=toPts(rl); ribbon(rg.rail,pts,4.2,0.1,C('
   for(const s of [-0.75,0.75]){ const sh=pts.map((p,i)=>{ const q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)]; let dx=q[0]-o[0],dz=q[1]-o[1]; const l=Math.hypot(dx,dz)||1; return [p[0]-dz/l*s,p[1]+dx/l*s]; });
     ribbon(rg.railTop,sh,0.18,0.18,C('#4a4a4e'),false); } }
 addOverlay(rg.rail,null,7); addOverlay(rg.railTop,null,8);
-const footM=addOverlay(rg.foot,null,8); addOverlay(rg.edge,null,9);
+const footM=addOverlay(rg.foot,null,8);
+if(footM) footM.material.onBeforeCompile=sh=>{ sh.vertexShader='varying vec2 vPv;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPv=position.xz;');   // paving joints up close; dirt tracks stay plain
+  sh.fragmentShader='varying vec2 vPv;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  { vec3 d=diffuseColor.rgb; float pave=step((d.r-d.b)/max(d.r,1e-3),.58), br=step(d.r,.45), px=max(length(fwidth(vPv)),1e-4);
+    vec2 sz=mix(vec2(.3),vec2(.25,.12),br), q=vPv/sz; q.x+=.5*mod(floor(q.y),2.); vec2 c=floor(q), f=fract(q); vec2 j=smoothstep(vec2(0.),vec2(.1),min(f,1.-f));
+    float tone=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453), near=(1.-smoothstep(.03,.14,px))*pave;
+    vec3 pv=mix(d,d*(.82+.34*tone)*mix(.66,1.,j.x*j.y),near);
+    vec2 g=vPv*.55, gi=floor(g), gf=fract(g); gf=gf*gf*(3.-2.*gf); vec4 h=fract(sin(vec4(dot(gi,vec2(27.2,91.7)),dot(gi+vec2(1,0),vec2(27.2,91.7)),dot(gi+vec2(0,1),vec2(27.2,91.7)),dot(gi+vec2(1,1),vec2(27.2,91.7))))*43758.5);
+    float dust=mix(mix(h.x,h.y,gf.x),mix(h.z,h.w,gf.x),gf.y); diffuseColor.rgb=mix(pv,vec3(.56,.44,.31),br*pave*.6*smoothstep(.45,.95,dust)); }`); };
 addOverlay(rg.curb,null,10); const asphM=addOverlay(rg.asph,null,11); addOverlay(rg.mark,null,12);
 if(asphM){ asphM.material=new THREE.MeshStandardMaterial({vertexColors:true,depthWrite:false,roughness:0.95,metalness:0}); asphM.material.userData.wet=1; }
 

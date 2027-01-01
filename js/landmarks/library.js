@@ -1,10 +1,18 @@
-// P K Kelkar Library (glass ground floor, brick upper floors, crown), the Crow sculpture, and the library forecourt (pools and jets, bridge, planted beds, pergolas, steps).
-// ---- P K Kelkar Library: glass ground floor on pillars, red-brick upper floors in a concrete grid
+// P K Kelkar Library (open ground floor, brick upper floors, crown, bougainvillea), the Crow sculpture, and the library forecourt (pools and jets, bridge, planted beds, pergolas, steps).
+// ---- P K Kelkar Library: red brick and concrete, from photos
 for(const o of decos){ if(o.cust!=='library') continue; const R0=o.rings;
-  const inner=R0.map((r,i)=>i?offsetRing(r,-3):offsetRing(r,3));
-  fillPoly(dg,inner,4.4,glassC); for(const r of inner) for(let i=0;i<r.length;i++) quad(glowW,r[i],r[(i+1)%r.length],0,4.4,glassC);
-  for(const r of R0) walk(r.concat([r[0]]),5.2,1,(x,z)=>box(dg,x,z,0.9,0.9,0,4.6,0,conc));
-  ringPrism(R0,4.6,15.6,brick); fillPoly(dg,R0,15.62,C('#b9b3a7'));
+  // open ground floor on slim pillars, a floor of brick with tall windows set back under it, and separate brick boxes hanging out at the top (from photos)
+  const mid=R0.map((r,i)=>offsetRing(r,i?-1.5:1.5)), red=C('#c4523f'), cc=C('#c9c2b4'), ink=C('#232b30'), tan=C('#8f7350');
+  ringPrism(mid,5,15.2,red); fillPoly(dg,R0,15.25,C('#b9b3a7'));
+  for(const e of edges(R0[0])){ if(e.L<3) continue; const n=Math.max(1,Math.round(e.L/5.46)), p=e.L/n, north=e.nz<-.8;
+    bx(e,e.L/2,-2.5,e.L,5,4.85,.4,cc); bx(e,e.L/2,-.8,e.L,1.7,9.75,.3,cc); bx(e,e.L/2,-.95,e.L,.9,10,5.2,cc);
+    for(let k=0;k<=n;k++) bx(e,Math.min(e.L-.3,Math.max(.3,p*k)),-.1,.5,.85,0,15.95,cc);
+    const win=(t,w,y,h)=>{ bx(e,t,-1.42,w+.3,.3,y-.1,h+.2,cc); const [x,z]=e.at(t,-1.3); box(glowW,x,z,w,.18,y,h,e.ang,ink); };
+    for(let k=0;k<n;k++){ const t=p*(k+.5);
+      bx(e,t,-.3,p-1.7,1.5,10.3,4.1,red); bx(e,t,-.3,p-1.6,1.6,14.4,.85,cc); bx(e,t,-.3,p-1.6,1.6,9.95,.4,cc);
+      for(const s of [-1,1]){ const [x,z]=e.at(t+s*(p/2-.57),-.45); box(glowW,x,z,.45,.16,10.4,4,e.ang,tan); }
+      win(p*k+p*.8,1.35,5.4,4.1); win(p*k+p*.4,.55,5.4,4.1);
+      if(north){ bx(e,t,-1.65,p,.3,0,4.9,red); const door=k===(n>>1); if(door){ bx(e,t,-1.2,p*.7,.5,0,3.3,C('#3b4044')); bx(e,t,-.7,p*.75,1.6,3.3,.3,C('#efece4')); } else { win(p*k+p*.8,1.35,1.5,3.2); win(p*k+p*.4,.55,1.5,3.2); } } } }
   { const cv=document.createElement('canvas'); cv.width=256; cv.height=128; const g=cv.getContext('2d');
     for(let i=0;i<4;i++){ const cx=(i+0.5)*64, gr=g.createRadialGradient(cx,132,4,cx,132,120); gr.addColorStop(0,'rgba(255,196,120,0.95)'); gr.addColorStop(0.5,'rgba(255,186,110,0.35)'); gr.addColorStop(1,'rgba(255,180,100,0)'); g.fillStyle=gr; g.fillRect(0,0,256,128); }
     const tx=new THREE.CanvasTexture(cv); tx.wrapS=THREE.RepeatWrapping; tx.colorSpace=THREE.SRGBColorSpace;
@@ -12,14 +20,7 @@ for(const o of decos){ if(o.cust!=='library') continue; const R0=o.rings;
     const r=R0[0]; for(let i=0;i<r.length;i++){ const a=r[i],b=r[(i+1)%r.length], dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz); if(L<8) continue;
       let nx=dz/L,nz=-dx/L; const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2; if(pipO(mx+nx*0.6,mz+nz*0.6,r)){ nx=-nx; nz=-nz; }
       const pg=new THREE.PlaneGeometry(L,11.5); const uv=pg.attributes.uv; for(let k=0;k<uv.count;k++) uv.setX(k,uv.getX(k)*L/21);
-      const m=new THREE.Mesh(pg,wm); m.position.set(mx+nx*1.3,4.6+5.75,mz+nz*1.3); m.rotation.y=Math.atan2(nx,nz); m.renderOrder=12; scene.add(m); } }
-  for(const y of [4.4,8.1,11.8,15.4]) for(const r of R0) for(let i=0;i<r.length;i++){ const a=r[i],b=r[(i+1)%r.length]; const L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1) continue;
-    box(dg,(a[0]+b[0])/2,(a[1]+b[1])/2,L+0.8,1.2,y,0.55,Math.atan2(b[1]-a[1],b[0]-a[0]),conc); }
-  for(const r of R0) for(let i=0;i<r.length;i++){ const a=r[i],b=r[(i+1)%r.length]; const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz); if(L<3) continue;
-    let nx=dz/L,nz=-dx/L; const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2; if(pipO(mx+nx*0.6,mz+nz*0.6,R0[0])!==(r!==R0[0])){ nx=-nx; nz=-nz; }
-    const ang=Math.atan2(dz,dx), n=Math.max(1,Math.round(L/4.2));
-    for(let k=0;k<=n;k++){ const t=L*k/n; box(dg,a[0]+dx/L*t+nx*0.4,a[1]+dz/L*t+nz*0.4,0.6,0.9,4.6,11.4,ang,conc); }
-    for(const y of [6.5,10.2,13.9]) box(glowW,mx+nx*0.1,mz+nz*0.1,L-0.6,0.3,y,0.9,ang,dark); } }
+      const m=new THREE.Mesh(pg,wm); m.position.set(mx+nx*1.3,4.6+5.75,mz+nz*1.3); m.rotation.y=Math.atan2(nx,nz); m.renderOrder=12; scene.add(m); } } }
 
 // ---- "Crow": the angular grey sculpture in front of the library
 { const IF=data.info||[]; const sj=IF.find(r=>/silver jubilee/i.test(r.n))||{x:-123.6,z:195.2}; const x=sj.x, z=sj.z, g=C('#2f2a27'), g2=C('#1f1b19');
@@ -29,13 +30,45 @@ for(const o of decos){ if(o.cust!=='library') continue; const R0=o.rings;
   T(P.f1,P.k,P.t,g); T(P.f2,P.k,P.t,g2); T(P.f1,P.f2,P.k,g); T(P.k,P.h,P.b,g2); T(P.k,P.h,P.w,g); T(P.k,P.b,P.w,g2); T(P.h,P.b,P.w,g); T(P.k,P.t,P.h,g2);
   markOcc(x,z,4); }
 
-// ---- P K Kelkar Library: the M-shaped concrete crown on the roof
-for(const o of decos){ if(o.cust!=='library') continue; const e=edges(o.rings[0]).sort((p,q)=>q.L-p.L)[0], cc=C('#e6e1d7'); if(!e) continue;
-  const [x,z]=e.at(e.L/2,-4); const c=Math.cos(e.ang),sn=Math.sin(e.ang); box(dg,x,z,8.4,3.2,15.6,0.8,e.ang,cc);
-  for(const o of [-2.7,0,2.7]) for(let k=0;k<5;k++) box(dg,x+c*o,z+sn*o,2.3-k*0.34,3-k*0.2,16.4+k*0.95,0.95,e.ang,cc);
-  for(const ee of edges(o.rings[0])){ if(ee.L<10) continue; const n=Math.max(1,Math.round(ee.L/4.2)), bw=ee.L/n-1.0;
-    for(let k=0;k<n;k++){ const t=ee.L*(k+0.5)/n; bx(ee,t,0.55,bw,1.1,10.9,4.2,C('#a9483a')); bx(ee,t,0.7,bw+0.2,1.4,10.45,0.45,cc); bx(ee,t,0.65,bw+0.2,1.3,15.05,0.4,cc); }
-    for(let k=1;k<n;k++){ const [gx,gz]=ee.at(ee.L*k/n,0.12); box(glowW,gx,gz,0.75,0.12,11.0,3.9,ee.ang,dark); } } }
+// ---- P K Kelkar Library: the two concrete crowns on the roof, north and south of the open courtyard (fins leaning in to each other; places from a satellite view, height worked out from photos), the small fins round it,
+//      the stacked-stone pillar in the front pool, and the bougainvillea and creeper at the north-east corner
+for(const o of decos){ if(o.cust!=='library') continue; const r=o.rings[0], cx=r.reduce((s,p)=>s+p[0],0)/r.length, cz=r.reduce((s,p)=>s+p[1],0)/r.length, cc=C('#8d887d'), c2=C('#a39d90');
+  const fin=(x,z,an,w0,w1,d0,d1,y,h,lean,col)=>{ const ux=Math.cos(an),uz=Math.sin(an), P=(s,t,top)=>{ const w=(top?w1:w0)/2*s, d=(top?d1:d0)/2*t-(top?lean:0); return [x+ux*d-uz*w,y+(top?h:0),z+uz*d+ux*w]; };
+    const A=[P(-1,-1,0),P(1,-1,0),P(1,1,0),P(-1,1,0)], B=[P(-1,-1,1),P(1,-1,1),P(1,1,1),P(-1,1,1)]; const q=(a,b,c,d)=>{ dg.tri(...a,...b,...c,col); dg.tri(...a,...c,...d,col); dg.tri(...a,...c,...b,col); dg.tri(...a,...d,...c,col); }; for(let i=0;i<4;i++) q(A[i],A[(i+1)%4],B[(i+1)%4],B[i]); q(B[0],B[1],B[2],B[3]); };
+  for(const [x,z,h] of [[-74.5,131,7.6],[-81.3,95.4,6.2]]){ for(let k=0;k<8;k++){ const a=Math.PI/8+k*Math.PI/4; fin(x+Math.cos(a)*4.1,z+Math.sin(a)*4.1,a,2.9,2.1,2.5,1.4,15.2,h-(k===3?1.2:0),.95,k%2?cc:C('#827d73')); } box(dg,x,z,5,5,15.2,h*.6,0,C('#5d5a54')); }
+  box(dg,-81.3,87.4,5.2,4.4,15.25,1.5,0,C('#cfcabd')); box(dg,-81.3,87.4,5.5,4.7,16.75,.16,0,C('#dcd8cc'));                               // pale box on the roof next to the north crown (looks like the water tank from above)
+  for(const u of [-17,-12.6,12.6,17]) for(const v of [-23,-17.5,17.5,23]) for(const s of [-1,1]) fin(cx+u+s*.75,cz+v,s>0?0:Math.PI,1.3,.9,.7,.35,15.25,1.9,.15,c2);
+  // under the library (from photos): stone-slab floor, rows of concrete pillars, ceiling beams, cycle stands, the garden in the open courtyard and the wide stairs up to the first floor.
+  // The brick ground floor is at the north end only; how far back it goes is an estimate.
+  { const no=data.noWalk||(data.noWalk=[]), slab=(x0,x1,z0,z1,y,h,col)=>box(dg,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,y,h,0,col), con=C('#b3aa9a'), con2=C('#9c9384'), ceil=C('#8f9188'), stone=C('#a9a59c'), jn=C('#8b877f'), rail=C('#e6e4de'), R=rng(23);
+    const X0=-101, X1=-57.9, ZN=97, ZS=143, hx0=-85.2, hx1=-67.9, hz0=103.4, hz1=117.3, hole=(x,z,m=0)=>x>hx0-m&&x<hx1+m&&z>hz0-m&&z<hz1+m;
+    data.open=(data.open||[]).concat([[[-103,ZN+.3],[-56,ZN+.3],[-56,145],[-103,145]]]);                                                       // walk.js: you can walk and ride here
+    slab(X0+1.7,X1-1.7,82.6,ZN,0,4.95,C('#b4513a'));
+    for(const [a,b,c,d] of [[X0,X1,ZN,hz0],[X0,hx0,hz0,hz1],[hx1,X1,hz0,hz1],[X0,X1,hz1,ZS]]){ slab(a,b,c,d,0,.05,stone); slab(a+.3,b-.3,c,d,4.95,.3,ceil); }
+    slab(hx0,hx1,hz0,hz1,0,.03,C('#6d7a45')); for(const [a,b,c,d] of [[hx0,hx1,hz0-.1,hz0+.1],[hx0,hx1,hz1-.1,hz1+.1],[hx0-.1,hx0+.1,hz0,hz1],[hx1-.1,hx1+.1,hz0,hz1]]) slab(a,b,c,d,0,.18,con);
+    for(let z=ZN+2.3;z<ZS;z+=2.3) for(const [a,b] of hole(-76,z)?[[X0,hx0],[hx1,X1]]:[[X0,X1]]) slab(a,b,z,z+.05,.05,.006,jn);
+    const nx=8, nz=8, px=k=>X0+.6+(X1-X0-1.2)*k/nx, pz=k=>ZN+.4+(ZS-ZN-.9)*k/nz;
+    for(let i=0;i<=nx;i++) for(let j=0;j<=nz;j++){ const x=px(i), z=pz(j); if(hole(x,z,-.8)||(x>-73.6&&x<-66.2&&z<109)) continue; slab(x-.28,x+.28,z-.36,z+.36,0,4.95,con); no.push([x-.5,x+.5,z-.55,z+.55]); }
+    for(let j=0;j<=nz;j++){ const z=pz(j); for(const [a,b] of hole(-76,z)?[[X0,hx0],[hx1,X1]]:[[X0,X1]]) slab(a,b,z-.2,z+.2,4.4,.56,con2); }
+    for(let i=0;i<=nx*2;i++){ const x=X0+.6+(X1-X0-1.2)*i/(nx*2); for(const [a,b] of hole(x,110)?[[ZN,hz0],[hz1,ZS]]:[[ZN,ZS]]) slab(x-.11,x+.11,a,b,4.6,.36,con2); }
+    for(const z of [pz(5)+2.9,pz(7)+2.9]) for(let x=X0+6;x<X1-4;x+=10.9) box(glowS,x,z,2.4,.12,4.86,.07,0,C('#fff6e0'));
+    // stairs going up north to the first floor, white railings each side
+    { const sx0=-72.6, sx1=-67.4, n=26, z0=109.6; for(let k=0;k<n;k++){ const z=z0-k*.46, y=(k+1)*5/n; slab(sx0,sx1,z-.5,z,y-.1,.1,C('#5f6160')); } for(const x of [sx0+.5,sx1-.5]) { const a=[x,0,z0], b=[x,4.9,z0-n*.46]; for(const o of [0,.18]) tube([a[0]+o,a[1]+.05,a[2]],[b[0]+o,b[1]-.05,b[2]],.13,con2); }
+      for(const x of [sx0,sx1]){ for(const q of [.5,.95]) tube([x,q,z0],[x,5+q-.1,z0-n*.46],.035,rail); for(let k=0;k<=n;k+=2) tube([x,k*5/n,z0-k*.46],[x,k*5/n+.95,z0-k*.46],.022,rail); }
+      no.push([sx0-.3,sx1+.3,ZN,z0+.3]); }
+    // cycle stands: one shape drawn many times in the colours seen in the photos
+    const m0=[dg.p.length,dg.n.length,dg.c.length,dg.uv.length]; parkedCycle(0,0,0,C('#ffffff')); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(dg.p.slice(m0[0]),3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(dg.n.slice(m0[1]),3)); g.setAttribute('color',new THREE.Float32BufferAttribute(dg.c.slice(m0[2]),3)); [dg.p.length,dg.n.length,dg.c.length,dg.uv.length]=m0;
+    const spots=[]; for(const z of [126.2,131.4]){ for(const [a,b] of [[X0+2.5,-82],[-77.5,X1-2.5]]){ for(let x=a;x<b;x+=.62) if(R()>.16) spots.push([x+R()*.1,z+R()*.2,Math.PI/2+(R()-.5)*.24+(R()<.3?Math.PI:0)]); slab(a,b,z-.66,z-.62,.05,.28,C('#4b3a33')); no.push([a-.3,b+.3,z-.95,z+1.05]); } }
+    for(const z of [105,112]) { slab(X0+2.4,X0+2.44,z-3,z+3.2,.05,.28,C('#4b3a33')); for(let q=z-3;q<z+3;q+=.62) spots.push([X0+2.9,q,(R()-.5)*.2]); no.push([X0+1.6,X0+4.1,z-3.3,z+3.3]); }
+    const pal=['#c9352b','#22262b','#2f6fb5','#d9a521','#3f8f5a','#6b6f75','#1f8a93','#b8452f'], im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),spots.length), o3=new THREE.Object3D(); spots.forEach((q,k)=>{ o3.position.set(q[0],.05,q[1]); o3.rotation.y=q[2]; o3.updateMatrix(); im.setMatrixAt(k,o3.matrix); im.setColorAt(k,C(pal[R()*pal.length|0])); }); im.castShadow=im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im); DBG.libCycles=spots.length; }
+  { const x=-75.2, z=147.4, R=rng(7), st=['#b08f6c','#9d7d5e','#c0a07c']; box(dg,x,z,2.6,2.6,.2,.55,0,C('#6fb4d6')); box(dg,x,z,1.9,1.9,.75,.35,0,C('#6fb4d6')); for(let k=0;k<9;k++) box(dg,x,z,(k===8?1.75:k%2?1.35:1.05)+R()*.12,(k===8?1.75:k%2?1.35:1.05)+R()*.12,1.1+k*.37,.37,R()*.5,C(st[k%3])); DBG.pillar=[x,z]; }
+  { const R=rng(11), L=[], blob=(x,y,z,s,col)=>L.push([x,y,z,s,col]), pk=['#c8327a','#b02565','#d65596'], gr=['#3f6b34','#4c7a3b','#35592d'];
+    for(let k=0;k<110;k++) blob(-56.9+R()*1.7,.5+k*.105,79.6+R()*4.2,.45+R()*.4,gr[k%3]);                                // creeper up the corner
+    const bush=(x,z,rx,rz,y0,h,n)=>{ for(let k=0;k<n;k++){ const a=R()*6.28, d=Math.sqrt(R()), v=R(), f=1.1-v*.55; blob(x+Math.cos(a)*d*rx*f,y0+v*h,z+Math.sin(a)*d*rz*f,k%3?.14+R()*.17:.3+R()*.25,k%3?pk[k%3-1+(k%7?0:1)]:gr[k%3]); } };
+    for(const [x,z,h] of [[-82,107,5],[-77,113.5,6.5],[-82.5,114.5,4]]){ tube([x,0,z],[x,h,z],.1,C('#5b4533')); for(let k=0;k<26;k++) blob(x+(R()-.5)*3,h-.6+R()*2,z+(R()-.5)*3,.5+R()*.5,gr[k%3]); } for(let k=0;k<50;k++) blob(-84.4+R()*10.5,.2+R()*.5,104.2+R()*12.3,.25+R()*.3,gr[k%3]);   // courtyard garden
+    bush(-55.8,79.2,1.9,3.2,.4,4.2,330); bush(-45.5,84,2.7,2.7,2.2,2.6,300);
+    const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),L.length), M=new THREE.Matrix4(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), W=new THREE.Vector3(); L.forEach((b,k)=>{ Q.setFromEuler(new THREE.Euler(R()*6,R()*6,0)); im.setMatrixAt(k,M.compose(V.set(b[0],b[1],b[2]),Q,W.set(b[3],b[3]*.8,b[3]))); im.setColorAt(k,C(b[4])); }); im.castShadow=im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im);
+    for(const s of [-.5,.3]) tube([-45.5+s,0,84],[-45.5+s*3,2.8,84+s],.1,C('#5b4533')); markOcc(-45.5,84,3); markOcc(-56,80,3); } }
 
 // ---- Library forecourt (layout measured from a satellite view, details from photos): a dark pool right up against the library's pillars, a narrow
 //      channel south from it under a small bridge into a long second pool, a court with four square beds to the east, and steps down to a lawn in the west

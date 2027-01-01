@@ -23,7 +23,7 @@ const files=[...document.querySelectorAll('link[data-part]')].map(l=>l.getAttrib
 let CAMPUS,STYLES,codes;
 // measured storeys and trees (scripts/build_twin_data.py). Optional: without them the map falls back to its own guesses
 const twin=Promise.all([get('data/twin.json?v=f46f5d9b',1),fetch('data/trees.bin?v=e13b53b8').then(r=>{ if(!r.ok) throw new Error('trees.bin '+r.status); return r.arrayBuffer(); })]).then(([t,b])=>({...t,treeBin:b})).catch(e=>{ console.warn('Measured data not loaded, using estimates:',e.message); return null; });
-try{ [CAMPUS,STYLES,...codes]=await Promise.all([get('campus.json?v=bfb14f2a',1),get('data/styles.json?v=c909b52e',1),...files.map(f=>get(f))]); }catch(e){ fail(e); throw e; }
+try{ [CAMPUS,STYLES,...codes]=await Promise.all([get('campus.json?v=85b65dbb',1),get('data/styles.json?v=ebd8ff2e',1),...files.map(f=>get(f))]); }catch(e){ fail(e); throw e; }
 const TWIN=await twin;
 __t.fetched=performance.now();
 const src=files.map((f,i)=>'// ===== '+f.replace(/\?.*/,'')+' =====\n__t['+JSON.stringify(f.replace(/\?.*/,''))+']=performance.now();\n'+codes[i]).join('\n');
