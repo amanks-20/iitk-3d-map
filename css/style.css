@@ -51,7 +51,10 @@
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.12);transition:background .6s,color .6s}
   #title h1{margin:0;font:700 22px/1.05 "Josefin Sans",sans-serif;letter-spacing:.2px}
   #title h1 span{color:#8a5200} body.night #title h1 span{color:var(--gold)}   /* dark amber by day, so it reads on the light box */
-  #title p{margin:5px 0 0;font-size:12px;color:var(--ink2)}
+  #title p{margin:3px 0 0;font-size:12px;line-height:1.2;color:var(--ink2)}
+  #title{display:grid;grid-template-columns:auto auto;column-gap:11px;align-items:center;justify-content:start} #title>*{grid-column:2}
+  #title small{margin-top:3px;font-size:12px;line-height:1.2;font-weight:600;color:var(--ink2)}
+  #seal{grid-column:1!important;grid-row:1/span 3;display:block;background:#fff;border-radius:50%;padding:2px;box-sizing:border-box}   /* white behind it, so the dark seal also reads at night */
 
   #viewCtl{position:fixed;z-index:4;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
   #viewCtl .pill{position:static}
@@ -276,10 +279,10 @@
     #sbox{height:42px}
     #chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:8px -12px 0;padding:0 12px 6px;scrollbar-width:none}
     #chips::-webkit-scrollbar{display:none}
-    #title{padding:10px 14px 9px}
+    #title{column-gap:9px;padding:7px 12px 6px 9px} #title h1{font-size:18px} #title p,#title small{font-size:10.5px;margin-top:1px} #seal{width:42px;height:42px}
+    body.walking #title{padding:5px 12px 5px 8px} body.walking #seal{width:34px;height:34px}
   }
   @media (max-width:520px){
-    #title h1{font-size:19px} #title p{font-size:11px}
     .pill button{padding:9px 13px;font-size:13px}
     .round button{padding:9px 11px}
   }

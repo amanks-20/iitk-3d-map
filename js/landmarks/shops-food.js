@@ -102,20 +102,42 @@ for(const o of decos){ if(o.cust!=='cck') continue; const R0=o.rings[0], yel=C('
       for(let i=0;i<n;i++){ const [nm,bg,fg]=names[k++%names.length]; signOn(e,(i+0.5)*e.L/n,3.6,e.L/n-0.6,0.62,txt([nm],bg,fg,'bold 52px sans-serif',512,80),2.12,0.5); } } }
   const sb=BN(/^SBI$/); if(sb){ const e=frontEdge(sb.outer,6); if(e) signOn(e,e.L/2,sb.H-1.2,Math.min(6,e.L-1),1.0,txt(['SBI'],'#1f5aa8','#ffffff','bold 80px sans-serif',256,64),0.3,0.7); } }
 
-// ---- Cafe Coffee Day: red-brick café under a deep concrete roof slab on round pillars, glass front, palms in brick planters, lit sign
-for(const o of decos){ if(o.cust!=='ccd') continue; const es=edges(o.outer); let e=null; for(const q of es) if(q.L>6&&(!e||q.nx<e.nx)) e=q; if(!e) continue;    // the front faces west, to the path
-  const D=es.filter(q=>Math.abs(q.ux*e.ux+q.uz*e.uz)<0.3).reduce((m,q)=>Math.max(m,q.L),0)||15, L=e.L, brick=C('#a44d38'), slab=C('#a9a49a'), gl=C('#3d4a50');
-  bx(e,L/2,-(4+D)/2,L-1.6,D-4.6,0,3.5,brick);                                                   // brick hall set back behind the porch
-  quad(paneL,e.at(1.6,-4.27),e.at(L-1.6,-4.27),0.3,3.0,C('#f3dcae')); for(let t=2.2;t<L-1.5;t+=2.4) bx(e,t,-3.9,0.14,0.12,0.3,2.8,gl);
-  bx(e,L/2,-(D-1.4)/2,L+0.6,D+1.4,3.5,0.55,slab); bx(e,L/2,1.3,L+0.6,0.3,3.5,0.9,C('#6f7174'));  // roof slab and front fascia
-  signOn(e,L/2,3.95,Math.min(9,L-1),0.75,txt(['Café Coffee Day'],null,'#ffffff','bold 72px sans-serif',1024,110),1.47,0.9);
-  signOn(e,L*0.86,2.9,1.3,1.3,txt(['café','coffee','day'],'#d71f2e','#ffffff','bold 46px sans-serif',160,160),1.47,0.6);
-  for(const t of [L*0.14,L*0.4,L*0.62,L*0.88]){ const [x,z]=e.at(t,0.9); addMesh(new THREE.CylinderGeometry(0.32,0.32,3.5,10),stdMat(0xb3aea4),x,1.75,z); }
-  for(const [t0,t1] of [[0.6,L*0.36],[L*0.46,L*0.58],[L*0.68,L-0.6]]){ bx(e,(t0+t1)/2,-0.4,t1-t0,1.0,0,0.6,brick); bx(e,(t0+t1)/2,-0.4,t1-t0-0.2,0.8,0.6,0.05,C('#4f8a3c')); }
-  for(const t of [L*0.25,L*0.52,L*0.78]){ const [x,z]=e.at(t,-0.4); box(dg,x,z,0.25,0.25,0.6,3.6,0,C('#7a5a3c')); for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+0.3; box(dg,x+Math.cos(a)*0.9,z+Math.sin(a)*0.9,1.9,0.45,4.15-(k%2)*0.15,0.12,a,C(k%2?'#4f9a3c':'#3f8a3a')); } box(dg,x,z,0.6,0.6,4.1,0.35,0,C('#4f9a3c')); }
-  for(let i=0;i<4;i++){ const [x,z]=e.at(L*0.2+i*L*0.2,4.2); box(dg,x,z,1.0,1.0,0,0.75,0,C('#5a4030')); for(const [dx,dz] of [[0.8,0],[-0.8,0]]) box(dg,x+dx,z+dz,0.45,0.45,0,0.45,0,C('#e8e2d6')); }
-  { const [x,z]=e.at(-1.8,3); box(dg,x,z,3.2,3.2,2.4,0.15,e.ang,C('#8a5a3a')); for(const [a,b] of [[-1.5,-1.5],[1.5,-1.5],[1.5,1.5],[-1.5,1.5]]) box(dg,x+a,z+b,0.1,0.1,0,2.4,0,C('#5a4030')); }
-  const l=labels.find(q=>q.name==='Cafe Coffee Day'); if(l){ l.y=7; l.alt=['CCD','Cafe Coffee Day',...(l.alt||[])]; } markOcc(o.cx,o.cz,10); }
+// ---- Cafe Coffee Day (from photos): an open porch of rough stone beams on round columns with fan palms growing up through it, brick café behind. The entrance and the
+// red hanging sign face north, the long blue sign faces the library path, and the tables stand under a canopy at the north-east corner, clear of every path.
+{ const b=BN(/^Cafe Coffee Day$/); if(b&&decos.some(o=>o.cust==='ccd')){
+  const X0=-47.7, X1=-31.6, Z0=146.5, Zh=153.2, Z1=168.9, Xp=-35.6, Hc=3.15, brick=C('#a04e3a'), mort=C('#8a4231'), agg=C('#9a8d7b'), agg2=C('#857a6b'), blk=C('#1e2327'), cop=C('#b3aa9c'), wood=C('#b0713c'), dark=C('#3a2c25');
+  const S=(x0,x1,z0,z1,y,h,c,g=dg)=>box(g,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,y,h,0,c);
+  b.outer.splice(0,b.outer.length,[X0+1,Zh],[X1,Zh],[X1,Z1],[X0+1,Z1]);                          // only the brick hall is solid: the porch can be walked into
+  // brick hall with a flat roof, a parapet and its small white skylight
+  S(X0+1,X1,Zh,Z1,0,3.5,brick); for(let y=.45;y<3.4;y+=.45){ S(X0+.985,X1+.015,Zh-.015,Z1+.015,y,.02,mort); } S(X0+.8,X1+.2,Zh-.2,Z1+.2,3.5,.45,agg2); S(X0+1.1,X1-.1,Zh+.1,Z1-.1,3.9,.08,C('#b9b3a8')); put(new THREE.ConeGeometry(1.3,1.5,4),-41,4.7,157,C('#e4e6e6'),Math.PI/4);
+  // dark glass front with the counter glowing behind it, double door in the middle
+  { const cv=tex((g,W,H)=>{ g.fillStyle='#20282c'; g.fillRect(0,0,W,H); g.fillStyle='#6b5137'; g.fillRect(0,H*.16,W,H*.2); g.fillStyle='#d9a860'; for(let x=30;x<W;x+=92){ g.beginPath(); g.arc(x,H*.2,9,0,7); g.fill(); } g.fillStyle='#8c6a46'; for(let x=20;x<W;x+=120) g.fillRect(x,H*.42,84,H*.12); g.fillStyle='#3b2c22'; g.fillRect(0,H*.66,W,H*.34);
+      g.fillStyle='rgba(190,215,220,.13)'; for(const x of [60,330,720]){ g.beginPath(); g.moveTo(x,H); g.lineTo(x+120,0); g.lineTo(x+190,0); g.lineTo(x+70,H); g.fill(); } },1024,300);
+    plane(-41.2,1.65,Zh-.06,Math.PI,8.4,2.7,cv,.9); for(const x of [-45.4,-43.3,-42.2,-41.2,-40.2,-39.1,-37]) S(x-.05,x+.05,Zh-.14,Zh-.04,.25,2.8,blk); for(const y of [.25,2.35,3]) S(-45.4,-37,Zh-.14,Zh-.04,y,.09,blk); for(const x of [-41.35,-41.05]) S(x-.02,x+.02,Zh-.2,Zh-.14,1,.5,C('#b9bec2'));
+    plane(X0+.94,1.75,156.2,-Math.PI/2,4,2.2,cv,.9); for(const z of [154.2,155.5,156.9,158.2]) S(X0+.86,X0+.96,z-.05,z+.05,.65,2.25,blk); for(const y of [.6,2.85]) S(X0+.86,X0+.96,154.2,158.2,y,.09,blk); }
+  for(const z of [160.6,163.4,166.2]) S(X0+.75,X0+1,z-.3,z+.3,0,3.5,brick);                      // brick piers down the path side
+  // porch floor, two steps at the entrance, grey apron and block paving in front
+  S(X0+.3,Xp,Z0+.3,Zh,0,.3,C('#a9a69e')); S(-44,-41.3,Z0-.1,Z0+.3,0,.2,C('#a9a69e')); S(-44,-41.3,Z0-.5,Z0-.1,0,.1,C('#a9a69e')); S(-44.2,-29.6,141.9,Z0-.45,0,.05,C('#b4b5b2')); S(-49.8,-29.6,139.6,141.9,0,.055,C('#b59c90')); for(let x=-49.6;x<-29.8;x+=.6) S(x,x+.03,139.6,141.9,.055,.003,C('#94796d')); for(let z=140;z<141.8;z+=.45) S(-49.8,-29.6,z,z+.03,.055,.003,C('#94796d'));
+  // columns and the open grid of beams
+  for(const [x,z] of [[X0+1.5,Z0+1.1],[Xp-2.3,Z0+1.1],[X0+1.5,Zh-1.2],[Xp-.6,Zh-1.2]]) put(new THREE.CylinderGeometry(.27,.27,Hc,12),x,Hc/2,z,agg);
+  for(const z of [Z0-.25,Z0+1.1,Z0+3.2,Zh-1.2]) S(X0-.5,Xp+.5,z-.16,z+.16,Hc,z<Z0?.62:.45,z<Z0?agg:agg2); for(let x=X0+1.5;x<Xp+.3;x+=2.1) S(x-.11,x+.11,Z0-.1,Zh,Hc+.06,.4,agg2); S(X0-.5,X0-.2,Z0-.41,Zh+1,Hc,.62,agg); S(Xp+.2,Xp+.5,Z0-.41,Zh,Hc,.62,agg);
+  // red hanging sign on the north face, blue name board on the path side
+  { const x=-42.1, z=Z0-.5, red=C('#c9382c'); S(x-.62,x+.62,z-.06,z+.06,2.95,1.1,red); const s=new THREE.Shape(); s.moveTo(.62,2.96); s.lineTo(-.25,2.96); s.quadraticCurveTo(-.2,2.5,-.62,2.45); s.lineTo(-.62,2.28); s.quadraticCurveTo(.1,2.3,.25,2.75); s.lineTo(.62,2.75); put(new THREE.ShapeGeometry(s),x,0,z,red); plane(x,3.5,z-.07,Math.PI,1.16,1.02,txt(['Café','Coffee','Day'],'#c9382c','#ffffff','800 62px Outfit,Arial,sans-serif',232,204),.7); }
+  S(X0-.66,X0-.5,Z0-.3,Z0+7.6,Hc-.06,.86,C('#3c5a7a')); plane(X0-.68,Hc+.37,Z0+3.65,-Math.PI/2,7.7,.8,txt(['Café Coffee Day'],'#3c5a7a','#f4f6f8','800 84px Outfit,Arial,sans-serif',1024,106),.7);
+  // low brick planters with green edging plants, either side of the entrance
+  const no=data.noWalk||(data.noWalk=[]), planter=(x0,x1,z0,z1)=>{ S(x0,x1,z0,z1,0,.48,brick); S(x0-.05,x1+.05,z0-.05,z1+.05,.48,.06,cop); S(x0+.15,x1-.15,z0+.15,z1-.15,.5,.1,C('#5b4634')); const n=Math.max(2,Math.round(Math.max(x1-x0,z1-z0)/.5)); for(let k=0;k<n;k++){ const t=(k+.5)/n, x=x1-x0>z1-z0?x0+(x1-x0)*t:(x0+x1)/2, z=x1-x0>z1-z0?(z0+z1)/2:z0+(z1-z0)*t; put(new THREE.IcosahedronGeometry(.3+.08*(k%3),0),x,.68,z+(k%2-.5)*.2,C(['#4d8a3a','#3f7a33','#67a048'][k%3]),k); } no.push([x0-.3,x1+.3,z0-.3,z1+.3]); };
+  planter(X0+.1,-44.3,Z0-.7,Z0+.5); planter(X0+.1,X0+1.1,Z0+.9,Zh-.3); planter(-40.9,-36.2,Z0-.7,Z0+.4);
+  // fan palms standing in the planters, heads above the beams
+  const fan=(x,z,h,a0)=>{ const tr=C('#7c6549'); tube([x,.4,z],[x+.1,h,z],.16,tr); for(let y=2.2;y<h;y+=.35) put(new THREE.CylinderGeometry(.27,.17,.3,7),x+.05,y,z,C(y%.7<.35?'#8a7152':'#6d573e')); for(let k=0;k<13;k++){ const a=a0+k*2.4, up=k<5?.95:k<9?.45:-.05, r=1.15, c=Math.cos(a), s=Math.sin(a), q=[x+.1+c*r*Math.cos(up),h+.1+r*Math.sin(up),z+s*r*Math.cos(up)]; tube([x+.1,h,z],q,.025,C('#6f8f45')); const col=C(['#5f9a44','#4b8539','#77ac52'][k%3]);
+      for(let m=0;m<9;m++){ const t=(m-4)*.3, L=1.05-Math.abs(m-4)*.06, d=(u,l)=>{ const f=Math.cos(u)*l, w=Math.sin(u)*l; return [q[0]+c*f*Math.cos(up)-s*w, q[1]+f*Math.sin(up)-l*l*.12, q[2]+s*f*Math.cos(up)+c*w]; }, A=d(t-.13,L*.6), B=d(t+.13,L*.6), E=d(t,L*1.1); dg.tri(...q,...A,...B,col); dg.tri(...A,...E,...B,col); } } };
+  fan(-46.9,Z0-.1,5.6,.3); fan(-45,Z0-.1,5.1,1.2); fan(-40,Z0-.15,5.5,2); fan(-37.1,Z0-.15,4.9,.8); fan(X0+.6,Z0+4.2,5.3,2.6); fan(X0+.6,Z0+6.2,6.1,1.7);
+  // brick bench with a stone top, and the canopy with its table and chairs at the north-east corner
+  S(-46.3,-44.5,143.2,144.1,0,.5,brick); S(-46.5,-44.3,143.05,144.25,.5,.12,cop); no.push([-46.7,-44.1,142.8,144.5]);
+  for(const z of [143.1,145.6]){ S(-32.6,-32.35,z-.12,z+.12,0,3.1,dark); S(-34,-31,z-.1,z+.1,0,.12,dark); tube([-33.9,.1,z],[-32.5,1.2,z],.06,dark); } { const t=(x0,y0,x1,y1,c)=>{ dg.tri(x0,y0,142.4,x1,y1,142.4,x1,y1,146.3,c); dg.tri(x0,y0,142.4,x1,y1,146.3,x0,y0,146.3,c); tube([x0,y0-.05,142.4],[x0,y0-.05,146.3],.05,dark); }; t(-35.3,2.45,-32.5,3.25,C('#8d6a50')); t(-30.6,2.6,-32.5,3.25,C('#7c5b44')); }
+  S(-34.6,-33.2,142.9,145.8,.72,.07,C('#5d4535')); for(const z of [143.2,145.5]) S(-33.95,-33.85,z-.05,z+.05,0,.72,blk); for(const z of [143.3,144.35,145.4]) for(const d of [-1,1]){ const x=-33.9+d*1.1; S(x-.22,x+.22,z-.22,z+.22,.44,.04,wood); S(x+d*.2-.02,x+d*.2+.02,z-.22,z+.22,.55,.38,wood); for(const [u,v] of [[-.19,-.19],[.19,-.19],[.19,.19],[-.19,.19]]) S(x+u-.018,x+u+.018,z+v-.018,z+v+.018,0,.44,blk); } no.push([-35.5,-30.8,142.4,146.3]);
+  for(const [x,z] of [[-43.4,149.5],[-39.6,149.5],[-43.4,151.8],[-39.6,151.8]]) S(x-.12,x+.12,z-.12,z+.12,Hc+.02,.05,C('#fff3d6'),glowS);
+  const pool=new THREE.Mesh(new THREE.PlaneGeometry(13,10).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTexture('rgba(255,214,150,.9)'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); pool.position.set(-41.5,.33,149); pool.renderOrder=13.5; scene.add(pool); nightHooks.push((n,k)=>{ pool.material.opacity=k*.5; pool.visible=k>.01; });
+  const l=labels.find(q=>q.name==='Cafe Coffee Day'); if(l){ l.y=7.6; l.alt=['CCD','Cafe Coffee Day',...(l.alt||[])]; } markOcc(-39.6,161,10); markOcc(-42,149,7); markOcc(-34,145,6); markOcc(-46,142,4); markOcc(-41,139,5); } }
 
 // ---- ATM kiosk by the road near the Old Sports Complex (SBI and Union Bank ATMs, OSM points), facing the road to the west
 { const x=-380.5, z=568.7, wh=C('#ebe8e1'); box(dg,x,z,3.6,7.2,0,3.0,0,wh); box(dg,x,z,4.0,7.6,3.0,0.25,0,C('#9a9a96'));

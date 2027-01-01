@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=62d8879a">
+<link rel="stylesheet" href="css/style.css?v=406da47b">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
@@ -59,8 +59,8 @@
 <link rel="preload" href="js/landmarks/library.js?v=de1c7dc7" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/landmarks/oat-sac.js?v=206fa71f" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/landmarks/pronite.js?v=2c2950d4" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/shops-food.js?v=6c56d4b9" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/landmarks/nescafe.js?v=930057d6" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/shops-food.js?v=fd8605ce" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/landmarks/nescafe.js?v=c2dbe4a0" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/landmarks/services.js?v=69c69700" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/landmarks/academic.js?v=14302b60" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/landmarks/lecture-halls.js?v=e443c5b2" as="fetch" crossorigin data-part>
@@ -93,10 +93,10 @@
 <link rel="preload" href="js/ui/my-location.js?v=46dbd5bf" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/links.js?v=770faeed" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/twin/panel.js?v=11ff3e89" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/about-keyboard.js?v=e3fc809e" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/about-keyboard.js?v=21dcfc35" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/explore.js?v=599a7257" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/core/loop.js?v=cf8f4f78" as="fetch" crossorigin data-part>
-<link rel="preload" href="campus.json?v=0f02bfbd" as="fetch" crossorigin>
+<link rel="preload" href="campus.json?v=a6ed7a04" as="fetch" crossorigin>
 <link rel="preload" href="data/styles.json?v=c909b52e" as="fetch" crossorigin>
 <link rel="preload" href="data/twin.json?v=cb2395ed" as="fetch" crossorigin>
 <link rel="preload" href="data/trees.bin?v=9194d4a4" as="fetch" crossorigin>
@@ -107,7 +107,9 @@
 <div id="labels"></div>
 
 <div id="title" class="ui">
+  <img id="seal" src="icons/iitk-seal.png" width="46" height="46" alt="IIT Kanpur seal">
   <h1>IIT Kanpur <span>in 3D</span></h1>
+  <small>Unofficial student project</small>
   <p>Made by Nisarg and Parul · <a id="aboutLink" role="button" tabindex="0">About</a></p>
 </div>
 
@@ -215,6 +217,6 @@ function bootFail(){ if(window.__t) return; const L=document.getElementById('loa
   const b=document.createElement('button'); b.textContent='Try again'; b.onclick=()=>location.reload(); L.appendChild(b); }
 </script>
 
-<script type="module" src="js/main.js?v=09648f92" onerror="bootFail()"></script>
+<script type="module" src="js/main.js?v=85d0685c" onerror="bootFail()"></script>
 </body>
 </html>
