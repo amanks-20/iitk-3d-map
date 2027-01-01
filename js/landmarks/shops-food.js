@@ -37,10 +37,26 @@
   T(fx-0.9,816.3,0.6,0.7,0,1.6,'#d71f2e'); T(fx-0.9,861.0,0.6,0.7,0,1.6,'#1e5fa8');
   markOcc(xc,838,3); for(let z=816;z<=860;z+=5) markOcc(fx-5,z,4.5); }
 
-// ---- Starbucks & Subway: brand awnings and outdoor seating
-{ const aw=[[17.5,278,C('#f2c230')],[17.5,290,C('#1e6b47')]];
-  for(const [x,z,c] of aw){ box(dg,x-7.2,z,1.8,9,2.8,0.18,0,c); }
-}
+// ---- Subway & Starbucks: one long single-storey building facing the lane to the west, from Aman's photos (February 2026). The two doors stand where the mapped footpaths end.
+{ const ring=[[11.6,268.9],[12.6,297.1],[22.9,296.8],[22.4,268.8]], e=edges(ring).find(q=>q.nx<-.9), L=e.L, T=10.1, g=C('#14733a'), y=C('#e6c832'), w=C('#b9b6ae'), m=C('#4a3f3c'), red=C('#b5503f'), k=C('#1b2024'), G=C('#2b3439'), ry=Math.atan2(e.nx,e.nz);
+  ringPrism([[[11.6,268.9],[11.96,279],[22.63,279],[22.4,268.8]]],0,3.5,g); ringPrism([[[11.96,279],[12.6,297.1],[22.9,296.8],[22.63,279]]],0,3.5,w); ringPrism([ring],3.5,4.1,C('#9a958c'));
+  const win=(a,b,y0=.55,y1=2.95,bars=[])=>{ quad(paneL,e.at(a,.06),e.at(b,.06),y0,y1,G); for(const t of [a,b,...bars]) bx(e,t,.08,.07,.08,y0,y1-y0,k); for(const h of [y0,y1]) bx(e,(a+b)/2,.08,b-a,.08,h-.03,.06,k); };
+  win(.9,4,.55,2.95,[1.9,3]); win(4.5,7.6,.55,2.95,[5.5,6.6]); win(9.05,9.95,.1,2.6); bx(e,8.3,.09,.9,.05,.5,2.45,C('#e9e6dc')); bx(e,8.3,.12,.9,.03,.5,.5,g);   // Subway: two windows, a menu panel, the door
+  win(T+1.7,T+2.4); win(T+2.8,T+7.9,.55,2.95,[T+4,T+6.6]); win(T+8.3,T+10.9,.55,2.95,[T+9.5]); win(T+11.2,T+12.8,.1,2.6); win(T+12.9,T+14.3); bx(e,T+11.45,.16,.08,.06,.8,1.3,C('#b07a3e'));   // Starbucks: windows and the door with its wooden handle
+  // sign bands, standing forward of the wall
+  const O=.45, band2=(a,b,y0,h,c,o=0)=>bx(e,(a+b)/2,O-.05+o/2,b-a,1+o,y0,h,c); band2(-.5,T,3.35,1.1,g); band2(-.5,T,3.35,.16,y,.06); band2(-.5,T,4.33,.16,y,.06); band2(T,L+.6,3.3,1.2,m);
+  const P=(t,y,o)=>{ const [x,z]=e.at(t,O+.46+o); return [x,y,z]; };
+  plane(...P((T-.5)/2,3.92,.03),ry,T+.5,.82,txt([''],'#14733a','#fff','10px Arial',1400,108,(c,W,H)=>{ c.font='italic 900 104px Outfit,Arial,sans-serif'; c.textBaseline='middle'; const a=c.measureText('SUB').width, b=c.measureText('WAY').width, x=W*.47-(a+b)/2; c.textAlign='left'; c.fillStyle='#ffc81f'; c.fillText('SUB',x,H/2+6); c.fillStyle='#ffffff'; c.fillText('WAY',x+a,H/2+6); }),.35);
+  plane(...P((T+L+.6)/2,3.9,.03),ry,L+.6-T,1.2,txt([''],'#5d3230','#fff','10px Arial',2048,132,(c,W,H)=>{ c.textBaseline='middle'; c.textAlign='left'; c.font='900 78px Outfit,Arial,sans-serif'; c.fillStyle='#ffffff'; c.fillText('STARBUCKS',W*.33,H/2+4); const e2=W*.33+c.measureText('STARBUCKS').width+22; c.font='600 38px Outfit,Arial,sans-serif'; c.fillStyle='#1c1513'; c.fillText('A TATA Alliance',e2,H/2+6); }),.35);
+  { const c=P(T+1.5,3.92,.06), q=new THREE.CylinderGeometry(.56,.56,.07,28); q.rotateZ(Math.PI/2); put(q,...c,C('#f2f4f0')); const r=new THREE.CylinderGeometry(.51,.51,.07,28); r.rotateZ(Math.PI/2); put(r,c[0]-.02,c[1],c[2],C('#0f6b45')); const s=new THREE.CylinderGeometry(.2,.2,.07,5); s.rotateZ(Math.PI/2); put(s,c[0]-.04,c[1],c[2],C('#f2f4f0')); }   // round green sign with a plain star
+  for(let t=1;t<L;t+=2.6) box(glowS,...(([x,z])=>[x,z])(e.at(t,.55)),.16,.16,3.27,.03,0,C('#fff3d6'));
+  bx(e,L/2,.5,L+.6,1,0,.16,red);   // red step along the front
+  // garden strip: two red paths from the lane to the doors, a border of laid bricks, a few dry shrubs, Subway's standing board
+  for(const z of [278,291.5]) box(dg,8.5,z,3.8,2.1,0,.16,0,red);
+  for(let z=270;z<303;z+=.62) if(Math.abs(z-278)>1.3&&Math.abs(z-291.5)>1.3) box(dg,7.1,z,.24,.46,0,.2,0,red);
+  for(const [x,z,q] of [[8.2,281.4,.5],[8.7,282.1,.42],[8.6,272.4,.45],[8.4,274.8,.4],[8.3,286.5,.3],[8.6,288.6,.3],[8.4,295,.35]]) put(new THREE.IcosahedronGeometry(q,1),x,q*.8,z,C('#7d7a58'));
+  box(dg,7.4,275.9,.1,.75,.05,1.9,.15,k); plane(7.33,1.2,275.9,-Math.PI/2,.7,1.3,txt(['HOT &','CHEESY'],'#1b2024','#ffc81f','800 46px Outfit,Arial,sans-serif',256,470),.2);
+  markOcc(8.5,273,4); markOcc(8.5,283,4); markOcc(8.5,292,4); DBG.sbx=e.at(L/2,10); }
 
 // ---- MT Market (from the photos): a row of small shops facing the road to the east across a paved forecourt —
 //      ANEXA (white), a general store, Vinod Garments & Footwear (orange Sparx board), the Hanuman temple (green canopy),

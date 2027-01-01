@@ -19,11 +19,17 @@ function findSpot(x,z){ for(let r=0;r<300;r+=3){ const n=Math.max(1,Math.round(r
 const EYE=1.7+0.2;
 const hintEl=document.getElementById('hint'); const isTouch=matchMedia('(pointer:coarse)').matches; if(isTouch) document.body.classList.add('touch');
 function showHint(txt,ms=6500){ hintEl.textContent=txt; hintEl.classList.remove('gone'); clearTimeout(hintTimer); hintTimer=setTimeout(hideHint,ms); }
-function enterWalk(at){
+// where to stand for a place: outside its building, about 10 m from the nearest wall, on a path if there is one, clear of trees, looking at it
+function spotBy(pl){ const b=buildingAt(pl.x,pl.z), O=b?b.outer:[[pl.x,pl.z]], cx=b?b.cx:pl.x, cz=b?b.cz:pl.z, R=Math.max(...O.map(p=>Math.hypot(p[0]-cx,p[1]-cz)))+32;
+  const near=trees.filter(t=>Math.abs(t[0]-cx)<R+12&&Math.abs(t[1]-cz)<R+12), edge=(x,z)=>{ let m=1e9,q=null; for(let i=0;i<O.length;i++){ const A=O[i],B=O[(i+1)%O.length],dx=B[0]-A[0],dz=B[1]-A[1],t=Math.max(0,Math.min(1,((x-A[0])*dx+(z-A[1])*dz)/(dx*dx+dz*dz||1))),px=A[0]+dx*t,pz=A[1]+dz*t,d=Math.hypot(x-px,z-pz); if(d<m){ m=d; q=[px,pz]; } } return [m,q]; };
+  let best=null,bs=1e9; for(let x=cx-R;x<=cx+R;x+=2) for(let z=cz-R;z<=cz+R;z+=2){ if(!freeAt(x,z)||buildingAt(x,z)) continue; const [m,q]=edge(x,z); if(m<4||m>32) continue;
+    const s=Math.abs(m-10)+(roadAt(x,z)?0:9)+Math.hypot(x-pl.x,z-pl.z)*.12; if(s>=bs||near.some(t=>Math.hypot(t[0]-x,t[1]-z)<Math.min(8,(t[6]||3.5)+1))) continue; bs=s; best=[x,z,q]; }
+  return best; }
+function enterWalk(at,pl=at?null:cardPl){
   if(wk.on) return; if(flat2D) set2D(false,true); closePanel(); fly=null; controls.autoRotate=false;
-  const t=at||controls.target; const [x,z]=findSpot(t.x,t.z);
-  const f=new THREE.Vector3().subVectors(controls.target,camera.position); f.y=0; if(f.lengthSq()<1) f.set(0,0,-1); f.normalize();
-  const nr=nearestRoad(x,z,14); if(nr){ let dx=Math.cos(nr.ang), dz=Math.sin(nr.ang); if(dx*f.x+dz*f.z<0){dx=-dx;dz=-dz;} f.set(dx,0,dz); }
+  const by=pl?spotBy(pl):null, t=pl||at||controls.target; const [x,z]=by||findSpot(t.x,t.z); if(pl) closeCard();
+  const f=new THREE.Vector3().subVectors(controls.target,camera.position); f.y=0; if(f.lengthSq()<1) f.set(0,0,-1); f.normalize(); if(by){ const b=buildingAt(pl.x,pl.z); f.set((b?(b.cx+by[2][0])/2:pl.x)-x,0,(b?(b.cz+by[2][1])/2:pl.z)-z); f.normalize(); }
+  const nr=by?null:nearestRoad(x,z,14); if(nr){ let dx=Math.cos(nr.ang), dz=Math.sin(nr.ang); if(dx*f.x+dz*f.z<0){dx=-dx;dz=-dz;} f.set(dx,0,dz); }
   atmosDirty=true; wk.on=true; wk.x=x; wk.z=z; wk.h=0; wk.yaw=Math.atan2(-f.x,-f.z); wk.pitch=-0.04; wk.keys={}; wk.jx=wk.jy=0;
   const q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(wk.pitch,wk.yaw,0,'YXZ'));
   wk.trans={t0:performance.now(),dur:2000,p0:camera.position.clone(),q0:camera.quaternion.clone(),p1:new THREE.Vector3(x,EYE,z),q1};

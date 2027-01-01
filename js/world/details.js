@@ -140,6 +140,7 @@ for(const d of DP){
     box(dg,x,z,4.6,2.0,2.6,0.18,ang,c); box(dg,x-Math.cos(ang+Math.PI/2)*0.9,z-Math.sin(ang+Math.PI/2)*0.9,4.4,0.1,0,2.6,ang,C('#bfd5df'));
     for(const s of [-2.1,2.1]) box(dg,x+Math.cos(ang)*s,z+Math.sin(ang)*s,0.15,0.15,0,2.6,ang,c);
     poiIcons.push({t:'bus',x,z}); }
+  else if(d.t==='gate'&&/Academic Area Gate 3/.test(d.n||'')) ;   // modelled in js/landmarks/gate3.js
   else if(d.t==='gate'||d.t==='lift_gate'){ const wy=d.t==='gate'?wayAt(x,z):null; const nr=wy&&wy.d<6?{ang:wy.ang,w:Math.max(3,wy.w)}:nearestRoad(x,z,25); const ang=nr?nr.ang:0, w=nr?nr.w+2.6:6;
     const cx=Math.cos(ang+Math.PI/2), cz=Math.sin(ang+Math.PI/2);
     if(d.t==='gate'&&d.n&&/Academic Area Gate/.test(d.n)){ // red-brick pillars, open iron gates and a small tiled guard room

@@ -1,31 +1,21 @@
 // Open Air Theatre (stage, bowl, stage house, wings), SAC tower, Students' Activity Centre and Indoor Sports Complex, OAT/SAC boundary wall, New SAC Road lanterns and gate board.
-// ---- Open Air Theatre: stepped semicircle facing the SAC stage, plus the glass tower
-{ const cx=-532, cz=940, seat=C('#cfcac0'), seat2=C('#bdb7aa');
-  disc(dg,cx,cz,6,0.7,C('#a9a196'),40);   // the stage: a raised half-round platform, its curved front painted
-  // murals on the outer ring
-  const mur=['#2f74c0','#e0b33a','#c8453a','#3f9b6a'];
-  for(let s=0;s<30;s++){ const a=Math.PI+(s+0.5)/30*Math.PI; box(dg,cx+Math.cos(a)*6.05,cz+Math.sin(a)*6.05,1.25,0.12,0.08,0.56,a+Math.PI/2,C(mur[s%4])); }
-  markOcc(cx,cz-10,22); markOcc(cx,cz+2,12);   // keep trees off the stage
-  // glass lift tower (from the photos): a tapering red-brick base with a doorway, a square glass shaft rising out of it,
-  //   a balcony ring near the top and an octagonal concrete cabin with a wide overhanging roof
-  const tx=-512, tz=906, brk=C('#8e4a36'), brk2=C('#7a3e2d');
-  { const B0=3.8, B1=1.9, Hb=10; const P=(s,h)=>[tx+s[0]*(B0+(B1-B0)*h/Hb),h,tz+s[1]*(B0+(B1-B0)*h/Hb)];
-    const S=[[-1,-1],[1,-1],[1,1],[-1,1]]; for(let i=0;i<4;i++){ const a=S[i], b=S[(i+1)%4]; const A=P(a,0),Bq=P(b,0),Cq=P(b,Hb),D=P(a,Hb); const col=i%2?brk:brk2;
-      dg.tri(A[0],A[1],A[2],Bq[0],Bq[1],Bq[2],Cq[0],Cq[1],Cq[2],col); dg.tri(A[0],A[1],A[2],Cq[0],Cq[1],Cq[2],D[0],D[1],D[2],col); dg.tri(A[0],A[1],A[2],Cq[0],Cq[1],Cq[2],Bq[0],Bq[1],Bq[2],col); dg.tri(A[0],A[1],A[2],D[0],D[1],D[2],Cq[0],Cq[1],Cq[2],col); }
-    box(dg,tx,tz+B0+0.02,1.4,0.15,0,2.6,0,C('#3a2c24')); box(dg,tx,tz+B0+0.1,2.0,0.4,2.6,0.25,0,C('#b9ad98'));
-    box(dg,tx,tz,B1*2+0.3,B1*2+0.3,Hb,0.35,0,C('#b9ad98')); }
-  { const sh=addMesh(new THREE.BoxGeometry(2.8,12,2.8),glassMat,tx,10.35+6,tz); sh.castShadow=false;
-    for(const [ox,oz] of [[-1.4,-1.4],[1.4,-1.4],[1.4,1.4],[-1.4,1.4]]) box(dg,tx+ox,tz+oz,0.16,0.16,10.35,12,0,C('#c9ccce'));
-    for(let y=12;y<22.3;y+=2.6) box(dg,tx,tz,3.0,3.0,y,0.12,0,C('#c9ccce')); }
-  addMesh(new THREE.CylinderGeometry(2.6,2.6,0.3,8),stdMat(0xbfb4a1),tx,22.5,tz,Math.PI/8);
-  for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; box(dg,tx+Math.cos(a)*2.5,tz+Math.sin(a)*2.5,0.06,0.06,22.65,1.0,0,C('#5d5a56')); }
-  addMesh(new THREE.TorusGeometry(2.5,0.04,4,16),stdMat(0x5d5a56),tx,23.65,tz).rotation.x=Math.PI/2;
-  addMesh(new THREE.CylinderGeometry(1.75,1.75,2.4,8),stdMat(0xd4c9b4),tx,23.85,tz,Math.PI/8);
-  for(let k=0;k<8;k++){ const a=(k+0.5)/8*Math.PI*2; box(glowW,tx+Math.cos(a)*1.66,tz+Math.sin(a)*1.66,0.9,0.05,23.2,0.9,-a+Math.PI/2,C('#3b4a55')); }
-  addMesh(new THREE.CylinderGeometry(3.1,2.4,0.55,8),stdMat(0xbfb4a1),tx,25.35,tz,Math.PI/8);
-  addMesh(new THREE.CylinderGeometry(1.0,1.2,0.6,8),stdMat(0xbfb4a1),tx,25.9,tz,Math.PI/8);
-  markOcc(tx,tz,5);
-  labels.push({name:'SAC Tower',x:tx,z:tz,y:28,rank:4,tier:3,cat:'civic',alt:['Glass tower','Lift tower SAC'],size:6}); }
+// ---- SAC tower (from Aman's photos): a stepped dark-brick base with a doorway through it, an eight-sided glass shaft, a louvred band, open columns and a wide flared roof
+{ const tx=-493.3, tz=908.7, brk=C('#6f3c2f'), brk2=C('#633428'), tan=C('#cdbb9a'), st=C('#b9c2c2');
+  const frust=(x0,z0,a0,b0,y0,x1,z1,a1,b1,y1)=>{ const B=[[-1,-1],[1,-1],[1,1],[-1,1]].map(s=>[x0+s[0]*a0,y0,z0+s[1]*b0]), T=[[-1,-1],[1,-1],[1,1],[-1,1]].map(s=>[x1+s[0]*a1,y1,z1+s[1]*b1]);
+    for(let i=0;i<4;i++){ const j=(i+1)%4, c=i%2?brk:brk2; q3(B[j],B[i],T[i],T[j],c); q3(B[i],B[j],T[j],T[i],c); } q3(T[0],T[3],T[2],T[1],brk); };
+  frust(tx,tz,4.3,4.3,0,tx,tz,3.1,3.1,6.2);
+  for(const [s,t,h] of [[0,1,10],[0,-1,10],[1,0,8.4],[-1,0,8.4]]) frust(tx+s*2.6,tz+t*2.6,s?.75:1.5,s?1.5:.75,6.2,tx+s*2.25,tz+t*2.25,s?.5:1.15,s?1.15:.5,h);
+  for(const s of [1,-1]){ box(dg,tx,tz+s*4.05,1.9,.6,0,2.7,0,C('#241a16')); box(dg,tx,tz+s*4.1,2.7,.7,2.7,.22,0,C('#a89a86')); }
+  const sh=addMesh(new THREE.CylinderGeometry(1.72,2.05,11.3,8),glassMat,tx,11.95,tz,Math.PI/8); sh.castShadow=false;
+  for(let k=0;k<8;k++){ const a=k/8*Math.PI*2, c=Math.cos(a), s=Math.sin(a); tube([tx+c*2.07,6.3,tz+s*2.07],[tx+c*1.74,17.6,tz+s*1.74],.055,st);
+    for(let y=8.2;y<17;y+=1.9){ const r=2.07-(y-6.3)*.0292, b=a+Math.PI/4; tube([tx+c*r,y,tz+s*r],[tx+Math.cos(b)*r,y,tz+Math.sin(b)*r],.045,st); } }
+  box(dg,tx,tz,.7,.7,6.2,11.4,Math.PI/4,C('#9fb0b0'));
+  addMesh(new THREE.CylinderGeometry(1.85,1.85,.5,8),stdMat(0xcdbb9a),tx,17.8,tz,Math.PI/8); for(let k=0;k<8;k++) addMesh(new THREE.CylinderGeometry(1.9,1.9,.13,8),stdMat(k%2?0x8f8674:0xb5aa94),tx,18.15+k*.24,tz,Math.PI/8);
+  addMesh(new THREE.CylinderGeometry(1.7,1.7,.15,8),stdMat(0xb5aa94),tx,20.05,tz,Math.PI/8);
+  for(let k=0;k<4;k++){ const a=Math.PI/4+k*Math.PI/2; box(dg,tx+Math.cos(a)*1.35,tz+Math.sin(a)*1.35,.5,.5,20.1,2.6,a,tan); }
+  box(glowW,tx,tz,1,1,20.15,.3,0,C('#fff0cf'));
+  addMesh(new THREE.CylinderGeometry(3.7,1.55,1.5,8),stdMat(0xc9b794),tx,23.3,tz,Math.PI/8); addMesh(new THREE.CylinderGeometry(.6,3.7,.35,8),stdMat(0xb9a988),tx,24.2,tz,Math.PI/8);
+  markOcc(tx,tz,7); labels.push({name:'SAC Tower',x:tx,z:tz,y:27,rank:4,tier:3,cat:'civic',alt:['Glass tower','Lift tower SAC'],size:6}); }
 
 // ---- New SAC / Indoor Sports Complex and the SAC block: sandstone walls over a red ground floor, orange pergola beams;
 //      the glass entrance fills the recess in the WEST face (towards the SAC lawn and the OAT), with hedged lawns in front
@@ -49,111 +39,86 @@ for(const o of decos){ if(o.st!==STY.sac) continue; const red=C('#b8452e');
 for(const o of decos){ if(o.st!==STY.sac) continue; const [ccx,ccz]=centroid(o.outer); if(Math.hypot(ccx+522,ccz-948)>8) continue; const og=C('#e0782c');
   for(const e of edges(o.outer)) if(e.L>8){ const n=Math.floor(e.L/1.6); for(let k=0;k<n;k++) bx(e,(k+0.5)*e.L/n,0.8,0.2,1.6,7.0,0.3,og); band(e,7.3,0.25,1.6,0.25,og); } }
 
-// ---- Open Air Theatre: sandstone-grey tiers with stepped aisles and low divider walls, a rim walk with railing, lamp posts,
-//      a control box and concrete canopy frames. Both ends are open (stairs down each side); the food court is an arcade under the back rows.
-{ const cx=-532, cz=940, R=21.5, r0=6, NT=13, top=5.6, rise=top/NT, dr=(R-1.2-r0)/NT, AE=1.88*Math.PI, SP=AE-Math.PI;
-  const tread=C('#bab4a9'), riser=C('#8c867c'), aisleC=C('#d4cec3'), conc=C('#c9c2b5'), railC=C('#8a4a2e'), beige=C('#dccfb8');
-  const P=(a,r)=>[cx+Math.cos(a)*r,cz+Math.sin(a)*r];
-  const aisles=[1.05,1.32,1.6,1.83].map(f=>f*Math.PI), inA=(a,r)=>aisles.some(q=>Math.abs(a-q)*r<1.1);
-  const seg=52;
+// ---- Open Air Theatre, laid out from a satellite view and Aman's photos. The food stalls on the map all lie 34 m from the same centre, which fixes its place and size.
+//      Golden pebbled tiers with grey stone treads, three entrances cut into the seats with stairs either side, the control room in the middle of the rim. Heights are judged from photos.
+const OAT={cx:-519.3,cz:947.9,R:36.5,r0:11.5,NT:22,top:8.8,q:1.331*Math.PI,half:.275*Math.PI,V:[1.147,1.331,1.512].map(f=>f*Math.PI)};
+{ const {cx,cz,R,r0,NT,top,q:Q,half,V}=OAT, rise=top/NT, dr=(R-1.3-r0)/NT, A0=Q-half, A1=Q+half, seg=76;
+  const tread=C('#aeaaa0'), riser=C('#c4ab7c'), lip=C('#c6c5bf'), tan=C('#cdb789'), tan2=C('#b59d70'), step=C('#9da09d'), railC=C('#80868a'), conc=C('#c9c2b5'), dark=C('#2a2723');
+  const P=(a,r)=>[cx+Math.cos(a)*r,cz+Math.sin(a)*r], at=(a,r,o)=>{ const [x,z]=P(a,r); return [x-Math.sin(a)*o,z+Math.cos(a)*o]; }, yAt=r=>Math.max(0,Math.min(NT,Math.floor((r-r0)/dr)+1))*rise;
+  const v0=9, v1=15, rv0=r0+v0*dr, rv1=r0+v1*dr, inV=(a,r)=>r>rv0&&r<rv1&&V.some(q=>Math.abs(Math.sin(a-q)*r)<1.75);
   for(let k=0;k<NT;k++){ const ra=r0+k*dr, rb=ra+dr, y=(k+1)*rise;
-    for(let s=0;s<seg;s++){ const a0=Math.PI+SP*s/seg, a1=Math.PI+SP*(s+1)/seg, A=P(a0,ra),B=P(a1,ra),Cq=P(a1,rb),D=P(a0,rb);
-      if(inA((a0+a1)/2,(ra+rb)/2)){ const rm=(ra+rb)/2, M0=P(a0,rm), M1=P(a1,rm);
-        dg.flat(A[0],A[1],B[0],B[1],M1[0],M1[1],y-rise/2,aisleC); dg.flat(A[0],A[1],M1[0],M1[1],M0[0],M0[1],y-rise/2,aisleC);
-        dg.flat(M0[0],M0[1],M1[0],M1[1],Cq[0],Cq[1],y,aisleC); dg.flat(M0[0],M0[1],Cq[0],Cq[1],D[0],D[1],y,aisleC);
-        quad(dg,B,A,y-rise,y-rise/2,riser); quad(dg,M1,M0,y-rise/2,y,riser); }
-      else { dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],y,tread); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],y,tread); quad(dg,B,A,y-rise,y,riser); } } }
-  for(const a of [Math.PI,AE]) for(let k=0;k<NT;k++){ const ra=r0+k*dr; quad(dg,P(a,ra),P(a,ra+dr),0,(k+1)*rise,conc); }
-  // low divider walls beside every aisle (as in the photos), sloping with the tiers
-  for(const q of aisles) for(const sd of [-1,1]){ const rm=(r0+R)/2, a=q+sd*1.2/rm, p0=P(a,r0+dr), p1=P(a,R-1.2);
-    q3([p0[0],rise,p0[1]],[p1[0],top,p1[1]],[p1[0],top+0.55,p1[1]],[p0[0],rise+0.55,p0[1]],beige); }
-  // rim walk, railing and the outer face (open below the back rows where the food court is)
-  const F0=1.14*Math.PI, F1=1.53*Math.PI, inF=a=>a>F0&&a<F1, rs=44;
-  for(let s=0;s<rs;s++){ const a0=Math.PI+SP*s/rs, a1=Math.PI+SP*(s+1)/rs, am=(a0+a1)/2, A=P(a0,R-1.2),B=P(a1,R-1.2),Cq=P(a1,R),D=P(a0,R);
-    dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],top,aisleC); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],top,aisleC);
-    quad(dg,P(a0,R-0.06),P(a1,R-0.06),top+0.95,top+1.05,railC); quad(dg,P(a0,R-0.06),P(a1,R-0.06),top+0.5,top+0.56,railC);
-    const [px,pz]=P(a0,R-0.06); box(dg,px,pz,0.07,0.07,top,1.05,a0,railC);
-    quad(dg,P(a0,R),P(a1,R),inF(am)?5.0:0,top,C('#cdbb9b')); }
-  // open ends: paved ground paths into the bowl beside the stage on both sides
-  for(const [a0,a1] of [[Math.PI-0.09,Math.PI],[AE,AE+0.09]]){ const n=6; for(let i=0;i<n;i++){ const b0=a0+(a1-a0)*i/n, b1=a0+(a1-a0)*(i+1)/n, A=P(b0,r0),B=P(b1,r0),Cq=P(b1,R+2),D=P(b0,R+2);
-    dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],0.06,C('#cfc6b6')); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],0.06,C('#cfc6b6')); } }
-  // stairs up the outside at both ends to the rim walk
-  for(const [a,dir] of [[Math.PI+0.012,1],[AE-0.012,-1]]){ const n=Math.round(top/0.19), rr2=R+1.0;
-    for(let i=0;i<n;i++){ const aa=a+dir*(i+0.5)*0.3/rr2, [x,z]=P(aa,rr2); box(dg,x,z,0.32,1.8,0,(i+1)*top/n,aa+Math.PI/2,conc); }
-    for(let i=0;i<n;i+=2){ const aa=a+dir*(i+0.5)*0.3/rr2, [x,z]=P(aa,rr2+0.9); box(dg,x,z,0.06,0.06,(i+1)*top/n,1.0,aa,railC); } }
-  // tall lamp posts with square heads, the control box and two open canopy frames on the rim
-  for(let f=1.04;f<1.87;f+=0.115){ const a=f*Math.PI, [x,z]=P(a,R-0.45); box(dg,x,z,0.2,0.2,top,4.6,a,C('#4d4a47')); box(dg,x,z,0.75,0.5,top+4.5,0.5,a,C('#6e4b39')); }
-  { const a=1.74*Math.PI, [x,z]=P(a,R-2.2); box(dg,x,z,4.2,3.4,top,3.0,a+Math.PI/2,beige); box(dg,x,z,4.6,3.8,top+3.0,0.3,a+Math.PI/2,C('#c9bca4'));
-    const [wx,wz]=P(a,R-3.92); box(dg,wx,wz,2.4,0.06,top+1.2,1.1,a+Math.PI/2,C('#2b3640')); const [dx2,dz2]=P(a+0.06,R-0.5); box(dg,dx2,dz2,0.9,0.06,top,2.1,a,C('#d9567a')); }
-  for(const f of [1.36,1.62]){ const a=f*Math.PI, t=a+Math.PI/2, [x,z]=P(a,R-0.9); for(const s of [-1.5,1.5]) box(dg,x+Math.cos(t)*s,z+Math.sin(t)*s,0.5,0.5,top,3.3,t,beige); box(dg,x,z,4.0,2.2,top+3.3,0.4,t,beige); }
-  // murals on the two end walls, facing the stage
-  const mural=tex((g,W,H)=>{ g.fillStyle='#2b2f3a'; g.fillRect(0,0,W,H); const cs=['#f2c230','#e8453c','#2f9bd8','#3fbf6a','#ef7fb4','#ffffff'];
-    for(let i=0;i<26;i++){ g.fillStyle=cs[i%cs.length]; g.beginPath(); g.ellipse((i*97)%W,(i*53)%H,30+(i*13)%60,18+(i*7)%40,(i%5)*0.6,0,7); g.fill(); }
-    g.font='bold 120px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=10; g.strokeStyle='#111'; g.strokeText('OAT',W/2,H/2); g.fillStyle='#fdf2a0'; g.fillText('OAT',W/2,H/2); },512,180);
-  for(const [a,sg] of [[Math.PI,1],[AE,-1]]){ const rm=r0+dr*3, [x,z]=P(a,rm), nx=-Math.sin(a)*sg, nz=Math.cos(a)*sg; plane(x+nx*0.08,1.1,z+nz*0.08,Math.atan2(nx,nz),dr*5.5,1.6,mural,0); }
-  // the food court: shopfronts set back under the back rows, columns, a raised platform with stone benches, stairs up on both sides
-  const fr=R-1.4, shopW=C('#d8d1c4');
-  for(let s=0;s<rs;s++){ const a0=Math.PI+SP*s/rs, a1=Math.PI+SP*(s+1)/rs, am=(a0+a1)/2; if(!inF(am)) continue;
-    const A=P(a0,fr),B=P(a1,fr),Cq=P(a1,R+0.25),D=P(a0,R+0.25); dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],5.4,conc); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],5.4,conc);
-    dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],5.0,C('#b7b0a4')); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],5.0,C('#b7b0a4')); quad(dg,D,Cq,5.0,5.4,conc);
-    quad(dg,P(a0,fr),P(a1,fr),0,5.0,shopW); }
-  for(let i=0;i<=7;i++){ const a=F0+(F1-F0)*i/7, [x,z]=P(a,R+0.05); box(dg,x,z,0.6,0.6,0,5.0,a,conc); }
-  const shops=[[null,'#8a8f95','',1.18],['NAUGHTY BLENDERS','#f5f7fb','#1f4fb8',1.24],['BURGER SINGH','#1f4fb8','#ffd23f',1.30],["Aladdin's",'#231818','#ff5252',1.36],[null,'#8a8f95','',1.42],["Domino's",'#0b5ea8','#ffffff',1.48]];
-  for(const [nm,bg,fg,af] of shops){ const a=af*Math.PI, ha=0.029*Math.PI, ry=Math.atan2(Math.cos(a),Math.sin(a)), tg=a+Math.PI/2;
-    const f0=P(a-ha,fr+0.06), f1=P(a+ha,fr+0.06); if(!nm){ quad(dg,f0,f1,0.1,3.2,C('#80858b')); continue; }
-    quad(dg,f0,f1,0,3.2,C(bg).multiplyScalar(0.8)); quad(paneL,P(a-ha*0.8,fr+0.1),P(a+ha*0.2,fr+0.1),0.95,2.7,C('#f3dfae')); quad(dg,P(a+ha*0.38,fr+0.1),P(a+ha*0.85,fr+0.1),0,2.5,C('#5e4130'));
-    const [fx,fz]=P(a,fr+0.2); box(dg,fx,fz,3.85,0.35,3.2,1.4,tg,C(bg)); const [sx,sz]=P(a,fr+0.39); plane(sx,3.9,sz,ry,3.65,1.15,txt([nm],bg,fg,'bold 60px sans-serif',512,150),1);
-    const [kx,kz]=P(a-ha*0.3,fr+0.7); box(dg,kx,kz,2.0,0.7,0,1.05,tg,C(bg).multiplyScalar(0.65)); }
-  { const b0=F0-0.025*Math.PI, b1=F1+0.025*Math.PI, n=30; for(let i=0;i<n;i++){ const a0=b0+(b1-b0)*i/n, a1=b0+(b1-b0)*(i+1)/n, A=P(a0,R+2.2),B=P(a1,R+2.2),Cq=P(a1,R+6.8),D=P(a0,R+6.8);
-      dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],0.35,C('#bdb6aa')); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],0.35,C('#bdb6aa')); quad(dg,D,Cq,0,0.35,C('#a59e92')); quad(dg,B,A,0,0.35,C('#a59e92'));
-      if(i%3===1){ const am=(a0+a1)/2, [x,z]=P(am,R+6.2); box(dg,x,z,2.6,0.6,0.35,0.45,am+Math.PI/2,C('#d3ccc0')); } } }
-  markOcc(cx,cz-12,26); labels.push({name:'OAT Food Court',x:cx-6,z:cz-R-5,y:7,rank:4,tier:3,cat:'food',alt:['Food court','Food court below OAT','OAT shops'],size:12}); }
+    for(let s=0;s<seg;s++){ const a0=A0+(A1-A0)*s/seg, a1=A0+(A1-A0)*(s+1)/seg, hole=inV((a0+a1)/2,(ra+rb)/2), yy=hole?v0*rise:y, a=P(a0,ra),b=P(a1,ra),c=P(a1,rb),d=P(a0,rb);
+      dg.flat(a[0],a[1],b[0],b[1],c[0],c[1],yy,hole?step:tread); dg.flat(a[0],a[1],c[0],c[1],d[0],d[1],yy,hole?step:tread); if(!hole){ quad(dg,b,a,k===v1?v0*rise:y-rise,y-.11,riser); const g=P(a0,ra-.07), h=P(a1,ra-.07); quad(dg,h,g,y-.11,y,lip); dg.flat(g[0],g[1],h[0],h[1],b[0],b[1],y,tread); dg.flat(g[0],g[1],b[0],b[1],a[0],a[1],y,tread); } } }
+  // stairs: up the middle to each entrance, then on both sides of it to the rim; you can walk up them
+  const decks=data.decks||(data.decks=[]);
+  const stair=(q,o,k0,k1,w)=>{ for(let k=k0;k<k1;k++){ const [x,z]=at(q,r0+k*dr-dr*.25,o); box(dg,x,z,w,dr*.5,k*rise,rise*.5,q+Math.PI/2,step); const [x2,z2]=at(q,r0+(k+.5)*dr,o); box(dg,x2,z2,w,dr,(k+1)*rise,.03,q+Math.PI/2,step); } };
+  for(const q of V){ stair(q,0,0,v0,2.6); for(const s of [-1,1]) stair(q,s*2.75,v0,NT,1.6);
+    for(const s of [-1,1]){ const a=at(q,rv0-.2,s*1.8), b=at(q,rv1+.2,s*1.8), a2=at(q,rv0-.2,s*1.5), b2=at(q,rv1+.2,s*1.5), ya=v0*rise+1.15, yb=v1*rise+.95, yf=v0*rise; q3([a[0],yf,a[1]],[b[0],yf,b[1]],[b[0],yb,b[1]],[a[0],ya,a[1]],tan); q3([b2[0],yf,b2[1]],[a2[0],yf,a2[1]],[a2[0],ya,a2[1]],[b2[0],yb,b2[1]],tan2);
+      q3([b[0],yf,b[1]],[a[0],yf,a[1]],[a[0],ya,a[1]],[b[0],yb,b[1]],tan); q3([a2[0],yf,a2[1]],[b2[0],yf,b2[1]],[b2[0],yb,b2[1]],[a2[0],ya,a2[1]],tan2); q3([a[0],ya,a[1]],[b[0],yb,b[1]],[b2[0],yb,b2[1]],[a2[0],ya,a2[1]],conc); q3([a2[0],ya,a2[1]],[b2[0],yb,b2[1]],[b[0],yb,b[1]],[a[0],ya,a[1]],conc); }
+    { const [x,z]=at(q,rv1+.1,0); box(dg,x,z,3.6,.35,v0*rise,(v1-v0)*rise+.7,q+Math.PI/2,tan); const [x2,z2]=at(q,rv1-.1,0); box(dg,x2,z2,2.4,.06,v0*rise,1.5,q+Math.PI/2,dark); }
+    const e=at(q,r0-.6,0), m=at(q,rv0-.55,0), n=at(q,rv0-.55,2.75), t=at(q,R-.65,2.75), yv=v0*rise; decks.push([...e,...m,0,yv,2.4],[...m,...n,yv,yv,1.6],[...n,...t,yv,top,1.5]); }
+  { const n=18; for(let i=0;i<n;i++){ const a=P(A0+(A1-A0)*i/n,R-.65), b=P(A0+(A1-A0)*(i+1)/n,R-.65); decks.push([...a,...b,top,top,1.3]); } }
+  // rim walk, grey steel railing, lamp posts, and the outer face, open at the bottom where the food court is
+  const F0=1.1*Math.PI, F1=1.45*Math.PI, inF=a=>a>F0&&a<F1, rs=66;
+  for(let s=0;s<rs;s++){ const a0=A0+(A1-A0)*s/rs, a1=A0+(A1-A0)*(s+1)/rs, am=(a0+a1)/2, a=P(a0,R-1.3),b=P(a1,R-1.3),c=P(a1,R),d=P(a0,R);
+    dg.flat(a[0],a[1],b[0],b[1],c[0],c[1],top,step); dg.flat(a[0],a[1],c[0],c[1],d[0],d[1],top,step); for(const y of [.35,.7,1.05]) { const g=P(a0,R-.08), h=P(a1,R-.08); tube([g[0],top+y,g[1]],[h[0],top+y,h[1]],.025,railC); }
+    const [px,pz]=P(a0,R-.08); box(dg,px,pz,.06,.06,top,1.05,a0,railC); quad(dg,d,c,inF(am)?5:0,top,tan); if(s%6===3){ const [x,z]=P(a0,R-.35); box(dg,x,z,.1,.1,top,3.5,a0,C('#55504b')); box(dg,x,z,.45,.45,top+3.4,.6,a0,C('#6a4436')); } }
+  // end walls stepping down with the seats, railing on top
+  for(const [a,s] of [[A0,-1],[A1,1]]){ for(let k=0;k<NT;k++){ const [x,z]=at(a,r0+(k+.5)*dr,s*.15); box(dg,x,z,dr+.02,.3,0,(k+1)*rise+.3,a,tan2); if(k%2===0) box(dg,x,z,.05,.05,(k+1)*rise+.3,.95,a,railC); }
+    for(const y of [.8,1.2]){ const g=at(a,r0,s*.15), h=at(a,R-.1,s*.15); tube([g[0],y+.1,g[1]],[h[0],top+y,h[1]],.03,railC); } }
+  // the control room in the middle of the rim, and the two concrete canopy frames over the side stairs
+  { const a=Q+Math.PI/2, yb=yAt(30.5); const [x,z]=P(Q,32.9); box(dg,x,z,4.5,4.2,yb-rise,top+3.7-yb+rise,a,tan); for(const o of [-1.1,0,1.1]){ const [gx,gz]=at(Q,30.79,o); box(dg,gx,gz,.03,.02,yb,top+.9-yb,a,C('#8d7a55')); }
+    const [wx,wz]=P(Q,30.78); box(dg,wx,wz,2.7,.06,top+1.1,1.4,a,C('#1f2a2e')); const [hx,hz]=P(Q,30.3); box(dg,hx,hz,3.5,1.1,top+2.75,.95,a,tan2); for(const o of [-2,2]){ const [rx,rz]=at(Q,32.9,o); box(dg,rx,rz,.6,4.25,top+3.3,.42,a,C('#a8483d')); } }
+  for(const q of [V[0],V[2]]){ const a=q+Math.PI/2; for(const s of [-1.7,1.7]) for(const r of [R-.5,R-2.6]){ const [x,z]=at(q,r,s); box(dg,x,z,.4,.4,top-.9,4,a,tan); } const [x,z]=P(q,R-1.5); box(dg,x,z,4.4,3,top+3.1,.55,a,tan2); }
+  // what you cannot walk through: the front of the seats (open at the three stairs), the ends, the shopfronts under the back rows
+  const W=data.walls||(data.walls=[]); { let run=[]; const n=60; for(let i=0;i<=n;i++){ const a=A0+(A1-A0)*i/n; if(V.some(q=>Math.abs(a-q)*r0<1.5)){ if(run.length>1) W.push(run); run=[]; } else run.push(P(a,r0)); } if(run.length>1) W.push(run); }
+  W.push([P(A0,r0),P(A0,34.4)],[P(A1,r0),P(A1,34.4)]); { const g=[]; for(let i=0;i<=40;i++) g.push(P(A0+(A1-A0)*i/40,34.4)); W.push(g); }
+  // the food court: shopfronts under the back rows (each stall where the map has it), columns, a raised platform with stone benches
+  const fr=34.4;
+  for(let s=0;s<rs;s++){ const a0=A0+(A1-A0)*s/rs, a1=A0+(A1-A0)*(s+1)/rs; if(!inF((a0+a1)/2)) continue; const a=P(a0,fr),b=P(a1,fr),c=P(a1,R+.25),d=P(a0,R+.25);
+    dg.flat(a[0],a[1],b[0],b[1],c[0],c[1],5.4,conc); dg.flat(a[0],a[1],c[0],c[1],d[0],d[1],5.4,conc); q3([a[0],5,a[1]],[b[0],5,b[1]],[c[0],5,c[1]],[d[0],5,d[1]],C('#a59d8f')); q3([d[0],5,d[1]],[c[0],5,c[1]],[b[0],5,b[1]],[a[0],5,a[1]],C('#a59d8f')); quad(dg,d,c,5,5.4,conc); quad(dg,a,b,0,5,C('#cfc6b4')); }
+  for(const g of [199,206,215.2,221.2,227.5,234.5,240,245.4,253.5,260]){ const a=g*Math.PI/180, [x,z]=P(a,R+.05); box(dg,x,z,.6,.6,0,5,a,conc); }
+  const shops=[['CHOCOLATE ROOM','#3b2420','#f3d9a4',212.4],['NAUGHTY BLENDERS','#f5f7fb','#1f4fb8',218],['BURGER SINGH','#1f4fb8','#ffd23f',224.3],["Aladdin's",'#231818','#ff5252',230.6],["Domino's",'#0b5ea8','#ffffff',249.2]];
+  for(const [nm,bg,fg,deg] of shops){ const a=deg*Math.PI/180, ha=.046, ry=Math.atan2(Math.cos(a),Math.sin(a)), tg=a+Math.PI/2, f0=P(a-ha,fr+.06), f1=P(a+ha,fr+.06);
+    quad(dg,f0,f1,0,3.2,C(bg).multiplyScalar(.8)); quad(paneL,P(a-ha*.85,fr+.1),P(a+ha*.2,fr+.1),.95,2.7,C('#f3dfae')); quad(dg,P(a+ha*.35,fr+.1),P(a+ha*.85,fr+.1),0,2.5,C('#5e4130'));
+    const [fx,fz]=P(a,fr+.2); box(dg,fx,fz,3.3,.35,3.2,1.3,tg,C(bg)); const [sx,sz]=P(a,fr+.39); plane(sx,3.85,sz,ry,3.1,1.05,txt([nm],bg,fg,'bold 54px sans-serif',512,170),1); }
+  { const b0=F0+.02, b1=F1-.02, n=40; for(let i=0;i<n;i++){ const a0=b0+(b1-b0)*i/n, a1=b0+(b1-b0)*(i+1)/n, a=P(a0,R+1.2),b=P(a1,R+1.2),c=P(a1,R+5.4),d=P(a0,R+5.4);
+      dg.flat(a[0],a[1],b[0],b[1],c[0],c[1],.18,C('#bdb6aa')); dg.flat(a[0],a[1],c[0],c[1],d[0],d[1],.18,C('#bdb6aa')); quad(dg,d,c,0,.18,C('#a59e92')); quad(dg,b,a,0,.18,C('#a59e92')); if(i%4===1){ const am=(a0+a1)/2, [x,z]=P(am,R+4.8); box(dg,x,z,2.4,.55,.18,.45,am+Math.PI/2,C('#d3ccc0')); } } }
+  for(const [a,r,o] of [[Q,14,12],[Q-.5,24,17],[Q,26,17],[Q+.5,24,17],[Q-.7,33,11],[Q+.7,33,11]]) markOcc(...P(a,r),o);
+  labels.push({name:'OAT Food Court',x:P(1.27*Math.PI,R+3)[0],z:P(1.27*Math.PI,R+3)[1],y:7,rank:4,tier:3,cat:'food',alt:['Food court','Food court below OAT','OAT shops'],size:12});
+  // tall floodlight masts behind the rim
+  for(const f of [1.2,1.57]){ const a=f*Math.PI, [x,z]=P(a,R+7); box(dg,x,z,.4,.4,0,18,0,C('#8d9398')); for(const y of [16.6,17.8]) for(const o of [-1,0,1]){ const [lx,lz]=at(a,R+6.8,o*.9); box(dg,lx,lz,.75,.35,y,.75,a+Math.PI/2,C('#4e5358')); const [gx,gz]=at(a,R+6.6,o*.9); box(glowS,gx,gz,.6,.06,y+.08,.6,a+Math.PI/2,C('#f3efe6')); } markOcc(x,z,1.5); } }
 
-// ---- OAT stage house (from the photos and the drone shot): beige exposed-concrete frame with a recessed white screen in the middle,
-//      red walls either side, blue panels at the base, a graffiti wall on the right, terraces and projecting pergola beams above,
-//      a glass pyramid skylight on the roof, and two tall floodlight masts behind the rim
-{ const X=-532, Zf=943.2, bg=C('#d9c6a2'), bg2=C('#c8b38d'), red=C('#b5432f'), blue=C('#2f8fd0'), wht=C('#f3f1ec');
-  // red back wall, with the recessed white screen in the middle under a deep beige frame
-  box(dg,X,Zf+3.6,28,0.6,0,10.4,0,red); box(dg,X,Zf+6.5,28,5.6,0,9.8,0,bg2);
-  box(glowW,X,Zf+3.2,12.4,0.2,1.0,5.6,0,wht); box(dg,X,Zf+2.2,13.6,2.2,0,0.9,0,bg2);
-  for(const s of [-1,1]) box(dg,X+s*7.2,Zf+1.6,1.2,4.0,0,8.2,0,bg);
-  { const ox=X, oz=Zf+2.2, n=28, r0=1.5, r1=8.2, y0=8.0, y1=8.7, Q=(a,r)=>[ox+Math.cos(a)*r,oz+Math.sin(a)*r];   // curved concrete roof over the stage, its edge following the stage
-    for(let i=0;i<n;i++){ const a0=Math.PI+Math.PI*i/n, a1=Math.PI+Math.PI*(i+1)/n, A=Q(a0,r0),B=Q(a1,r0),Cq=Q(a1,r1),D=Q(a0,r1);
-      dg.flat(A[0],A[1],B[0],B[1],Cq[0],Cq[1],y1,bg); dg.flat(A[0],A[1],Cq[0],Cq[1],D[0],D[1],y1,bg); dg.flat(A[0],A[1],Cq[0],Cq[1],B[0],B[1],y0,bg2); dg.flat(A[0],A[1],D[0],D[1],Cq[0],Cq[1],y0,bg2);
-      quad(dg,D,Cq,y0-0.35,y1,bg); quad(dg,Cq,D,y0-0.35,y1,bg); if(i%4===2){ const [lx,lz]=Q((a0+a1)/2,r1-0.6); box(glowS,lx,lz,0.5,0.5,y0-0.02,0.04,0,C('#fff1d6')); } }
-    for(const a of [Math.PI*1.25,Math.PI*1.75]){ const [px,pz]=Q(a,r1-0.4); box(dg,px,pz,0.55,0.55,0.7,y0-0.7,0,bg); } }
-  // beside the screen (from the photos): to the audience's left a tall red wall framed in beige with a small beige room and window at its foot,
-  //   the blue "TEC IT" wall lower down by the end of the seats; to the right a red wall with the big graffiti mural at stage level;
-  //   an orange steel lighting truss across the top of the opening
-  const og=C('#d4672a');
-  for(const s of [-1,1]){ box(dg,X+s*10.9,Zf+0.55,6.2,0.5,0,8.4,0,red); box(dg,X+s*7.9,Zf+0.3,0.9,1.0,0,8.9,0,bg); box(dg,X+s*13.95,Zf+0.3,0.9,1.0,0,8.9,0,bg); box(dg,X+s*10.9,Zf+0.3,6.9,1.0,8.4,0.9,0,bg); }
-  box(dg,X+10,Zf+0.25,1.0,0.1,0.7,2.2,0,C('#4a3a30'));
-  
-  const gr=tex((g,W,H)=>{ g.fillStyle='#f4e7c9'; g.fillRect(0,0,W,H); const cs=['#e8322b','#ffd23f','#21a7f2','#2b2b2b','#ff7b29','#1e7f4e'];
-    for(let i=0;i<22;i++){ g.fillStyle=cs[i%cs.length]; g.beginPath(); g.moveTo((i*53)%W,H); g.lineTo(((i*53)%W)+40+(i%4)*25,0); g.lineTo(((i*53)%W)+90,H); g.fill(); }
-    g.fillStyle='#c8102e'; g.beginPath(); g.ellipse(W*0.42,H*0.5,70,62,0,0,7); g.fill(); g.fillStyle='#111'; g.beginPath(); g.ellipse(W*0.38,H*0.46,16,11,0.3,0,7); g.ellipse(W*0.47,H*0.46,16,11,-0.3,0,7); g.fill();
-    g.font='bold 54px sans-serif'; g.lineWidth=8; g.strokeStyle='#111'; g.fillStyle='#fff'; g.strokeText('OH SH*T..',W*0.62,H*0.3); g.fillText('OH SH*T..',W*0.62,H*0.3); },512,200);
-  plane(X-11.2,1.75,Zf+0.25,Math.PI,5.8,2.3,gr,0);
-  { const tr=(x0,x1,y,z)=>{ const L=x1-x0; box(dg,(x0+x1)/2,z,L,0.14,y,0.14,0,og); box(dg,(x0+x1)/2,z,L,0.14,y+0.9,0.14,0,og);
-      const n=Math.round(L/1.1); for(let k=0;k<n;k++){ const xa=x0+L*k/n, xb=x0+L*(k+1)/n; const dx=xb-xa, len=Math.hypot(dx,0.9), an=Math.atan2(0.9,dx)*(k%2?-1:1);
-        const m=addMesh(new THREE.BoxGeometry(len,0.1,0.1),stdMat(0xd4672a),(xa+xb)/2,y+0.52,z); m.rotation.z=an; m.castShadow=false; } };
-    tr(X-7.4,X+7.4,7.0,Zf-0.05); tr(X+8.2,X+14,9.5,Zf+0.2); box(dg,X+2.5,Zf-0.1,1.0,0.6,7.6,0.6,0,C('#2f9b55')); }
-  { const px=[X-3,X+2.2]; for(const x of px) box(dg,x,Zf+3.2,0.8,0.8,10.4,5.4,0,bg); box(dg,(px[0]+px[1])/2,Zf+3.2,6.4,0.9,15.4,0.9,0,bg); }
-  // top: a beige box room on the left and a pergola of concrete beams across the top
-  box(dg,X-6,Zf+4.5,6,5,9.8,3.4,0,bg); box(dg,X-6,Zf+4.5,6.4,5.4,13.2,0.3,0,bg2); box(glowW,X-6,Zf+1.98,2.4,0.05,10.8,1.4,0,C('#36404a'));
-  for(let x=-13.8;x<=13.9;x+=2.3) box(dg,X+x,Zf+3.2,0.3,6.0,11.0,0.45,0,bg2); box(dg,X,Zf+0.4,28.4,0.6,11.0,0.6,0,bg);
-  { const pm=new THREE.MeshLambertMaterial({color:0x9fd3d8,transparent:true,opacity:0.7}); for(const x of [3,9]){ const py=addMesh(new THREE.ConeGeometry(2.6,2.2,4),pm,X+x,11.2,Zf+7,Math.PI/4); py.castShadow=false; } }
-  // two tall floodlight masts behind the rim
-  for(const f of [1.22,1.66]){ const a=f*Math.PI, r=21.5+4.5, x=-532+Math.cos(a)*r, z=940+Math.sin(a)*r;
-    box(dg,x,z,0.45,0.45,0,19,0,C('#8d9398')); box(dg,x,z,2.6,0.6,19,1.6,-a+Math.PI/2,C('#4e5358')); box(glowS,x-Math.cos(a)*0.32,z-Math.sin(a)*0.32,2.4,0.08,19.1,1.4,-a+Math.PI/2,C('#f3efe6')); markOcc(x,z,1.5); }
-  markOcc(X,Zf+4,14); }
+// ---- OAT stage: half-round platform with a painted front, the big screen on a tan wall, red brick walls either side, and over it the round concrete drum with beams carrying a curved steel truss
+{ const {cx,cz,q:Q}=OAT, T=[-Math.sin(Q),Math.cos(Q)], A=[Math.cos(Q),Math.sin(Q)], L=(u,v)=>[cx+T[0]*u+A[0]*v,cz+T[1]*u+A[1]*v], an=Q+Math.PI/2, P=(a,r)=>[cx+Math.cos(a)*r,cz+Math.sin(a)*r];
+  const tan=C('#c9b085'), tan2=C('#b59d72'), red=C('#a8483d'), og=C('#a5632f'), ry=Math.atan2(A[0],A[1]), b2=(u,v,w,d,y,h,c,g=dg)=>{ const [x,z]=L(u,v); box(g,x,z,w,d,y,h,an,c); };
+  { const n=36, rr=[8.8,6.6,5.9,3.4,2.8,0], cs=['#98a3a5','#7d5a5a','#98a3a5','#7d5a5a','#98a3a5']; for(let i=0;i<n;i++){ const a0=Q-1.72+3.44*i/n, a1=Q-1.72+3.44*(i+1)/n; for(let j=0;j<5;j++){ const a=P(a0,rr[j+1]),b=P(a1,rr[j+1]),c=P(a1,rr[j]),d=P(a0,rr[j]); dg.flat(a[0],a[1],b[0],b[1],c[0],c[1],1.05,C(cs[j])); dg.flat(a[0],a[1],c[0],c[1],d[0],d[1],1.05,C(cs[j])); }
+      quad(dg,P(a0,8.8),P(a1,8.8),0,1.05,C(['#2f74a8','#d9a63a','#35606b','#b5533f','#4b9a86','#274a66'][(i*5)%6])); quad(dg,P(a0,8.83),P(a1,8.83),.93,1.05,C('#cfc9ba')); } }
+  b2(0,-1.9,16.5,3.9,0,1.05,C('#98a3a5')); b2(0,-4.1,17.4,.6,0,10.2,tan); for(let u=-8;u<=8;u+=2) b2(u,-3.79,.03,.02,1,9,tan2);
+  b2(0,-3.72,11.4,.1,2,5.6,C('#1a1a1c')); b2(0,-3.64,10.8,.06,2.25,5.1,C('#efeeea'),glowW); for(const s of [-7.1,7.1]) b2(s,-3.75,1.3,.08,1.05,2.2,C('#3a312a'));
+  // roof drum, its radial beams with rust-coloured tips, and the curved truss
+  addMesh(new THREE.CylinderGeometry(9.4,8.7,2.3,48),stdMat(0xc4b192),cx,11.4,cz); addMesh(new THREE.CylinderGeometry(9.45,9.45,.25,48),stdMat(0xd3c4a8),cx,12.6,cz);
+  for(let k=-3;k<=3;k++){ const a=Q+k*.44; const [x,z]=P(a,10.6); box(dg,x,z,5,.6,9.9,.85,a,tan2); const [tx,tz]=P(a,12.95); box(dg,tx,tz,.5,.64,9.88,.9,a,og); }
+  for(let i=0,n=46;i<n;i++){ const a0=Q-1.45+2.9*i/n, a1=Q-1.45+2.9*(i+1)/n, a=P(a0,12.4), b=P(a1,12.4); for(const y of [9.05,9.8]) tube([a[0],y,a[1]],[b[0],y,b[1]],.06,og); tube([a[0],i%2?9.05:9.8,a[1]],[b[0],i%2?9.8:9.05,b[1]],.045,og); }
+  for(let k=-2;k<=2;k++){ const [x,z]=P(Q+k*.5,6.5); box(glowS,x,z,.5,.5,10.2,.05,0,C('#fff1d6')); } b2(1.5,10.6,.08,1.1,8.6,1.2,C('#1f8a5a'));
+  // the two arms of the building beside the seats: a red brick wall in a tan frame first, then the open frames
+  const arm=(a,o)=>{ const e=[Math.cos(a),Math.sin(a)], D=(t,v)=>[cx+e[0]*t+o[0]*v,cz+e[1]*t+o[1]*v], w=(t0,t1,v,y,h,c,d=.4,g=dg)=>{ const [x,z]=D((t0+t1)/2,v); box(g,x,z,t1-t0,d,y,h,a,c); };
+    w(7,13.4,1.2,0,9.6,red); w(7,13.4,1,3.5,.5,tan,.3); w(6.9,13.5,1,9.5,.8,tan,.9); for(const t of [7,13.3]) w(t-.35,t+.35,1,0,9.6,tan,.9); w(9,11,.97,4.2,.9,C('#6d2f28'),.06); w(11.4,12.5,.97,6.4,1.3,C('#6d2f28'),.06); return D; };
+  const ne=arm(1.664*Math.PI,[.870,.492]); arm(Math.PI,[0,1]);
+  // the painted blue wall on the north-east side: a head under a yellow crown
+  const mural=tex((g,W,H)=>{ g.fillStyle='#1d86b8'; g.fillRect(0,0,W,H); g.fillStyle='#63bfe2'; for(let i=0;i<7;i++){ g.save(); g.translate(W*(.1+i*.14),H*(.3+(i%3)*.15)); g.rotate(.25); g.fillRect(-14,-H*.5,28,H*.8); g.restore(); }
+    g.fillStyle='#2b3140'; g.beginPath(); g.ellipse(W*.42,H*.62,W*.13,H*.34,0,0,7); g.fill(); g.fillStyle='#cfd3d6'; g.beginPath(); g.ellipse(W*.49,H*.7,W*.075,H*.26,0,0,7); g.fill(); g.fillStyle='#39404f'; g.fillRect(W*.2,H*.88,W*.36,H*.12);
+    g.fillStyle='#f0b71f'; g.beginPath(); g.moveTo(W*.31,H*.44); [[.29,.08],[.36,.24],[.42,.03],[.48,.24],[.56,.1],[.54,.44]].forEach(p=>g.lineTo(W*p[0],H*p[1])); g.fill(); },1024,256);
+  { const [x,z]=ne(20.5,.02); plane(x,1.75,z,Math.atan2(-.870,-.492),12,3.1,mural,0); }
+  // the building behind, on its mapped outline
+  for(const o of decos){ if(o.cust!=='oatsac') continue; const B=[[-491,968],[-490.8,954.6],[-487.4,947.4],[-497.9,941.4],[-500.8,947.2],[-508.4,943.3],[-510,947.1],[-524.7,955.6],[-528.7,955.6],[-528.7,952.1],[-554.6,952.1],[-554.6,954.6],[-557.9,954.6],[-557.8,965.7],[-552.1,965.7],[-552.1,968]];
+    ringPrism([B],0,10.4,tan); ringPrism([B],10.4,10.9,tan2); edges(B).forEach(e=>{ if(Math.abs(e.mx+517.4)<2&&Math.abs(e.mz-951.3)<2) return; band(e,3.4,.35,.14,.2,tan2); band(e,6.9,.35,.14,.2,tan2); if(e.L>3) for(let t=1;t+1.9<e.L;t+=3.1) for(const y of [.9,4.5,8]) pane(e,t,t+1.7,y,y+1.5,.06); });
+    { const py=addMesh(new THREE.ConeGeometry(3.4,2,4),new THREE.MeshLambertMaterial({color:0x9fd3d8,transparent:true,opacity:.75}),-496.5,11.9,961.5,Math.PI/4); py.castShadow=false; } }
+  markOcc(cx,cz,13); }
 
-// ---- the two wings at the OAT ends (from the photos and the drone shot), each laid exactly along the end wall of the seats, from the
-//      stage up past the rim, and closed against the stage house. Left (east, to the audience): rooms at the bottom with the blue "TEC IT"
-//      wall facing the stage, open vine-covered frames above with orange trusses and the curved drum, no corridor. Right (west): a block
-//      whose upper levels are open corridors with railings, red and grey walls behind, the graffiti side towards the stage.
+// ---- the two wings beside the seats
 const oatWing=(A,B,nv,corr,W)=>{ const ux=(B[0]-A[0]), uz=(B[1]-A[1]), L=Math.hypot(ux,uz), u=[ux/L,uz/L], n=nv, ang=Math.atan2(uz,ux);
-  const at=(t,o)=>[A[0]+u[0]*t+n[0]*o, A[1]+u[1]*t+n[1]*o], fr=C('#d6bf98'), fr2=C('#cbbd9f'), og=C('#d4672a'), red=C('#b5432f'), gry=C('#8f9296'), y1=5.6, y2=9.8, top=13.4;
+  const at=(t,o)=>[A[0]+u[0]*t+n[0]*o, A[1]+u[1]*t+n[1]*o], fr=C('#d6bf98'), fr2=C('#cbbd9f'), og=C('#d4672a'), red=C('#b5432f'), gry=C('#8f9296'), y1=3.9, y2=7.8, top=11.4;
   const nb=Math.max(2,Math.round(L/4.4)), bay=L/nb, wl=(t0,t1,o,y0,y1_,col,th=0.3)=>{ const [x,z]=at((t0+t1)/2,o); box(dg,x,z,t1-t0,th,y0,y1_-y0,ang,col); };
   const ew=(t,o0,o1,y0,y1_,col,th=0.3)=>{ const [x,z]=at(t,(o0+o1)/2); box(dg,x,z,th,o1-o0,y0,y1_-y0,ang,col); };
   // columns on both long faces, beams at each level all round, slabs
@@ -173,32 +138,11 @@ const oatWing=(A,B,nv,corr,W)=>{ const ux=(B[0]-A[0]), uz=(B[1]-A[1]), L=Math.hy
     for(let k=0;k<nb;k++){ const t=bay*(k+0.5), [vx,vz]=at(t,0.45);
       if(k%2===0) for(let j=0;j<5;j++) box(dg,vx+(j-2)*u[0]*0.7,vz+(j-2)*u[1]*0.7,0.6,0.5,y2-1.6-(j%3)*0.9,1.2+(j%3)*0.9,ang,C(j%2?'#4f8a3a':'#3f7a34'));
       for(let j=0;j<4;j++){ const [gx,gz]=at(t+(j-1.5)*0.9,W/2); box(dg,gx,gz,0.8,0.8,top+0.25,0.55,ang,C(j%2?'#5d9a45':'#467f38')); } }
-    // orange steel truss along the seats side, between the first two beams
-    const bar3=(p,q,w,col)=>{ const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]]; let uu=[d[2],0,-d[0]]; const ul=Math.hypot(...uu)||1; uu=uu.map(v=>v/ul*w/2);
-      let vv=[d[1]*uu[2]-d[2]*uu[1], d[2]*uu[0]-d[0]*uu[2], d[0]*uu[1]-d[1]*uu[0]]; const vl=Math.hypot(...vv)||1; vv=vv.map(v=>v/vl*w/2);
-      const c=(o,a_,b_)=>[o[0]+uu[0]*a_+vv[0]*b_, o[1]+uu[1]*a_+vv[1]*b_, o[2]+uu[2]*a_+vv[2]*b_], K=[[1,1],[1,-1],[-1,-1],[-1,1]];
-      for(let i=0;i<4;i++){ const [a1,b1]=K[i],[a2,b2]=K[(i+1)%4]; q3(c(p,a1,b1),c(q,a1,b1),c(q,a2,b2),c(p,a2,b2),col); } };
-    const lo=y1+0.15, hi=y1+1.35, n2=Math.round(L/1.3); for(let k=0;k<n2;k++){ const [ax,az]=at(L*k/n2,-0.12), [bx2,bz2]=at(L*(k+1)/n2,-0.12);
-      if(k%2) bar3([ax,hi,az],[bx2,lo,bz2],0.12,og); else bar3([ax,lo,az],[bx2,hi,bz2],0.12,og); }
-    for(const y of [lo,hi]) wl(0,L,-0.12,y-0.07,y+0.07,og,0.14);
-    // the blue "TEC IT" wall on the end facing the stage, a beige parapet above it
-    ew(0.05,0,W,0,3.2,C('#2f8fd0'),0.3); ew(0.05,0,W,3.2,y1-0.55,fr2,0.3);
-    { const [px,pz]=at(-0.22,W/2); plane(px,1.7,pz,Math.atan2(-u[0],-u[1]),Math.min(W-0.6,4.4),0.9,txt(['TEC        IT'],'#2f8fd0','#ffffff','bold 64px sans-serif',512,90),0); }
-    // the curved concrete drum on top, at the end nearest the stage
-    { const [cx2,cz2]=at(Math.min(4.2,L/3),W/2), R=Math.min(4.2,W/2-0.4), segs=16; for(let i=0;i<segs;i++){ const a0=i/segs*Math.PI*2, a1=(i+1)/segs*Math.PI*2;
-        const p0=[cx2+Math.cos(a0)*R,cz2+Math.sin(a0)*R], p1=[cx2+Math.cos(a1)*R,cz2+Math.sin(a1)*R]; quad(dg,p0,p1,top+0.25,top+3.2,C('#cdb894')); quad(dg,p1,p0,top+0.25,top+3.2,C('#bba582')); }
-      disc(dg,cx2,cz2,R,top+3.0,C('#c4b08c'),16); } }
+  }
   markOcc(...at(L/2,W/2),Math.min(12,L/2+2)); };
 
-// east (audience's left): along the end wall of the seats at angle 1.88π, from near the stage out past the rim; a low beige room links it to the stage house
-{ const a=1.88*Math.PI, e=[Math.cos(a),Math.sin(a)], nO=[-Math.sin(a),Math.cos(a)], P=r=>[-532+e[0]*r,940+e[1]*r];
-  oatWing(P(8.5),P(28),nO,false,9.5);
-  const A=P(8.5), c0=[A[0]+nO[0]*9.5,A[1]+nO[1]*9.5]; const x0=Math.min(A[0],c0[0]), x1=-518, z0=Math.min(A[1],c0[1])+0.4, z1=943.2;
-  box(dg,(x0+x1)/2+0.6,(z0+z1)/2,x1-x0-1.2,z1-z0,0,3.4,0,C('#d9c6a2')); box(dg,(x0+x1)/2+0.6,(z0+z1)/2,x1-x0-0.8,z1-z0+0.4,3.4,0.3,0,C('#c8b38d'));
-  box(glowW,(x0+x1)/2+0.6,z0-0.03,1.2,0.05,1.6,0.9,0,C('#36404a')); }
-
-// west (audience's right): its seats-side face on the west end wall of the seats (z = 940), from the stage house corner out past the rim
-oatWing([-546.2,940],[-561.5,940],[0,1],true,10.0);
+// along the two ends of the seats: open vine-covered frames to the north-east, corridors to the west
+{ const P=(a,r)=>[OAT.cx+Math.cos(a)*r,OAT.cz+Math.sin(a)*r]; oatWing(P(1.664*Math.PI,13.6),P(1.664*Math.PI,38),[.870,.492],false,4.2); oatWing(P(Math.PI,13.6),P(Math.PI,36),[0,1],true,4.1); }
 
 // ---- OAT / SAC compound boundary: brick pillars with alternating solid sandstone panels and white grilles
 { const inBox=p=>p[0]>-575&&p[0]<-392&&p[1]>893&&p[1]<976, brick=C('#9c4a36'), sand=C('#d9c6a0'), white=C('#ecebe6');

@@ -136,7 +136,7 @@ for(const b of data.buildings){
     gridInPoly(rings,4.3,3.4,2.6,(x,z,ang)=>panels.push([x,z,H-0.65+0.45,ang,4,1.9]));
   // landscaping: bushes hugging the walls
   if(area>80) walk(outer.concat([outer[0]]),rr(3.5,5),rr(0,3),(x,z,dx,dz)=>{
-    if(R()>0.5) return; const off=rr(1.8,2.8); const px=x+dz*off, pz=z-dx*off; if(roadAt(px,pz)||pip(px,pz,outer)) return; const sz=rr(0.7,1.4); if(Math.hypot(px+532,pz-940)<17) return; bushes.push([px,pz,sz]); });   // none on the OAT stage
+    if(R()>0.5) return; const off=rr(1.8,2.8); const px=x+dz*off, pz=z-dx*off; if(roadAt(px,pz)||pip(px,pz,outer)) return; const sz=rr(0.7,1.4); if(Math.hypot(px+519,pz-948)<17) return; bushes.push([px,pz,sz]); });   // none on the OAT stage
   // occupancy + ambient occlusion footprint
   oc.fillStyle='#fff'; ctxPoly(oc,rings); oc.fill('evenodd'); oc.lineWidth=5*pxPerM; oc.stroke();
   ac.fillStyle='#fff'; ac.beginPath(); for(const r of rings){ r.forEach((p,i)=>i?ac.lineTo(toAo(p[0]),toAo(p[1])):ac.moveTo(toAo(p[0]),toAo(p[1]))); ac.closePath(); } ac.fill('evenodd');

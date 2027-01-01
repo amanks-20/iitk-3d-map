@@ -50,7 +50,9 @@ function roadStart(x,z,yaw){ // the nearest proper road with room ahead: where t
     let dx=(B[0]-A[0])/L, dz=(B[1]-A[1])/L; if(dx*fx+dz*fz<0){ dx=-dx; dz=-dz; }
     for(const s of [1,-1]){ const ux=dx*s, uz=dz*s, sx=px+uz*p.w*.22, sz=pz-ux*p.w*.22; let ok=freeAt(sx,sz); for(let q=-6;ok&&q<=16;q+=2) ok=freeAt(sx+ux*q,sz+uz*q)&&(q<0||roadAt(px+ux*q,pz+uz*q)); if(ok){ bd=d; best={x:sx,z:sz,yaw:Math.atan2(-ux,-uz)}; break; } } } }
   return best; }
-function enterRide(at){ if(wk.ride) return; const fresh=!wk.on; if(cardEl.classList.contains('open')) closeCard(); enterWalk(at); if(fresh){ const s=roadStart(wk.x,wk.z,wk.yaw); if(s) Object.assign(wk,s); } if(!ride.g) buildCycle();
+function enterRide(at){ if(wk.ride) return; const fresh=!wk.on; const pl=fresh&&!at?cardPl:null; enterWalk(at,pl); if(cardEl.classList.contains('open')) closeCard();
+  if(fresh){ let s=roadStart(wk.x,wk.z,wk.yaw); if(pl&&(!s||Math.hypot(s.x-wk.x,s.z-wk.z)>45)){ const c=findSpot(wk.x,wk.z), [x,z]=Math.hypot(c[0]-wk.x,c[1]-wk.z)>45?[wk.x,wk.z]:c, w=wayAt(x,z); s={x,z,yaw:w?Math.atan2(-Math.cos(w.ang),-Math.sin(w.ang)):wk.yaw}; } if(s) Object.assign(wk,s); }   // beside the selected place: the nearest road, or a path if no road is close
+  if(!ride.g) buildCycle();
   if(!wk.trans) wk.trans={t0:performance.now(),dur:900,p0:camera.position.clone(),q0:camera.quaternion.clone()};
   if(wk.h>.05||!freeAt(wk.x,wk.z)){ [wk.x,wk.z]=findSpot(wk.x,wk.z); wk.h=0; }   // no cycling on the walkway: start from the nearest path
   wk.ride=true; wk.look=null; Object.assign(ride,{v:0,steer:0,lean:0,cy:wk.yaw,lx:0,ly:0,cam:5,dist:0,ui:0}); ride.g.visible=true; rideUI();

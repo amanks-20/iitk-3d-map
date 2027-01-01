@@ -33,7 +33,7 @@ for(const b of data.buildings){ const n=b.n||'';
   // rules that need the building's position (unnamed buildings)
   if(!b.n&&b.x4&&b.t==='retail'){ const r=b.r[0]; let x=0,z=0; for(let i=0;i<r.length;i+=2){x+=r[i];z+=r[i+1];} x/=r.length/2; z/=r.length/2; if(Math.hypot(x+434,z-130)<3) b.cust='mt'; if(Math.hypot(x+726.15,z-838)<3) b.cust='mm'; }
   if(!b.n||b.n==='Old Sports Complex Gym'){ const r=b.r[0]; let x=0,z=0; for(let i=0;i<r.length;i+=2){x+=r[i];z+=r[i+1];} x/=r.length/2; z/=r.length/2;
-    if(!b.n&&Math.hypot(x+524,z-951)<6) b.sty='sacst';                                   // the SAC block behind the OAT stage
+    if(!b.n&&Math.hypot(x+524,z-951)<6) b.cust='oatsac'; if(!b.n&&Math.hypot(x+291,z-900)<14) b.sty='poolside';                                   // the SAC block behind the OAT stage
     if(!b.sty&&!/dormitory/.test(b.t||'')&&Math.hypot(x+321,z-558)<60) b.sty='hall3'; }   // old sports complex: Hall 3 colours
 }
 // hall blocks get their hall's look (blocks named after another hall are left alone)

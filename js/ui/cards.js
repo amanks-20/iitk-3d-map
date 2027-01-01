@@ -87,7 +87,7 @@ cardEl.addEventListener('click',e=>{
   if(a){ const act=a.dataset.act, pl=cardPl;
     if(act==='share') shareLink();
     else if(act==='go'&&pl) dirTo(pl); else if(act==='from'&&pl) navFromPl(pl);
-    else if(act==='walk'&&pl){ closeCard(); enterWalk(new THREE.Vector3(pl.x,0,pl.z)); }
+    else if(act==='walk'&&pl){ enterWalk(null,pl); }
     else if(act==='bld'&&pl){ openPlace(pl,true); }
     return; }
   const ins=e.target.closest('[data-inside]'); if(ins){ openPlace(cardEl._inside[+ins.dataset.inside],true); return; }
