@@ -1,4 +1,4 @@
-// Walk mode (first person) and its joystick.
+// Walk mode (from behind or through your own eyes) and its joystick.
 /* ================= WALK MODE ================= */
 const wk={on:false,yaw:0,pitch:0,x:0,z:0,h:0,keys:{},jx:0,jy:0,bob:0,trans:null,look:null};
 let blockD;
@@ -38,7 +38,7 @@ function enterWalk(at,pl=at?null:cardPl){
   showHint(isTouch?'Left stick to walk · drag to look around':'W A S D to walk · drag to look · Shift to run · Esc to exit',8000); kick();
 }
 function exitWalk(noFly){
-  if(!wk.on) return; if(wk.ride) endRide(); wk.on=false; atmosDirty=true; wk.trans=null; wk.look=null;
+  if(!wk.on) return; if(wk.ride) endRide(); wk.on=false; if(player.f) player.f.g.visible=false; player.d=0; LEAFCUT.value=0; atmosDirty=true; wk.trans=null; wk.look=null;
   controls.enabled=true; camera.near=3; camera.updateProjectionMatrix();
   document.body.classList.remove('walking'); document.getElementById('bWalk').classList.remove('on'); document.getElementById('walkTxt').textContent='Walk';
   const fx=-Math.sin(wk.yaw), fz=-Math.cos(wk.yaw);
@@ -48,7 +48,7 @@ function exitWalk(noFly){
   hideHint(); kick();
 }
 function stepWalk(dt,now){
-  if(wk.ride){ stepRide(dt,now); return; }
+  if(wk.ride){ stepMe(dt,now); stepRide(dt,now); return; }
   if(wk.trans){ const tr=wk.trans, t=Math.min(1,(now-tr.t0)/tr.dur), e=ease(t);
     camera.position.lerpVectors(tr.p0,tr.p1,e); camera.position.y=THREE.MathUtils.lerp(tr.p0.y,tr.p1.y,1-Math.pow(1-e,2));
     camera.quaternion.slerpQuaternions(tr.q0,tr.q1,THREE.MathUtils.smoothstep(t,.25,1)); if(t>=1) wk.trans=null; }
@@ -64,6 +64,7 @@ function stepWalk(dt,now){
     camera.position.set(wk.x,EYE+wk.h+Math.sin(wk.bob)*.045,wk.z);
     camera.rotation.set(wk.pitch,wk.yaw,0,'YXZ');
   }
+  stepMe(dt,now);
   const fx=-Math.sin(wk.yaw), fz=-Math.cos(wk.yaw);
   controls.target.set(camera.position.x+fx*25,0,camera.position.z+fz*25);
 }

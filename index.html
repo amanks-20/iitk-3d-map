@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=21de33c4">
+<link rel="stylesheet" href="css/style.css?v=e79290eb">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
@@ -93,15 +93,16 @@
 <link rel="preload" href="js/world/power-entrances.js?v=b60e14c0" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/world/clearance.js?v=aed77ed8" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/twin/foliage.js?v=91a7ea26" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/world/trees.js?v=a880df59" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/world/trees.js?v=9f460b1f" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/world/lamps.js?v=f2e9db28" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/core/view.js?v=8ad13258" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/labels.js?v=1c0c4777" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/core/time-sky.js?v=705e7ab8" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/world/weather-fx.js?v=edda50df" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/world/life.js?v=b59e2f7c" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/walk.js?v=02f6acb2" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/cycle.js?v=710dbe91" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/walk.js?v=0ac3c7d7" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/student.js?v=60b959be" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/cycle.js?v=1c52f0b5" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/search.js?v=c7d7e17e" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/sky-panel.js?v=c0b0b7aa" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/twin/shade.js?v=73f60311" as="fetch" crossorigin data-part>
@@ -187,6 +188,7 @@
   <svg class="lk-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
   <svg class="lk-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
   <span id="lockTxt">Lock angle</span></button></div></div>
+<button id="bView" class="ui" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></button>
 <div id="dock" class="ui">
   <div class="pill">
     <button id="bSky" aria-label="Time, weather and season" title="Time, weather & season">

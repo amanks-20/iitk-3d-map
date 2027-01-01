@@ -118,7 +118,8 @@ used from any other file.
 | `js/core/time-sky.js` | Time of day, sun, sky colours, weather and seasons; night look (window glow, dimming bright walls). |
 | `js/world/weather-fx.js` | Clouds and rain. |
 | `js/world/life.js` | Life: traffic, cyclists, people, car lights, birds. |
-| `js/ui/walk.js` | Walk mode (first person) and its joystick. |
+| `js/ui/walk.js` | Walk mode and its joystick. |
+| `js/ui/student.js` | The student you play as, on foot and on the cycle, and the view from behind. |
 | `js/ui/cycle.js` | Cycle ride: the cycle and rider, steering, and the camera that follows. |
 | `js/ui/search.js` | Search box, results, focus marker, category chips. |
 | `js/ui/sky-panel.js` | Time / weather / season panel, lock angle, 2D map. |

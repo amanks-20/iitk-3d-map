@@ -42,11 +42,12 @@ for(const t of (data.trees||[])) if(!occAt(t[0],t[1])) trees.unshift([t[0],t[1],
 if(trees.length>MAXT){ const keep=trees.splice(0,0); for(let i=trees.length-1;i>0;i--){ const j=(R()*(i+1))|0; [trees[i],trees[j]]=[trees[j],trees[i]]; } trees.length=MAXT; }
 keepTreesClear(trees,bushes);   // move trees and bushes off buildings and paving (js/world/clearance.js)
 
+const LEAFCUT={value:0};   // leaves nearer to the camera than this are not drawn, so they never hide the student you play as
 {
   const LEAF_NOISE=`float lh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
     float leafN(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(lh(i),lh(i+vec3(1,0,0)),f.x),mix(lh(i+vec3(0,1,0)),lh(i+vec3(1,1,0)),f.x),f.y),mix(mix(lh(i+vec3(0,0,1)),lh(i+vec3(1,0,1)),f.x),mix(lh(i+vec3(0,1,1)),lh(i+vec3(1,1,1)),f.x),f.y),f.z); }\n`;
   const leafMat=new THREE.MeshLambertMaterial({vertexColors:true});
-  leafMat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{uLeafMul:SEA.leafMul,uTurn:SEA.turn,uTurnA:SEA.turnA,uTurnB:SEA.turnB,uBloom:SEA.bloom});
+  leafMat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,{uLeafMul:SEA.leafMul,uTurn:SEA.turn,uTurnA:SEA.turnA,uTurnB:SEA.turnB,uBloom:SEA.bloom,uCut:LEAFCUT});
     sh.vertexShader='varying float vRnd; varying vec3 vLf;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vLf=transformed*4.; vLf+=color*3.;
       #ifdef USE_INSTANCING
@@ -54,7 +55,8 @@ keepTreesClear(trees,bushes);   // move trees and bushes off buildings and pavin
       #else
         vRnd=.5;
       #endif`);
-    sh.fragmentShader=LEAF_NOISE+'varying float vRnd; varying vec3 vLf; uniform vec3 uLeafMul,uTurnA,uTurnB; uniform float uTurn,uBloom;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    sh.fragmentShader=LEAF_NOISE+'varying float vRnd; varying vec3 vLf; uniform vec3 uLeafMul,uTurnA,uTurnB; uniform float uTurn,uBloom,uCut;\n'+sh.fragmentShader.replace('#include <color_fragment>',`if(1./gl_FragCoord.w<uCut) discard;
+      #include <color_fragment>
       { float isG=step(diffuseColor.r*1.25,diffuseColor.g);
         diffuseColor.rgb*=mix(vec3(1.),uLeafMul,isG);
         if(isG>.5&&vRnd<uTurn) diffuseColor.rgb=mix(uTurnA,uTurnB,fract(vRnd*17.3))*(.75+.45*fract(vRnd*29.7));
