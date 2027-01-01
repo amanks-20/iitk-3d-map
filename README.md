@@ -97,6 +97,7 @@ used from any other file.
 | `js/landmarks/waterfront-gate.js` | The red sandstone "WATERFRONT 79S" arch in front of the library fountain. |
 | `js/landmarks/hall9-junction.js` | Three-way junction by Hall 9: planted island, railing, notice board, fences. |
 | `js/landmarks/hall-offices.js` | Hall 8 and 9 office blocks, pot gardens, and the Hall 9 mess roof. |
+| `js/landmarks/faculty-building.js` | Faculty Building: six-storey brick and concrete wings, spiral stair, stair tower with a passage under it, and the lower north blocks. |
 | `js/landmarks/laal.js` | Laal Building: orange and brown walls, small windows, open fire stair. |
 | `js/landmarks/pe-ground.js` | Gupta Juice, and the PE ground gate, stadium board and fence. |
 | `js/landmarks/mama-mio.js` | The Mama Mio row: Petra Cafe, New Kathi Rolls, Mama Mio, Swaad Sangam, Mere Pakwan. |

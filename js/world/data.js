@@ -30,6 +30,7 @@ for(const b of data.buildings){ const n=b.n||'';
   if(STYLES.alt[n]) b.alt=[...STYLES.alt[n],...(b.alt||[])];
   if(STYLES.byName[n]) b.sty=STYLES.byName[n]; for(const [re,s] of STYLES.byPattern) if(new RegExp(re).test(n)) b.sty=s;
   if(STYLES.custom[n]) b.cust=STYLES.custom[n]; for(const [re,c] of STYLES.customPattern) if(new RegExp(re).test(n)) b.cust=c;
+  if(n==='Faculty Building') b.l=6;   // six storeys in photos of 2024 and 2025 (the map data says seven)
   // rules that need the building's position (unnamed buildings)
   if(!b.n&&b.x4&&b.t==='retail'){ const r=b.r[0]; let x=0,z=0; for(let i=0;i<r.length;i+=2){x+=r[i];z+=r[i+1];} x/=r.length/2; z/=r.length/2; if(Math.hypot(x+434,z-130)<3) b.cust='mt'; if(Math.hypot(x+726.15,z-838)<3) b.cust='mm'; }
   if(!b.n||b.n==='Old Sports Complex Gym'){ const r=b.r[0]; let x=0,z=0; for(let i=0;i<r.length;i+=2){x+=r[i];z+=r[i+1];} x/=r.length/2; z/=r.length/2;

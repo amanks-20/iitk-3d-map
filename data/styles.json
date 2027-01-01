@@ -30,7 +30,6 @@
     "audi": {"wall":"#a8553f","frame":"#ddcdb0","bay":6.5},
     "hc": {"wall":"#a54c38","frame":"#ece2cf","bay":4.2},
     "cmhw": {"wall":"#eceadf","frame":"#d8d4c6"},
-    "l20": {"wall":"#b25a40","frame":"#e2cda6","bay":5.5},
     "l20n": {"wall":"#8f8c86","plain":1},
     "newshop": {"wall":"#a24e3c","frame":"#eaa98a","bay":5},
     "subway": {"wall":"#3d7a39","frame":"#f1c40f"},
@@ -51,7 +50,6 @@
     "Rajeev Motwani Building": "rm",
     "H.R. Kadim Diwan Building": "cse",
     "Indoor Sports Complex": "sac",
-    "Faculty Building": "l20",
     "Computer Centre": "cc",
     "NCL": "ncl",
     "ESB3": "esb",
@@ -73,6 +71,7 @@
   "custom": {
     "Nescafé": "nescafe",
     "P K Kelkar Library": "library",
+    "Faculty Building": "faculty",
     "Cafe Coffee Day": "ccd",
     "subway": "sbx",
     "Starbucks": "sbx",
