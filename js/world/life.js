@@ -1,5 +1,9 @@
 // Life: traffic, cyclists, people, car lights, birds.
 /* ================= LIFE: traffic, cyclists, people, birds ================= */
+// share of things that are out at this hour: keys are [hour, share]
+const shareNow=keys=>{ const h=istParts(simMs).min/60; let k=0; while(k<keys.length-2&&h>keys[k+1][0]) k++; const [a,u]=keys[k],[b,v]=keys[k+1]; return u+(v-u)*Math.max(0,Math.min(1,(h-a)/(b-a))); };
+// people outdoors: busy in the morning, medium at midday, busy again from 4 to 6, then fewer and fewer, and almost nobody after midnight (from someone who studied here; the exact numbers are a guess)
+const PEOPLE=[[0,.06],[1.5,.02],[6,.04],[7.5,.35],[8.5,1],[10.5,1],[12,.6],[15.3,.6],[16,1],[18,1],[20,.55],[22,.3],[24,.06]];
 const LIFE={on:true};
 function buildNet(list){ const polys=[]; let total=0;
   for(const r of list){ if(r.pts.length<2) continue; const cum=[0]; for(let i=1;i<r.pts.length;i++) cum.push(cum[i-1]+Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]));
@@ -104,6 +108,7 @@ function stepLife(dt,t){
     const x=s.x+s.dz*off, z=s.z-s.dx*off, tgt=Math.atan2(s.dx,s.dz); a.h=a.h===null?tgt:a.h+angDiff(a.h,tgt)*Math.min(1,dt*6);
     a.ph+=dt*a.v*5.5; const y=(s.foot?.14:.18)+Math.abs(Math.sin(a.ph))*.06;
     setInst(lifeM.legs,i,x,y,z,a.h,1.15); setInst(lifeM.torso,i,x,y,z,a.h,1.15); setInst(lifeM.whead,i,x,y,z,a.h,1.15); });
+  const busy=shareNow(PEOPLE); for(const k of ['legs','torso','whead']) lifeM[k].count=Math.round(agents.walk.length*busy); for(const k of ['bike','bikeT','bikeH']) lifeM[k].count=Math.round(agents.bike.length*busy);   // the day's rhythm
   for(const k in lifeM) lifeM[k].instanceMatrix.needsUpdate=true;
   beams.instanceMatrix.needsUpdate=true; hlGeo.attributes.position.needsUpdate=true; tlGeo.attributes.position.needsUpdate=true;
   hlMat.opacity=nightK; tlMat.opacity=nightK*.9; beamMat.opacity=nightK*.38; hlMat.size=tlMat.size=THREE.MathUtils.clamp(camDist/150,2.2,7);

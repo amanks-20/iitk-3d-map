@@ -55,6 +55,11 @@ if(footM) footM.material.onBeforeCompile=sh=>{ sh.vertexShader='varying vec2 vPv
     vec3 pv=mix(d,d*(.82+.34*tone)*mix(.66,1.,j.x*j.y),near);
     vec2 g=vPv*.55, gi=floor(g), gf=fract(g); gf=gf*gf*(3.-2.*gf); vec4 h=fract(sin(vec4(dot(gi,vec2(27.2,91.7)),dot(gi+vec2(1,0),vec2(27.2,91.7)),dot(gi+vec2(0,1),vec2(27.2,91.7)),dot(gi+vec2(1,1),vec2(27.2,91.7))))*43758.5);
     float dust=mix(mix(h.x,h.y,gf.x),mix(h.z,h.w,gf.x),gf.y); diffuseColor.rgb=mix(pv,vec3(.56,.44,.31),br*pave*.6*smoothstep(.45,.95,dust)); }`); };
+// the lot between the library and the Faculty Building is one asphalt surface round a hedged island with round ends, with faded yellow bay lines (photos of 2024 and 2025 from the Faculty Building's upper floors)
+const LOT={x0:-119.6,x1:-69.6,z0:56,z1:82.2,isl:[-86,41.6,68.4,2.5],rows:[-112.6,-94.6,64.2],wall:80,edge:-72.2};
+{ const q=(g,a,b,c,d,y,col)=>{ g.flat(a,c,b,c,b,d,y,col); g.flat(a,c,b,d,a,d,y,col); }, [ix,ia,ib,ir]=LOT.isl, Y=.2; q(rg.asph,LOT.x0,ix-ir,LOT.z0,LOT.z1,Y,asphaltCol); q(rg.asph,ix-ir,ix+ir,ib,LOT.z1,Y,asphaltCol); q(rg.asph,ix+ir,LOT.x1,39.4,LOT.z1,Y,asphaltCol); q(rg.asph,-94,ix-ir,37,LOT.z0,Y,asphaltCol);
+  const lawn=C('#8fa35f'), L=(a,b,c,d)=>q(rg.mark,a,b,c,d,.26,C('#b8a24a')); q(rg.mark,ix-ir,ix+ir,ia,ib,.25,lawn); disc(rg.mark,ix,ib,ir,.25,lawn,20); disc(rg.mark,ix,ia,ir,.25,lawn,20);
+  const [a,b,z]=LOT.rows; L(a,b,z-.05,z+.05); for(let x=a;x<=b+.1;x+=2.57) L(x-.04,x+.04,z-4.9,z+4.9); for(let x=-100;x<-70;x+=2.7) L(x-.04,x+.04,77.6,82); for(let y=44;y<72;y+=2.8) L(-74.6,-70,y-.04,y+.04); }
 addOverlay(rg.curb,null,10); const asphM=addOverlay(rg.asph,null,11); addOverlay(rg.mark,null,12);
 if(asphM){ asphM.material=new THREE.MeshStandardMaterial({vertexColors:true,depthWrite:false,roughness:0.95,metalness:0}); asphM.material.userData.wet=1; }
 

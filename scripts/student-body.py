@@ -182,6 +182,8 @@ if len(out)>1:
     def short(x,y,z,L=.125): d,s_=cone(np.abs(x),y,z,SHO+V(-.020,-.004,0),ELB,.0565,.060); return np.maximum(d-.0016*wr(s_,z,90),s_-L)
     def flare(x,y,z,T,n,a): an=np.arctan2(x,-z); return column(x,y,z,smoothT(T))-a*st(-y,-.98,-.60)*np.sin(an*n+1.1*np.sin(an*2+y*3))
     def dress(x,y,z): d=slim(x,y,z)-.007-.0025*wr(y*.8+np.abs(x)*.6,z,70)*g(y-1.13,.05); fl=flare(x,y,z,[[1.12,.116,.088,.0],[1.02,.138,.104,.002],[.85,.176,.142,.004],[.62,.206,.176,.004],[.44,.226,.198,.004]],9,.011); d=np.where(y<1.07,np.minimum(d,fl),d); d=sm(d,short(x,y,z,.105),.025); d=d-.0045*(np.abs(y-1.085)<.012); return neck(x,y,z,d,.44)
+    def mini(x,y,z): d=slim(x,y,z)-.007-.0025*wr(y*.8+np.abs(x)*.6,z,70)*g(y-1.13,.05); fl=flare(x,y,z,[[1.12,.116,.088,.0],[1.02,.142,.108,.002],[.88,.186,.152,.004],[.74,.216,.186,.004],[.62,.238,.210,.004]],11,.015); d=np.where(y<1.07,np.minimum(d,fl),d); d=sm(d,short(x,y,z,.070)-.006,.025); d=d-.0045*(np.abs(y-1.085)<.014); return neck(x,y,z,d,.635)   # short fit-and-flare dress
+    def pleat(x,y,z): an=np.arctan2(x,-z); d=column(x,y,z,smoothT([[1.06,.138,.106,.0],[.99,.156,.121,.002],[.86,.188,.154,.004],[.74,.212,.180,.004],[.63,.230,.200,.004]]))-.009*st(-y,-1.0,-.80)*np.sin(an*16)-.004*(y>1.022); return np.maximum(np.maximum(d,.645-y),y-1.05)   # short pleated skirt
     def skirt(x,y,z): d=flare(x,y,z,[[1.06,.138,.106,.0],[.99,.154,.119,.002],[.84,.180,.146,.004],[.62,.196,.164,.004],[.42,.212,.182,.004]],8,.010)-.004*(y>1.022); return np.maximum(np.maximum(d,.42-y),y-1.05)
     def tuck(x,y,z): return neck(x,y,z,sm(slim(x,y,z)-.005-.002*wr(y,x,70)*g(y-1.08,.05),short(x,y,z,.085),.022),1.0)
     def loose(x,y,z): d=sm(slim(x*.93,y,z*.95)-.010-.003*wr(y+.3*x,z,55)*st(-y,-1.25,-1.0),short(x,y,z,.150)-.005,.03); return neck(x,y,z,d,.985)
@@ -206,7 +208,7 @@ if len(out)>1:
     def wsk(x,y,z): k=.92*st(-y,-.95,-.66)*st(np.abs(x),.0,.07); return np.c_[k,0*x,0*x]
     def wdr(x,y,z): W=wa(x,y,z); W[:,1]=0; W[:,0]=np.where(y<.99,wsk(x,y,z)[:,0],W[:,0]); return W
     def wte(x,y,z): W=wa(x,y,z); W[:,1]=0; W[:,0]=np.where(y<.97,0,W[:,0]); return W
-    KIT=(('man',topm,hairm,wa,jeans,wl,bag),('woman',kurta,hairw,wk,jeans,wl,bag),('dress',dress,waves,wdr,None,None,sling),('skirt',tuck,waves,wte,skirt,wsk,sling),('shorts',loose,tail,wte,shorts,wl,bag),('wide',tuck,waves,wte,wide,wl,bag))
+    KIT=(('man',topm,hairm,wa,jeans,wl,bag),('woman',kurta,hairw,wk,jeans,wl,bag),('dress',dress,waves,wdr,None,None,sling),('skirt',tuck,waves,wte,skirt,wsk,sling),('shorts',loose,tail,wte,shorts,wl,bag),('wide',tuck,waves,wte,wide,wl,bag),('mini',mini,waves,wdr,None,None,sling),('pleat',tuck,tail,wte,pleat,wsk,sling))
     def upper(x,y,z): d,s_=cone(np.abs(x),y,z,SHO+AD*.07,ELB+AD*.03,.0440,.0415); return d
     def down(q,by=.022): q[0][:,1]-=by; return q
     for nm,top,hair,wt,low,wlow,carry in KIT:

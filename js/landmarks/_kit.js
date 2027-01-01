@@ -74,6 +74,8 @@ const hallSign=(n)=>txt(['छात्रावास - '+n,'HALL OF RESIDENCE -
 // ---- any three.js shape, a thin pole between two points, and a parked cycle, all merged into the shared mesh
 const put=(geo,x,y,z,col,ry=0,lean=0)=>{ let g=geo.index?geo.toNonIndexed():geo; if(lean) g.rotateZ(lean); if(ry) g.rotateY(ry); const p=g.attributes.position.array; for(let i=0;i<p.length;i+=9) dg.tri(p[i]+x,p[i+1]+y,p[i+2]+z,p[i+3]+x,p[i+4]+y,p[i+5]+z,p[i+6]+x,p[i+7]+y,p[i+8]+z,col); };   // any three.js shape, merged into the shared mesh
 const tube=(a,b,r,col)=>{ const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]), L=v.length(), g=new THREE.CylinderGeometry(r,r,L,5,1,true); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize())); put(g,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,col); };
+// things that come and go with the clock: keys are [hour, share of them that is there]; items must already be in random order
+const byClock=(m,keys,fn)=>{ const n=m.count; nightHooks.push(()=>{ const f=shareNow(keys); m.count=Math.round(n*f); m.visible=m.count>0; if(fn) fn(f); }); };
 const parkedCycle=(x,z,ry,col)=>{ const c=Math.cos(ry), s=Math.sin(ry), P=(u,y)=>[x+u*c,y,z-u*s], bk=C('#1d2024'), st=C('#a9afb6');
   for(const u of [-.52,.52]) put(new THREE.TorusGeometry(.32,.022,4,14),x+u*c,.34,z-u*s,bk,ry);
   tube(P(-.52,.34),P(-.12,.3),.016,col); tube(P(-.12,.3),P(.36,.74),.02,col); tube(P(-.25,.8),P(.36,.76),.018,col); tube(P(-.12,.3),P(-.28,.86),.018,col); tube(P(-.52,.34),P(-.25,.78),.012,col); tube(P(.52,.34),P(.36,.96),.016,st);

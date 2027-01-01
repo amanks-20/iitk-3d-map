@@ -106,6 +106,7 @@ used from any other file.
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls. |
 | `js/landmarks/sports.js` | Swimming pool and its fountain, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |
+| `js/landmarks/faculty-parking.js` | Car park between the library and the Faculty Building: cars that come and go with the clock, hedges, lamps. |
 | `js/landmarks/faculty-annexe.js` | Faculty Building Annexe: stair towers, terracotta screens, open blue levels. |
 | `js/landmarks/western-block.js` | Western Block Laboratories front, entrance ramp and the skywalk stairs beside it. |
 | `js/landmarks/labs-north.js` | Flight Laboratory with control tower and Cessna VT-DUM, National Aerosol Facility, Technopark, Core Lab, HEAL, Visitors' Hostel 2 and NCC. |
