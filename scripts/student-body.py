@@ -1,5 +1,5 @@
-# Builds the student's clothes, hands, shoes and backpack for the 3D map, and writes data/student.bin.
-# Run: blender -b --python-exit-code 1 --python student-body.py -- <out.bin> [preview.png]
+# Builds the student's clothes, hands, shoes and backpack for the 3D map, and writes data/student.bin and data/campus-life.bin.
+# Run: blender -b --python-exit-code 1 --python student-body.py -- data/student.bin data/campus-life.bin
 # Axes as on the map: x right, y up, -z is forward. Metres, standing with the arms a little out.
 import sys, json, struct, math, numpy as np, bpy, bmesh, openvdb as vdb
 from mathutils import Vector
@@ -125,13 +125,108 @@ part('bag',mesh('bag',bag,(-.24,.95,-.17),(.24,1.50,.34),.0045,6500),c_bag)
 for nm,gr in (('hand',False),('grip',True)): fn=arm(gr); part(nm,mesh(nm,fn,(.30,.70,-.11),(.66,1.18,.09),.003,2600),c_skin,None,fn,.55)
 part('shoe',mesh('shoe',shoe,(-.06,-.006,-.215),(.06,.135,.08),.0026,3200),c_shoe,None,shoe,.5)
 # ---- file: a JSON line, then the numbers
-H=[]; B=b''
-def put(a): 
-    global B
-    while len(B)%4: B+=b'\0'
-    o=len(B); B+=a.tobytes(); return o
-for nm,p,t,c,w in parts:
-    h=dict(n=nm,v=len(p),t=len(t)*3); h['p']=put(np.round(p*16000).astype('<i2')); h['c']=put(np.round(np.c_[c,np.ones(len(c))]*255).astype('u1')); h['i']=put(t.astype('<u2').ravel())
-    if w is not None: k=np.argsort(-w,1)[:,:4]; q=np.take_along_axis(w,k,1); q=q/q.sum(1,keepdims=True); h['j']=put(k.astype('u1')); h['w']=put(np.round(q*255).astype('u1'))
-    H.append(h)
-js=json.dumps(H,separators=(',',':')).encode(); js+=b' '*(-(len(js)+4)%4); open(out[0],'wb').write(struct.pack('<I',len(js))+js+B); print('BYTES',len(B))
+def write(path,parts):
+    H=[]; B=bytearray()
+    def put(a):
+        while len(B)%4: B.append(0)
+        o=len(B); B.extend(a.tobytes()); return o
+    for nm,p,t,c,w in parts:
+        al=c[:,3] if c.shape[1]>3 else np.ones(len(c)); h=dict(n=nm,v=len(p),t=len(t)*3); h['p']=put(np.round(p*16000).astype('<i2')); h['c']=put(np.round(np.c_[c[:,:3],al]*255).astype('u1')); h['i']=put(t.astype('<u2').ravel())
+        if w is not None: k=np.argsort(-w,1)[:,:4]; q=np.take_along_axis(w,k,1); q=q/q.sum(1,keepdims=True); h['j']=put(k.astype('u1')); h['w']=put(np.round(q*255).astype('u1'))
+        H.append(h)
+    js=json.dumps(H,separators=(',',':')).encode(); js+=b' '*(-(len(js)+4)%4); open(path,'wb').write(struct.pack('<I',len(js))+js+bytes(B)); print('BYTES',path,len(B))
+write(out[0],parts)
+# ================= the other students and the peacocks: light models, many at once, moved on the graphics card =================
+# colour alpha says what a vertex takes its colour from: 1 as painted, .8 top, .6 trousers, .4 skin, .2 bag
+if len(out)>1:
+    life=[]
+    def piece(fn,lo,hi,h,faces,col,slot,w,shadefn=None):
+        ob=mesh('x',fn,lo,hi,h,faces); p,N,t=data(ob); x,y,z=p.T; c=np.broadcast_to(col(x,y,z),(len(p),3)).copy(); c*=(.5+.5*shade(p,N,shadefn or fn))[:,None]; return p,t,np.c_[np.clip(c,0,1),np.full(len(p),slot)],w(x,y,z)
+    def join(nm,P):
+        n=0; T=[]
+        for p,t,c,w in P: T.append(t+n); n+=len(p)
+        life.append((nm,np.concatenate([q[0] for q in P]),np.concatenate(T),np.concatenate([q[2] for q in P]),None)); W=np.concatenate([q[3] for q in P]); life.append((nm+'_w',W/8.,np.zeros((0,3),np.int64),np.ones((len(W),3)),None))   # weights travel as three more numbers
+    one=lambda *v: (lambda x,y,z: np.tile(np.array(v,F),(len(x),1))); wht=lambda x,y,z: np.ones((len(x),3),F)
+    # weights: x = leg or arm (negative for an arm), y = below the knee or elbow, z = neck (peacock)
+    wl=lambda x,y,z: (lambda W: np.c_[W[:,5:9].sum(1),W[:,7]+W[:,8],0*x])(w_jeans(x,y,z)); wa=lambda x,y,z: (lambda W: np.c_[-W[:,1:5].sum(1),W[:,3]+W[:,4],0*x])(w_shirt(x,y,z))
+    def head(x,y,z):
+        d=np.sqrt((x/.074)**2+((y-1.63)/.110)**2+((z+.012)/.092)**2); d=(d-1)*.08; e,_=cone(x,y,z,V(0,1.40,.008),V(0,1.56,.008),.055,.050); d=sm(d,e,.03); n,_=cone(x,y,z,V(0,1.645,-.098),V(0,1.605,-.112),.008,.013); d=sm(d,n,.012)
+        return np.minimum(d,np.sqrt((np.abs(x)-.075)**2+((y-1.625)/1.5)**2+((z-.008))**2)-.018)
+    chead=wht
+    def onface(x,y):   # where the face is at this height and side
+        z=np.linspace(-.16,.0,321,dtype=F); d=head(np.full_like(z,x),np.full_like(z,y),z); return float(z[np.argmax(d<0)])-.0016
+    def features(girl):
+        P=[];T=[];C=[]
+        def patch(cx,cy,rx,ry,col,lift=0.,bow=0.,tilt=0.,n=10):   # a small soft shape laid on the face
+            k=len(P); pts=[(cx,cy)]+[(cx+rx*math.cos(a),cy+ry*math.sin(a)) for a in [6.2832*q/n for q in range(n)]]
+            for X,Y in pts: Y=Y+bow*((X-cx)/rx)**2+tilt*(X-cx); P.append([X,Y,onface(X,Y)-lift]); C.append(list(col)+[1.])
+            T.extend([[k,k+1+q,k+1+(q+1)%n] for q in range(n)])
+        for sd in (-1,1):
+            patch(sd*.030,1.640,.0135,.0062 if girl else .0055,(.93,.91,.88)); patch(sd*.030,1.640,.0060,.0060 if girl else .0054,(.10,.06,.04),.0008)
+            patch(sd*.030,1.6462,.0148,.0016 if girl else .0012,(.07,.05,.05),.0010,-.0030); patch(sd*.031,1.6610,.0165,.0018 if girl else .0026,(.10,.08,.07),.0006,-.0035,-sd*.10)
+        patch(0,1.5790,.0200 if girl else .0210,.0040 if girl else .0026,(.66,.30,.30) if girl else (.50,.28,.24),.0004,.0045); n=len(P); return np.array(P,F),np.array(T),np.array(C),np.zeros((n,3),F)
+    def hairm(x,y,z):
+        d=(np.sqrt((x/.084)**2+((y-1.648)/.112)**2+((z+.004)/.102)**2)-1)*.088; d=d-.004*wr(x+z,y,150); return np.maximum(d,np.maximum(np.where(z>.012,1.572,np.where((np.abs(x)>.058)&(z>-.045),1.628,1.676))-y,-z-.090))
+    def hairw(x,y,z):
+        d=(np.sqrt((x/.088)**2+((y-1.645)/.118)**2+((z-.002)/.106)**2)-1)*.09; b,_=cone(x,y,z,V(0,1.60,.055),V(0,1.33,.085),.070,.040); d=sm(d,b,.04)-.003*wr(x,y*.3,210); return np.maximum(d,np.minimum(1.716-9*x*x-y,-z-.030))
+    hemk=lambda x,z:.60+0*x
+    def kurta(x,y,z):
+        d=torso(x*1.06,y,z*1.04)-.010; fl=column(x,y,z,smoothT([[1.05,.150,.105,.0],[.95,.168,.122,.003],[.80,.186,.138,.005],[.58,.205,.150,.006]])); d=np.where(y<1.0,np.minimum(d,fl),d); a=np.arctan2(x,-z); d=d-.006*st(-y,-1.0,-.7)*np.sin(a*9); sl,_=sleeve(x,y,z); d=sm(d,sl,.03)
+        nk=np.sqrt(x*x+((z+.006)*.9)**2)-.064; return np.maximum(np.maximum(d,.60-y),np.maximum(y-1.462,-np.maximum(nk,1.43-y)))
+    def topm(x,y,z): d=sm(torso(x,y,z)-.010-.003*wr(y+.3*x,z,60)*st(-y,-1.25,-.95),sleeve(x,y,z)[0],.032); nk=np.sqrt(x*x+((z+.006)*.9)**2)-.062; return np.maximum(np.maximum(d,.845-y),np.maximum(y-1.462,-np.maximum(nk,1.43-y)))
+    # ---- summer clothes: a dress, a pleated skirt with a tucked-in tee, shorts with a loose tee
+    def slim(x,y,z): return torso(x*(1.05+.13*g(y-1.08,.10)),y,z*1.05)
+    def neck(x,y,z,d,hem): nk=np.sqrt(x*x+((z+.010)*.85)**2)-.070; return np.maximum(np.maximum(d,hem-y),np.maximum(y-1.462,-np.maximum(nk,1.415-y)))
+    def short(x,y,z): d,s_=cone(np.abs(x),y,z,SHO+V(-.018,-.004,0),ELB,.060,.064); return np.maximum(d-.002*wr(s_,z,90),s_-.155)
+    def flare(x,y,z,T,n,a): an=np.arctan2(x,-z); return column(x,y,z,smoothT(T))-a*st(-y,-.98,-.62)*np.sin(an*n)
+    def dress(x,y,z): d=slim(x,y,z)-.009; fl=flare(x,y,z,[[1.10,.122,.090,.0],[1.0,.150,.108,.002],[.82,.190,.150,.004],[.56,.232,.196,.004]],11,.009); d=np.where(y<1.05,np.minimum(d,fl),d); d=sm(d,short(x,y,z),.025)-.004*g(y-1.085,.010); return neck(x,y,z,d,.555)
+    def skirt(x,y,z): d=flare(x,y,z,[[1.03,.150,.110,.0],[.97,.164,.121,.002],[.80,.194,.154,.004],[.56,.228,.192,.004]],20,.0075)-.004*g(y-1.0,.014); return np.maximum(np.maximum(d,.56-y),y-1.02)
+    def tuck(x,y,z): return neck(x,y,z,sm(slim(x,y,z)-.006-.002*wr(y,x,70)*g(y-1.05,.06),short(x,y,z),.025),.975)
+    def loose(x,y,z): d=sm(torso(x*.99,y,z)-.016-.004*wr(y+.3*x,z,55)*st(-y,-1.25,-.95),short(x,y,z)-.006,.035); return neck(x,y,z,d,.80)
+    def shorts(x,y,z):
+        X=np.abs(x); d,_=cone(X,y,z,HP+V(.004,-.005,.003),KN+V(.008,0,0),.092,.090); pel=column(x,y,z,smoothT([[1.02,.145,.100,.004],[.95,.156,.106,.006],[.88,.170,.117,.010],[.80,.172,.116,.010]])); d=sm(np.maximum(pel,.80-y),d,.03)-.002*wr(y,x,80); return np.maximum(np.maximum(d,.625-y),y-.985)
+    def legs(x,y,z):
+        X=np.abs(x); a_,_=cone(X,y,z,HP,KN,.078,.049); b_,s2=cone(X,y,z,KN,AN+V(0,-.02,.004),.047,.033); return np.maximum(sm(a_,b_-.008*g(s2-.11,.08)*(z>-.01),.02),.055-y)
+    def tail(x,y,z):   # hair tied up
+        d=(np.sqrt((x/.082)**2+((y-1.645)/.114)**2+((z-.002)/.103)**2)-1)*.088; d=np.maximum(d,np.where(z>.012,1.60,1.682-.4*np.abs(x))-y); d=np.maximum(d,-z-.092); e,_=cone(x,y,z,V(0,1.70,.100),V(0,1.66,.150),.026,.034); e2,_=cone(x,y,z,V(0,1.66,.150),V(0,1.46,.150),.034,.012); return sm(d,sm(e,e2,.02),.012)-.002*wr(x,y*.3,210)
+    def both(fn):   # left and right
+        return lambda x,y,z: fn(np.abs(x),y,z)
+    ab=both(arm(False)); shoes=lambda x,y,z: shoe(np.abs(x)-.088,y,z); wsh=lambda x,y,z: np.c_[1+0*x,1+0*x,0*x]
+    def warm(x,y,z): s=(np.abs(x)-SHO[0])*AD[0]+(y-SHO[1])*AD[1]; return np.c_[-1+0*x,st(s,UA-.03,UA+.03),0*x]
+    def wk(x,y,z): W=wa(x,y,z); k=.75*st(-y,-.92,-.62); W[:,0]=np.where(y<.95,k*st(np.abs(x),.0,.09),W[:,0]); W[:,1]=np.where(y<.95,0,W[:,1]); return W
+    z0=one(0,0,0); LH=((-.11,1.38,-.15),(.11,1.79,.14)); LA=((-.66,.70,-.11),(.66,1.18,.09))
+    def wsk(x,y,z): k=.92*st(-y,-.95,-.66)*st(np.abs(x),.0,.07); return np.c_[k,0*x,0*x]
+    def wdr(x,y,z): W=wa(x,y,z); W[:,1]=0; W[:,0]=np.where(y<.99,wsk(x,y,z)[:,0],W[:,0]); return W
+    def wte(x,y,z): W=wa(x,y,z); W[:,1]=0; W[:,0]=np.where(y<.97,0,W[:,0]); return W
+    KIT=(('man',topm,hairm,wa,jeans,wl),('woman',kurta,hairw,wk,jeans,wl),('dress',dress,hairw,wdr,None,None),('skirt',tuck,hairw,wte,skirt,wsk),('shorts',loose,tail,wte,shorts,wl))
+    def upper(x,y,z): d,s_=cone(np.abs(x),y,z,SHO+AD*.07,ELB+AD*.03,.0440,.0415); return d
+    def down(q,by=.022): q[0][:,1]-=by; return q
+    for nm,top,hair,wt,low,wlow in KIT:
+        fullf=lambda x,y,z,top=top,low=low or legs: np.minimum(np.minimum(top(x,y,z),low(x,y,z)),bag(x,y,z))
+        join(nm,[piece(top,(-.45,.53,-.24),(.45,1.50,.24),.009,1000,wht,.8,wt,fullf),*([piece(low,(-.27,.02,-.24),(.27,1.05,.24),.008,760,wht,.6,wlow,fullf)] if low else []),*([piece(legs,(-.20,.02,-.15),(.20,1.0,.16),.007,420,wht,.4,wl,fullf)] if low is not jeans else []),piece(bag,(-.24,.95,-.17),(.24,1.50,.34),.008,620,wht,.2,z0),piece(ab,*LA,.0055,620,wht,.4,warm),*([piece(upper,(-.42,1.05,-.07),(.42,1.38,.07),.007,260,wht,.4,warm)] if low is not jeans else []),
+            piece(shoes,(-.16,-.006,-.215),(.16,.135,.08),.005,360,lambda x,y,z: np.where((y<.03)[:,None],.9,.24)*np.ones(3),1.,wsh),down(piece(head,*LH,.0055,900,chead,.4,z0)),down(piece(hair,(-.12,1.25,-.15),(.12,1.79,.20),.006,420,lambda x,y,z: np.tile(np.array([.13,.10,.09],F),(len(x),1)),1.,z0)),down(features(nm!='man'))])
+    # ---- peafowl: -z is forward; the long train is made in the browser because it opens
+    NK=[(0,.545,-.13,.082),(0,.64,-.205,.060),(0,.76,-.222,.044),(0,.88,-.225,.036),(0,.965,-.238,.033)]
+    def bird(x,y,z):
+        c,s=math.cos(.30),math.sin(.30); yy=(y-.50)*c+(z-.02)*s; zz=-(y-.50)*s+(z-.02)*c; d=(np.sqrt((x/.118)**2+(yy/.128)**2+(zz/.245)**2)-1)*.118
+        for a,b in zip(NK,NK[1:]): e,_=cone(x,y,z,V(*a[:3]),V(*b[:3]),a[3],b[3]); d=sm(d,e,.035)
+        d=sm(d,np.sqrt(x*x+((y-.985)/1.0)**2+((z+.258)/1.25)**2)-.037,.015); e,_=cone(x,y,z,V(0,.984,-.290),V(0,.968,-.352),.013,.0045); d=sm(d,e,.006)
+        t,_=cone(x,y,z,V(0,.47,.18),V(0,.36,.46),.060,.030); t=np.maximum(t,np.abs((y-.47)+(z-.18)*.39)-.028); d=sm(d,t,.04); X=np.abs(x); w,_=cone(X,y,z,V(.085,.545,-.08),V(.070,.42,.26),.055,.022); d=sm(d,w,.012)
+        for a,b,r0,r1 in ((V(.055,.42,.0),V(.055,.28,.03),.046,.017),(V(.055,.28,.03),V(.055,.02,.005),.0115,.0095),(V(.055,.016,.03),V(.055,.012,-.085),.007,.006),(V(.055,.014,-.01),V(.092,.012,-.070),.007,.005),(V(.055,.014,-.01),V(.018,.012,-.070),.007,.005)): e,_=cone(X,y,z,a,b,r0,r1); d=sm(d,e,.008)
+        return d
+    def wb(x,y,z): n=st(y,.56,.80)*(z<-.06); leg=st(-y,-.40,-.34); return np.c_[leg,leg*st(-y,-.30,-.26),n]
+    def face(c,x,y,z,base):
+        h=(y>.945)&(z<-.20); X=np.abs(x); w=h&(z<-.262)&(X>.018)&((np.abs(y-1.000)<.0065)|(np.abs(y-.968)<.008)); c[w]=(.93,.93,.90); c[h&(np.sqrt((z+.279)**2+(y-.985)**2)<.0085)&(X>.02)]=(.05,.04,.03); c[h&(z<-.302)]=(.48,.45,.42); return c
+    def ccock(x,y,z):
+        k=st(y,.50,.60)[:,None]; c=np.array([.02,.22,.20],F)*(1-k)+np.array([.02,.16,.72],F)*k; g1=(np.exp(-((y-.57)/.06)**2)*(z<-.02))[:,None]; c=c*(1-.6*g1)+np.array([.0,.42,.50],F)*.6*g1
+        w=(np.abs(x)>.062)&(y>.38)&(z>-.13)&(z<.30)|((y>.52)&(z>-.06)&(z<.2)); b=.5+.5*np.sin(z*330+np.sin(y*210+x*90)*2.0); c[w]=(np.array([.16,.15,.14],F)+np.array([.62,.58,.50],F)*b[:,None])[w]; br=(z>.22)&(y<.50); c[br]=(.30,.20,.12); lg=(y<.40)&(np.abs(x)>.01)&(z<.12)&(y<.37); c[lg]=(.62,.53,.44); c[y<.27]=(.45,.40,.36); return face(c,x,y,z,0)
+    def chen(x,y,z):
+        c=np.tile(np.array([.40,.31,.22],F),(len(x),1)); c*= (.9+.14*np.sin(z*160+x*120)*np.sin(y*150))[:,None]; n=(st(y,.60,.68)*(1-st(y,.86,.95)))[:,None]; c=c*(1-n)+np.array([.10,.36,.24],F)*n; u=(y<.46)&(z<.15); c[u]=(.84,.80,.72); c[y<.27]=(.50,.44,.38); return face(c,x,y,z,0)
+    ob=mesh('bird',bird,(-.16,-.01,-.37),(.16,1.04,.50),.006,3000); p,N,t=data(ob); x,y,z=p.T; sh=(.5+.5*shade(p,N,bird))[:,None]; W=wb(x,y,z)
+    for nm,cf in (('cock',ccock),('hen',chen)):
+        q=[(p,t,np.c_[np.clip(cf(x,y,z)*sh,0,1),np.ones(len(p))],W)]   # and the crest: five little fans on stalks
+        cp=[];ct=[];cc=[]
+        for i in range(-2,3):
+            an=.30*i+.12; d=V(0,math.cos(an),math.sin(an)); s=V(0,-d[2],d[1]); o=V(0,1.016,-.252); k=len(cp); cp+= [o-s*.0016,o+s*.0016,o+d*.046-s*.0016,o+d*.046+s*.0016,o+d*.040,o+d*.054-s*.0095,o+d*.054+s*.0095,o+d*.066]; ct+=[[k,k+1,k+2],[k+1,k+3,k+2],[k+4,k+6,k+5],[k+5,k+6,k+7]]; cc+=[[.10,.14,.16]]*4+[[.03,.30,.62] if nm=='cock' else [.25,.30,.18]]*4
+        q.append((np.array(cp,F),np.array(ct),np.c_[np.array(cc,F),np.ones(len(cc))],np.tile(np.array([0,0,1.],F),(len(cp),1)))); join(nm,q)
+    write(out[1],life)

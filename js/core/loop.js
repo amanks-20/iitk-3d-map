@@ -42,7 +42,7 @@ function frame(now){
   rainLines.visible=wxCur.rain>0.02; if(rainLines.visible){ const ru=rainMat.uniforms; ru.uA.value=wxCur.rain*.42;
     const near=wk.on; ru.uB.value.set(near?70:240,near?50:200,near?70:240);
     const f=new THREE.Vector3(); camera.getWorldDirection(f); ru.uO.value.copy(camera.position).addScaledVector(f,near?20:110); }
-  stepLife(dt,t);
+  stepLife(dt,t); stepCrowd(dt,t);
   if(marker.visible){ const s=marker.userData.s, k=((now-marker.userData.t0)/1400)%1; marker.children[0].scale.setScalar(s*(1+k*.35)); marker.children[1].scale.setScalar(s*.9); mkMat.opacity=.9*(1-k*.6); }
   // near clip plane follows the zoom: the further out the camera, the further the near plane. This gives the depth buffer
   // far more precision, which stops thin overlapping surfaces (paving, windows, panels) from flickering when seen from far.
@@ -64,7 +64,7 @@ requestAnimationFrame(frame);
 flyTo(HOME_T,HOME_OFF,3200); const homeFly=fly;
 requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(fly===homeFly) fly.t0=performance.now(); }));
 T_.ready=performance.now(); window.__ready=true;
-window.__api={setTwin:(...a)=>setTwin(...a),navOpt,bInfo,trees,treeCells,renderer,shadeSun:()=>shadeSun(),shadeAt,buildingAt,measure:MEASURE,startGuide:(m)=>startGuide(m),guide:()=>guide&&{s:guide.s,total:guide.total,i:guide.i},set2D:(...q)=>set2D(...q),lite:()=>liteLvl,setLayer:(...a)=>setLayer(...a),NAV,CLOSED,isClosed,choose,dFrom,dTo,searchItems,runNav,nav,flyTo,camera,controls,THREE,kick,scene,sky,clouds,skyU,agents,lifeM,carNet,enterWalk,exitWalk,enterRide,ride,setCat,wk,labels,
+window.__api={crowd,setTwin:(...a)=>setTwin(...a),navOpt,bInfo,trees,treeCells,renderer,shadeSun:()=>shadeSun(),shadeAt,buildingAt,measure:MEASURE,startGuide:(m)=>startGuide(m),guide:()=>guide&&{s:guide.s,total:guide.total,i:guide.i},set2D:(...q)=>set2D(...q),lite:()=>liteLvl,setLayer:(...a)=>setLayer(...a),NAV,CLOSED,isClosed,choose,dFrom,dTo,searchItems,runNav,nav,flyTo,camera,controls,THREE,kick,scene,sky,clouds,skyU,agents,lifeM,carNet,enterWalk,exitWalk,enterRide,ride,setCat,wk,labels,
   setTime:(h)=>{ live=false; timeAnim=null; simMs=istDay0(simMs)+h*3600000; atmosDirty=true; },
   setWeather:(w)=>{ weather=w; Object.assign(wxCur,{...WX[w],gc:C(WX[w].gc),cc:C(WX[w].cc)}); atmosDirty=true; },
   setSeason:(s)=>{ seasonMode=s; const S=SEASONS[curSeason()]; SEA.grassMul.value.set(...S.gm); SEA.leafMul.value.set(...S.lm); SEA.dry.value=S.dry; SEA.turn.value=S.turn; SEA.bloom.value=S.bloom; SEA.turnA.value.set(S.ta); SEA.turnB.value.set(S.tb); atmosDirty=true; },

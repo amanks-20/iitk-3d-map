@@ -54,6 +54,7 @@ used from any other file.
 | `js/main.js` | Start-up: loads three.js, the data and the code files |
 | `data/styles.json` | Building colours and which building gets which look (edit this to recolour a building) |
 | `data/twin.json`, `data/trees.bin` | Storeys and trees measured from satellite data (made by `scripts/build_twin_data.py`; optional, the map falls back to estimates) |
+| `data/campus-life.bin` | The other students, the peacock and the peahen (same script) |
 | `data/student.bin` | The walking and cycling student's clothes, hands, shoes and backpack (made in Blender by `scripts/student-body.py`) |
 | `scripts/` | `check.mjs` checks the data and file list, `stamp.mjs` updates every `?v=`, `build_twin_data.py` rebuilds the measured data |
 | `compare/` | Before and after page for reviewing the changes |
@@ -119,6 +120,7 @@ used from any other file.
 | `js/core/time-sky.js` | Time of day, sun, sky colours, weather and seasons; night look (window glow, dimming bright walls). |
 | `js/world/weather-fx.js` | Clouds and rain. |
 | `js/world/life.js` | Life: traffic, cyclists, people, car lights, birds. |
+| `js/world/campus-life.js` | Students on the paths and at busy places, and the peacocks. Where the peacocks are: *The Spark*, issue 14, pp. 672-679. |
 | `js/ui/walk.js` | Walk mode and its joystick. |
 | `js/ui/face.js` | The student's head: face, skin, beard, eyes, hair and glasses, all made in code. |
 | `js/ui/student.js` | The student you play as, on foot and on the cycle, and the view from behind. |
