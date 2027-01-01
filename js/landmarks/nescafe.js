@@ -1,7 +1,7 @@
-// Nescafé kiosk beside NCL (from photos): wood-panelled walls, a dark hipped roof with a deep white soffit, a glass snack counter facing
+// Nescafé kiosk at NCL's south-east corner (from photos): wood-panelled walls, a dark hipped roof with a deep white soffit, a glass snack counter facing
 // the road, the serving hatch and menu boards round the corner, white floor tiles and the red seating area under a tree.
 { const b=BN(/^Nescaf/); if(b){
-  const x0=-342.7, x1=-338.5, z0=-325, z1=-321, W=x1-x0, D=z1-z0, cx=(x0+x1)/2, cz=(z0+z1)/2, Hw=2.7, fl=.12;
+  const x0=-342.7, x1=-338.5, z0=-247.6, z1=-243.6, W=x1-x0, D=z1-z0, cx=(x0+x1)/2, cz=(z0+z1)/2, Hw=2.7, fl=.12;
   b.outer.splice(0,b.outer.length,[x1,z0],[x1,z1],[x0,z1],[x0,z0]); b.cx=cx; b.cz=cz;
   const l=labels.find(q=>q.name===b.name); if(l){ l.x=cx; l.z=cz; l.y=5.2; }
   // ---- painted walls: one picture per wall, drawn here (no photos), 220 px to the metre
@@ -54,18 +54,18 @@
   const tile=(a,c,w,d,y)=>{ const g=new THREE.PlaneGeometry(w,d); g.rotateX(-Math.PI/2); const uv=g.attributes.uv; for(let i=0;i<4;i++) uv.setXY(i,uv.getX(i)*w/1.2,uv.getY(i)*d/1.2); const [k,q]=cvs(1,1); q.fillStyle='#d9d6ce'; q.fillRect(0,0,1,1); for(let i=0;i<60;i++) R(q,rnd(),rnd(),.1*rnd(),.02,'rgba(160,155,145,.16)'); R(q,0,0,1,.012,'#8f8b82'); R(q,0,0,.012,1,'#8f8b82'); const t=new THREE.CanvasTexture(k); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t})); m.position.set(a,y,c); m.receiveShadow=true; scene.add(m); };
   const fx0=x0-.2, fx1=x1+.75, fz0=z0-2.5, fz1=z1+.35; box(dg,(fx0+fx1)/2,(fz0+fz1)/2,fx1-fx0,fz1-fz0,0,fl-.01,0,C('#c9c6be')); tile((fx0+fx1)/2,(fz0+fz1)/2,fx1-fx0,fz1-fz0,fl);
   const blob=(pts,y,col)=>{ const s=new THREE.Shape(new THREE.SplineCurve(pts.concat([pts[0]]).map(p=>new THREE.Vector2(p[0],-p[1]))).getPoints(48)); const g=new THREE.ShapeGeometry(s); g.rotateX(-Math.PI/2); put(g,0,y,0,col); };
-  blob([[-343,-326.5],[-338,-326.6],[-337.9,-331.5],[-338.3,-336.2],[-340.6,-337.2],[-342.7,-336],[-343.1,-331]],.075,C('#8f7f70')); blob([[-342.9,-327],[-338.1,-327],[-338,-329.3],[-339,-330.6],[-341,-330.2],[-342.3,-331.4],[-343,-329.6]],.1,C('#b03a30'));
+  blob([[-343,-249.1],[-338,-249.2],[-337.9,-254.1],[-338.3,-258.8],[-340.6,-259.8],[-342.7,-258.6],[-343.1,-253.6]],.075,C('#8f7f70')); blob([[-342.9,-249.6],[-338.1,-249.6],[-338,-251.9],[-339,-253.2],[-341,-252.8],[-342.3,-254],[-343,-252.2]],.1,C('#b03a30'));
   // standing tables, stools, and stone benches with red tops under the tree
-  for(const [x,z] of [[-338.5,-328.6],[-342.2,-328.4]]){ put(new THREE.CylinderGeometry(.035,.035,1.05,8),x,.62,z,red); put(new THREE.CylinderGeometry(.32,.32,.05,18),x,1.16,z,red); put(new THREE.CylinderGeometry(.2,.22,.04,14),x,.12,z,red); }
-  for(const [x,z] of [[-339.5,-326.6],[-340.6,-326.7],[-341.7,-326.6]]){ put(new THREE.CylinderGeometry(.025,.025,.62,8),x,.43,z,red); put(new THREE.CylinderGeometry(.19,.17,.08,16),x,.78,z,blk); put(new THREE.TorusGeometry(.16,.015,5,14).rotateX(Math.PI/2),x,.32,z,red); put(new THREE.CylinderGeometry(.18,.2,.03,14),x,fl+.02,z,red); }
-  const stone=C('#a99c8a'); for(const [x,z,w,d,h] of [[-341.9,-334.2,.5,1.7,.42],[-339.1,-334.2,.5,1.7,.42],[-340.5,-334.2,.8,1.4,.68]]){ box(dg,x,z,w,d,.07,h,0,stone); box(dg,x,z,w+.12,d+.12,.07+h,.07,0,red); }
-  const tx=-340.6,tz=-331.3; put(new THREE.CylinderGeometry(.17,.26,3.6,9),tx,1.8,tz,C('#54402f')); put(new THREE.CylinderGeometry(.27,.34,.75,10),tx,.42,tz,red); for(const [a,c,h] of [[1,.5,4.6],[-.9,-.6,4.8],[.2,-1.1,4.4]]) tube([tx,2.9,tz],[tx+a,h,tz+c],.08,C('#54402f'));
+  for(const [x,z] of [[-338.5,-251.2],[-342.2,-251]]){ put(new THREE.CylinderGeometry(.035,.035,1.05,8),x,.62,z,red); put(new THREE.CylinderGeometry(.32,.32,.05,18),x,1.16,z,red); put(new THREE.CylinderGeometry(.2,.22,.04,14),x,.12,z,red); }
+  for(const [x,z] of [[-339.5,-249.2],[-340.6,-249.3],[-341.7,-249.2]]){ put(new THREE.CylinderGeometry(.025,.025,.62,8),x,.43,z,red); put(new THREE.CylinderGeometry(.19,.17,.08,16),x,.78,z,blk); put(new THREE.TorusGeometry(.16,.015,5,14).rotateX(Math.PI/2),x,.32,z,red); put(new THREE.CylinderGeometry(.18,.2,.03,14),x,fl+.02,z,red); }
+  const stone=C('#a99c8a'); for(const [x,z,w,d,h] of [[-341.9,-256.8,.5,1.7,.42],[-339.1,-256.8,.5,1.7,.42],[-340.5,-256.8,.8,1.4,.68]]){ box(dg,x,z,w,d,.07,h,0,stone); box(dg,x,z,w+.12,d+.12,.07+h,.07,0,red); }
+  const tx=-340.6,tz=-253.9; put(new THREE.CylinderGeometry(.17,.26,3.6,9),tx,1.8,tz,C('#54402f')); put(new THREE.CylinderGeometry(.27,.34,.75,10),tx,.42,tz,red); for(const [a,c,h] of [[1,.5,4.6],[-.9,-.6,4.8],[.2,-1.1,4.4]]) tube([tx,2.9,tz],[tx+a,h,tz+c],.08,C('#54402f'));
   for(const [a,c,s,h] of [[0,0,1.9,4.3],[1.3,.7,1.3,4.0],[-1.2,-.5,1.4,4.2],[.1,-1.5,1.3,3.9]]) bushes.push([tx+a,tz+c,s,h]);
   // green and yellow drinks banner, and a dustbin
   { const [c,g]=cvs(.75,1.75); const q=g.createLinearGradient(0,0,0,1.75); q.addColorStop(0,'#5d9a2c'); q.addColorStop(.45,'#c9d437'); q.addColorStop(1,'#e8dc4a'); g.fillStyle=q; g.fillRect(0,0,.75,1.75); T(g,'SHIKANJI',.375,.35,.15,'#ffffff','800','center',.68); T(g,'Coolest sip!',.375,.56,.09,'#20401c','600'); g.fillStyle='#f4e98a'; g.beginPath(); g.arc(.375,1.1,.22,0,7); g.fill(); g.fillStyle='#7fae2f'; g.beginPath(); g.arc(.375,1.1,.17,0,7); g.fill();
     const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; const s=new THREE.Mesh(new THREE.PlaneGeometry(.75,1.75),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide})); s.position.set(x0+.15,fl+.88,z0-.75); s.rotation.set(-.08,Math.PI-.5,0,'YXZ'); s.castShadow=true; scene.add(s); }
-  put(new THREE.CylinderGeometry(.24,.2,.75,12),-342.6,.48,-332.6,C('#2f8a45'));
+  put(new THREE.CylinderGeometry(.24,.2,.75,12),-342.6,.48,-255.2,C('#2f8a45'));
   // warm light from the soffit on the floor at night
   const pool=new THREE.Mesh(new THREE.PlaneGeometry(9,9).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:glowTexture('rgba(255,222,170,.9)'),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); pool.position.set(cx+1,fl+.03,z0-.9); pool.renderOrder=13.5; scene.add(pool); nightHooks.push((n,k)=>{ pool.material.opacity=k*.55; pool.visible=k>.01; });
-  markOcc(cx,cz,3); } }
+  markOcc(cx,cz,4); markOcc(cx,z0-4,4); markOcc(cx,z0-9,4); } }
 

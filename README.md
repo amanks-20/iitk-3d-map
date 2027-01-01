@@ -81,7 +81,7 @@ used from any other file.
 | `js/landmarks/oat-sac.js` | Open Air Theatre (stage, bowl, stage house, wings), SAC tower, Students' Activity Centre and Indoor Sports Complex, OAT/SAC boundary wall, New SAC Road lanterns and gate board. |
 | `js/landmarks/pronite.js` | Pronite ground: brick stage, fest bunting, light towers and entry arch. |
 | `js/landmarks/shops-food.js` | Shops and food spots: Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals. |
-| `js/landmarks/nescafe.js` | The Nescafé kiosk beside NCL. |
+| `js/landmarks/nescafe.js` | The Nescafé kiosk at NCL's south-east corner. |
 | `js/landmarks/services.js` | Health Centre, CMHW and the post office. |
 | `js/landmarks/academic.js` | Academic buildings: IME domes, DJAC, Non Core Labs, Rajeev Motwani, CSE (KD), Tutorial Block, Wind Tunnel, Cessna at the Flight Lab, IITK Motorsports. |
 | `js/landmarks/lecture-halls.js` | Old Lecture Hall Complex (L1–L15) and its sign, L20 (New Lecture Hall Complex) and the old stage on its lawn. |
