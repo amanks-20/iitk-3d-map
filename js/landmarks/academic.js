@@ -9,7 +9,7 @@
   // the outline has extra points along straight walls: drop them, so each side is one clean face
   let o=b.outer.slice(); for(let hit=true;hit;){ hit=false; for(let i=0;i<o.length&&o.length>4;i++){ const p=o[(i+o.length-1)%o.length],q=o[i],r=o[(i+1)%o.length], L=Math.hypot(r[0]-p[0],r[1]-p[1]); if(Math.abs((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]))/L<1.2){ o.splice(i,1); hit=true; break; } } }
   const es=edges(o), west=es.slice().sort((p,q)=>p.nx-q.nx)[0];
-  for(const e of es){ const n=Math.round(e.L/3.1), st=e.L/n, en=e===west?(e.a[1]>e.b[1]?4:n-5):-9;          // en: the bays with the entrance steps
+  for(const e of es){ const n=Math.round(e.L/3.1), st=e.L/n, en=e===west?(e.a[1]>e.b[1]?Math.round(49.4/st)-1:n-1-Math.round(49.4/st)):-9;          // en: the bays with the entrance steps
     cl(e,0,e.L,0,8.5,wht,0.06);
     for(let k=0;k<n;k++){ const t0=k*st+.3, t1=(k+1)*st-.3, m=(t0+t1)/2;
       if(k<4||k>=n-4){ quad(glowW,e.at(t1,1.0),e.at(t0,1.0),.25,7.1,gl); for(const y of [2.4,4.7]) bx(e,m,1.03,t1-t0,.05,y,.06,stl); bx(e,m,1.03,.05,.05,.25,6.85,stl); }   // tall corner glazing
@@ -27,13 +27,25 @@
       for(let k=0;k<3;k++) bx(e,f0>.2?a*.55:e.L-(e.L-c)*.45,1.9,4.4,.7,g0+.1+k*.55,.05,C('#a9a6a8')); }                       // sun-shade blades
     for(let t=2;t<e.L-1;t+=4){ bx(e,t,.5,.3,.9,13.3,1.6,con2); quad(glowW,e.at(t+2.2,.9),e.at(t+1.8,.9),14.72,14.86,C('#fff4dc')); } bx(e,e.L/2,.3,e.L,.5,13.3,.9,C('#8b8880'));
     if(e===west){ const t=(en+1)*st, w=st*2.6, [x,z]=e.at(t,3.4);                                                          // entrance: platform, steps, ramp and rails
-      bx(e,t,3.3,w,2.4,0,.5,wht); for(let i=0;i<3;i++) bx(e,t,4.65+i*.3,w,.3,0,.38-i*.12,con); const s=e.a[1]>e.b[1]?1:-1; for(let i=0;i<8;i++) bx(e,t+s*(w/2+.4+i*.8),3.3,.8,1.5,0,.46-i*.055,con);
-      for(const y of [.95,1.25,1.5]){ bx(e,t+s*(w/2+3.2),4.0,6.4,.04,y-.2,.04,stl); bx(e,t-s*w*.5,3.3,.04,2.4,y,.04,stl); } for(let i=0;i<5;i++) bx(e,t+s*(w/2+i*1.6),4.0,.05,.05,0,1.34,stl);
+      bx(e,t,3.3,w,2.4,0,.5,wht); for(let i=0;i<3;i++) bx(e,t,4.65+i*.3,w,.3,0,.38-i*.12,con); const s=e.a[1]>e.b[1]?1:-1, r=-s; for(let i=0;i<8;i++) bx(e,t+r*(w/2+.4+i*.8),3.3,.8,1.5,0,.46-i*.055,con);
+      for(const y of [.95,1.25,1.5]){ bx(e,t+r*(w/2+3.2),4.0,6.4,.04,y-.2,.04,stl); bx(e,t-r*w*.5,3.3,.04,2.4,y,.04,stl); } for(let i=0;i<5;i++) bx(e,t+r*(w/2+i*1.6),4.0,.05,.05,0,1.34,stl);
       // parked cycles and low plants along the road side
       const cc=['#2f6fb0','#1f2328','#c2415d','#3f7d4a','#b8352c','#6b7078'].map(C); for(let i=0;i<26;i++){ const q=e.L*.3+i*.72; if(q>e.L-3||Math.abs(q-t)<w/2+7) continue; const [cx,cz]=e.at(s>0?q:e.L-q,4.6); parkedCycle(cx,cz,-e.ang+Math.PI/2+(hash2(i,7)-.5)*.24,cc[(hash2(i,3)*6)|0]); }
       for(let q=e.L*.3;q<e.L*.3+19&&q<e.L-3;q+=1.5){ if(Math.abs(q-t)<w/2+7) continue; const [px,pz]=e.at(s>0?q:e.L-q,3.0); bushes.push([px,pz,.75+hash2(q|0,5)*.3,.05]); } } }
   // white stair and machine room on the roof
   box(dg,-255.5,-345,8,14,H-.65,3.6,0,C('#e3e1da')); box(dg,-255.5,-345,8.5,14.5,H+2.95,.25,0,con); } }
+
+// ---- "NO-PARKING" painted on the road at the DJAC entrance (from photos of February and May 2025): two striped bands with the words between
+//      them, the words again further out, and a yellow line at each end. Read from the road, facing the building.
+{ const x0=-325.1, x1=-336.4, z0=-347, z1=-322, cx=(x0+x1)/2, cz=(z0+z1)/2, PX=80, W=(z1-z0)*PX, H=(x0-x1)*PX, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), Y='#e6c31d';
+  g.fillStyle=Y; const band=(y,h)=>{ g.save(); g.beginPath(); g.rect(1.2*PX,y*PX,W-2.4*PX,h*PX); g.clip(); for(let x=-4;x<W/PX+4;x+=.56){ g.beginPath(); g.moveTo((x+h*.7)*PX,y*PX); g.lineTo((x+h*.7+.26)*PX,y*PX); g.lineTo((x+.26)*PX,(y+h)*PX); g.lineTo(x*PX,(y+h)*PX); g.fill(); } g.restore(); };
+  band(.25,2.3); band(3.95,2.3); g.textAlign='center'; g.textBaseline='middle'; g.font=`800 ${1.05*PX}px Arial,sans-serif`; const row=(y,n)=>{ for(let i=0;i<n;i++) g.fillText('NO-PARKING',W*(i+.5)/n,y*PX,W/n*.92); }; row(3.28,3); g.font=`800 ${.85*PX}px Arial,sans-serif`; row(9.7,3);
+  for(const x of [.35,W/PX-.5]) g.fillRect(x*PX,.1*PX,.16*PX,H-.3*PX);
+  g.globalCompositeOperation='destination-out'; const R=rng(41); for(let i=0;i<5200;i++){ g.globalAlpha=.25+R()*.4; g.fillRect(R()*W,R()*H,1+R()*5,1+R()*3); }   // worn paint
+  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  for(const [a,b] of [[x0,-331]]) box(dg,(a+b)/2,cz,a-b,z1-z0+3,0,.205,0,C('#8d8f8e'));                                                 // concrete apron between the road and the steps
+  const geo=new THREE.PlaneGeometry(z1-z0,x0-x1); geo.rotateX(-Math.PI/2); geo.rotateY(-Math.PI/2); const m=addMesh(geo,new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),cx,.235,cz); m.castShadow=false; m.renderOrder=13;
+  for(let z=z0;z<=z1;z+=5) markOcc(-328,z,4); for(let i=bushes.length;i--;) if(bushes[i][0]>-331&&bushes[i][0]<-320.5&&bushes[i][1]>z0&&bushes[i][1]<z1) bushes.splice(i,1); DBG.np=[cx,cz]; }
 
 // ---- Non Core Labs (from the video): red-brick blocks and beige stone blocks side by side, beige stair towers rising above the roof,
 //      punched windows in the stone and wider ones in the brick, and a big slatted concrete pergola over the roof terrace

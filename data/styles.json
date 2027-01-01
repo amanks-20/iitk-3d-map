@@ -35,6 +35,7 @@
     "newshop": {"wall":"#a24e3c","frame":"#eaa98a","bay":5},
     "subway": {"wall":"#3d7a39","frame":"#f1c40f"},
     "sbux": {"wall":"#3a3d40","frame":"#8b5a3a"},
+    "pav": {"wall":"#a9b8c6","band":"#efe3bd"},
     "laal": {"wall":"#a8775a","plain":1},
     "tpark": {"wall":"#cdb898","frame":"#bfa684","bay":6},
     "chem": {"wall":"#8f968f","frame":"#e3ddcc","bay":4}

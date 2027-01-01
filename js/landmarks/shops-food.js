@@ -1,4 +1,4 @@
-// Shops and food spots: Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals.
+// Shops and food spots: the sheds opposite Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals.
 // ---- Mama Mio chowpatty: row of tin sheds across the road from the shops, benches under each
 { const x0=-756.5, x1=-749.5, post=C('#c9a24a'), wood=C('#8a5a3a'), roof=C('#7b8a92'), xc=(x0+x1)/2;
   for(const [z0,z1] of [[815,825],[827,837],[839,849],[851,861]]){ const zc=(z0+z1)/2;
@@ -6,36 +6,6 @@
     for(const z of [z0,zc,z1]) for(const x of [x0,x1]) box(dg,x,z,0.25,0.25,0,3.3,0,post);
     for(const z of [z0+2.5,z1-2.5]){ box(dg,xc,z,3.6,1.1,0.75,0.12,0,wood); for(const sd of [-1,1]) box(dg,xc,z+sd*1.2,3.6,0.35,0.42,0.1,0,wood); }
     markOcc(xc,zc,7); } }
-
-// ---- Mama Mio row: five single-storey shops facing the road (west), each with its own name board above a low tin awning
-{ const fx=-728.5, bx=-723.8, T=(x,z,w,d,y,h,c)=>box(dg,x,z,w,d,y,h,0,typeof c==='string'?C(c):c);
-  const tex=(lines,bg,fg,font,w=640,h=128)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.fillStyle=bg; g.fillRect(0,0,w,h);
-    g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=6; g.strokeRect(5,5,w-10,h-10); g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
-    lines.forEach((l,i)=>{ g.font=Array.isArray(font)?font[i]:font; g.fillText(l,w/2,h*(i+0.5)/lines.length+(lines.length>1?(i?-6:6):0),w*0.92); }); return c; };
-  const sign=(z,w,h,y,cv)=>{ (window.__mtSigns=window.__mtSigns||[]).push({x:fx-0.47,y,z,ry:-Math.PI/2,w,h,cv,glow:0.55}); };
-  const H=4.3, z0=814, n=5, L=(862-814)/n, xc=(fx+bx)/2, dk=C('#2b2622');
-  const shops=[
-    {n:['PETRA CAFE'],bg:'#1f5f4f',fg:'#f6e7c1',wall:'#e7dcc6',aw:'#2e7a62',f:'bold 64px sans-serif'},
-    {n:['NEW KATHI ROLLS'],bg:'#c22a24',fg:'#ffd23f',wall:'#efe2c8',aw:'#d9452e',f:'bold 58px sans-serif'},
-    {n:['Mama Mio','MILKSHAKES & ICE CREAM'],bg:'#e05a8f',fg:'#ffffff',wall:'#f6e3ea',aw:'#e77ba3',f:['bold italic 60px sans-serif','bold 26px sans-serif']},
-    {n:['SWAAD SANGAM'],bg:'#e8862a',fg:'#ffffff',wall:'#efe0c4',aw:'#c96a1f',f:'bold 60px sans-serif'},
-    {n:['MERE PAKWAAN'],bg:'#7a2032',fg:'#ffd98a',wall:'#e9dcc4',aw:'#8f2b3d',f:'bold 60px sans-serif'}];
-  T(xc,838,bx-fx,862-814,H,0.22,'#bdb6aa');
-  shops.forEach((sp,i)=>{ const za=z0+i*L, zb=za+L, zm=(za+zb)/2;
-    T(xc,zm,bx-fx,L-0.25,0,H,sp.wall);
-    T(fx-0.05,zm,0.12,L-0.9,0.05,0.35,'#8d8579');
-    T(fx-0.04,zm,0.08,L-2.2,0.4,2.25,dk);
-    T(fx-0.09,zm,0.1,L-2.0,2.62,0.32,'#8e9399');
-    T(fx-0.55,zm,0.9,L-3.4,0,1.0,'#efe9dc'); T(fx-0.55,zm,1.0,L-3.3,1.0,0.07,'#6b4a35');
-    T(fx-0.3,zm,0.26,L-0.7,2.98,1.24,sp.bg);
-    sign(zm,L-0.9,1.08,3.6,tex(sp.n,sp.bg,sp.fg,sp.f));
-    const ya=2.92, yb=2.5, xa=fx-0.02, xo=fx-1.6, c=C(sp.aw), q0=za+0.3, q1=zb-0.3;
-    dg.tri(xa,ya,q0, xo,yb,q1, xo,yb,q0, c); dg.tri(xa,ya,q0, xa,ya,q1, xo,yb,q1, c); dg.tri(xa,ya,q0, xo,yb,q0, xo,yb,q1, c); dg.tri(xa,ya,q0, xo,yb,q1, xa,ya,q1, c);
-    for(const z of [q0+0.15,q1-0.15]) T(xo+0.1,z,0.08,0.08,0,yb,'#6f6a62');
-    if(i<n-1) T(fx-0.12,zb,0.3,0.32,0,H,'#cfc6b4'); });
-  T(fx-1.05,834.6,0.9,1.4,0,1.0,'#f4f6f8'); T(fx-1.05,834.6,0.92,1.42,1.0,0.05,'#4aa3d8');
-  T(fx-0.9,816.3,0.6,0.7,0,1.6,'#d71f2e'); T(fx-0.9,861.0,0.6,0.7,0,1.6,'#1e5fa8');
-  markOcc(xc,838,3); for(let z=816;z<=860;z+=5) markOcc(fx-5,z,4.5); }
 
 // ---- Subway & Starbucks: one long single-storey building facing the lane to the west, from Aman's photos (February 2026). The two doors stand where the mapped footpaths end.
 { const ring=[[11.6,268.9],[12.6,297.1],[22.9,296.8],[22.4,268.8]], e=edges(ring).find(q=>q.nx<-.9), L=e.L, T=10.1, g=C('#14733a'), y=C('#e6c832'), w=C('#b9b6ae'), m=C('#4a3f3c'), red=C('#b5503f'), k=C('#1b2024'), G=C('#2b3439'), ry=Math.atan2(e.nx,e.nz);

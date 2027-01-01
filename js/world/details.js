@@ -13,7 +13,7 @@ function offsets(pts,hw){ const n=pts.length,L=[],Rt=[];
     L.push([p[0]-dz*m,p[1]+dx*m]); Rt.push([p[0]+dz*m,p[1]-dx*m]); }
   return [L,Rt]; }
 function quad(g,a,b,y0,y1,col){ // vertical quad a->b
-  let nx=b[1]-a[1], nz=-(b[0]-a[0]); const l=Math.hypot(nx,nz)||1; nx/=l; nz/=l;
+  let nx=a[1]-b[1], nz=b[0]-a[0]; const l=Math.hypot(nx,nz)||1; nx/=l; nz/=l;   // matches the corner order below, so the sun lights the right side
   const P=(p,y)=>{ g.p.push(p[0],y,p[1]); g.n.push(nx,0,nz); g.c.push(col.r,col.g,col.b); };
   P(a,y0);P(b,y0);P(b,y1); P(a,y0);P(b,y1);P(a,y1); }
 function solidRibbon(g,pts,w,y0,y1,col,top=true,bottom=false){

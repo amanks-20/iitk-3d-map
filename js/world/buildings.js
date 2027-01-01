@@ -57,9 +57,9 @@ function box(g,cx,cz,w,d,y0,h,ang,col){
     // ensure outward
     const mx=(a[0]+b[0])/2-cx, mz=(a[1]+b[1])/2-cz; if(nx*mx+nz*mz<0){nx=-nx;nz=-nz;}
     const pushV=(p,y)=>{ g.p.push(p[0],y,p[1]); g.n.push(nx,0,nz); g.c.push(sc.r,sc.g,sc.b); };
-    // choose order so face is CCW from outside
+    // choose order so the face is CCW from outside (otherwise two-sided materials light it from the wrong side)
     const cr=(b[0]-a[0])*nz-(b[1]-a[1])*nx; // sign check
-    if(cr>0){ pushV(a,y0);pushV(b,y1);pushV(b,y0); pushV(a,y0);pushV(a,y1);pushV(b,y1); }
+    if(cr<0){ pushV(a,y0);pushV(b,y1);pushV(b,y0); pushV(a,y0);pushV(a,y1);pushV(b,y1); }
     else { pushV(a,y0);pushV(b,y0);pushV(b,y1); pushV(a,y0);pushV(b,y1);pushV(a,y1); }
   }
 }

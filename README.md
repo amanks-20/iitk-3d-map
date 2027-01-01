@@ -80,7 +80,7 @@ used from any other file.
 | `js/landmarks/library.js` | P K Kelkar Library (open ground floor with cycle stands, brick upper floors, two crowns, entrance stairs and marble doorway, stone pillar), the Crow sculpture, and the library forecourt (fountain channels, planters, pergolas, terraces). |
 | `js/landmarks/oat-sac.js` | SAC tower, Open Air Theatre (seats you can climb, food court, stage, drum roof and truss, wings), Students' Activity Centre and Indoor Sports Complex, OAT/SAC boundary wall, New SAC Road lanterns and gate board. |
 | `js/landmarks/pronite.js` | Pronite ground: brick stage, fest bunting, light towers and entry arch. |
-| `js/landmarks/shops-food.js` | Shops and food spots: Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals. |
+| `js/landmarks/shops-food.js` | Shops and food spots: the sheds opposite Mama Mio, MT market stall, Starbucks & Subway, CC canteen, Cafe Coffee Day, Old Shopping Complex, ATM kiosk, Divyam Naturals. |
 | `js/landmarks/nescafe.js` | The Nescafé kiosk at NCL's south-east corner. |
 | `js/landmarks/services.js` | Health Centre, CMHW and the post office. |
 | `js/landmarks/academic.js` | Academic buildings: IME domes, DJAC, Non Core Labs, Rajeev Motwani, CSE (KD), Tutorial Block, Wind Tunnel, Cessna at the Flight Lab, IITK Motorsports. |
@@ -98,6 +98,8 @@ used from any other file.
 | `js/landmarks/hall9-junction.js` | Three-way junction by Hall 9: planted island, railing, notice board, fences. |
 | `js/landmarks/hall-offices.js` | Hall 8 and 9 office blocks, pot gardens, and the Hall 9 mess roof. |
 | `js/landmarks/laal.js` | Laal Building: orange and brown walls, small windows, open fire stair. |
+| `js/landmarks/pe-ground.js` | Gupta Juice, and the PE ground gate, stadium board and fence. |
+| `js/landmarks/mama-mio.js` | The Mama Mio row: Petra Cafe, New Kathi Rolls, Mama Mio, Swaad Sangam, Mere Pakwan. |
 | `js/landmarks/halls.js` | Hostels: hall facades and name boards, Hall 12/13 entrances, hall corridors and cycle stands, night lights on the halls. |
 | `js/landmarks/sports.js` | Swimming pool and its fountain, football and hockey ground fences and floodlights. |
 | `js/twin/facades.js` | Slab edges, sunshades and plinths on ordinary buildings; library roof turrets. |
