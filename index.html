@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=714e227b">
+<link rel="stylesheet" href="css/style.css?v=60fccabb">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
@@ -79,7 +79,8 @@
 <link rel="preload" href="js/core/time-sky.js?v=f3d4e5ab" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/world/weather-fx.js?v=edda50df" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/world/life.js?v=073576a0" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/walk.js?v=94c4d39a" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/walk.js?v=4df7b51c" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/cycle.js?v=e4913871" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/search.js?v=c7d7e17e" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/sky-panel.js?v=2c54fe04" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/twin/shade.js?v=73f60311" as="fetch" crossorigin data-part>
@@ -91,8 +92,8 @@
 <link rel="preload" href="js/ui/my-location.js?v=46dbd5bf" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/ui/links.js?v=2ce0f226" as="fetch" crossorigin data-part>
 <link rel="preload" href="js/twin/panel.js?v=11ff3e89" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/ui/about-keyboard.js?v=7e47f1e6" as="fetch" crossorigin data-part>
-<link rel="preload" href="js/core/loop.js?v=b2e00e95" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/ui/about-keyboard.js?v=8d036fab" as="fetch" crossorigin data-part>
+<link rel="preload" href="js/core/loop.js?v=9a5e64f7" as="fetch" crossorigin data-part>
 <link rel="preload" href="campus.json?v=4f7d4868" as="fetch" crossorigin>
 <link rel="preload" href="data/styles.json?v=998c8156" as="fetch" crossorigin>
 <link rel="preload" href="data/twin.json?v=cb2395ed" as="fetch" crossorigin>
@@ -172,6 +173,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M9 21l2.5-6.5L14 17v4M7.5 12l2-4.5 3.5-.5 2.5 3.5 3 1M11.5 14.5L13 7"/></svg><span id="walkTxt">Walk</span></button>
   </div>
   <div class="pill round">
+    <button id="bRide" aria-label="Cycle ride" aria-pressed="false" title="Cycle ride">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6.5l3 7.5M9 9l3 7.5L15.5 9M15.5 9l-.8-3H17M7.5 7H10"/></svg><span id="rideTxt">Cycle</span></button>
+  </div>
+  <div class="pill round">
     <button id="bLocate" aria-label="Show my location" title="My location">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
   </div>
@@ -195,6 +200,7 @@
 <div id="hint" class="ui">Drag to move · pinch to zoom · two fingers to rotate</div>
 <div id="joy" class="ui glass"><i></i></div>
 <div id="cross"></div>
+<div id="rideHud" class="ui glass" aria-hidden="true"></div>
 <div id="flash"></div>
 
 <div id="loader"><h2>IIT Kanpur</h2><p id="lmsg">Laying out the roads…</p><div class="bar"><i></i></div></div>

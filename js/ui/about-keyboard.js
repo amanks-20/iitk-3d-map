@@ -17,6 +17,7 @@ function showAbout(){ setURL(null);
     <li><b>Campus data</b>: colour buildings by storeys, see how sure each number is, measure distances and download the building outlines.</li>
     <li><b>Useful spots</b>: cycle repair, drinking water, toilets, ATMs and banks, photocopy, laundry, pharmacy, salons, post office, cycle parking, EV charging and lecture halls, each highlighted on the map with a list of the nearest ones.</li>
     <li><b>Walk mode</b>: drop down to street level and stroll around campus.</li>
+    <li><b>Cycle ride</b>: get on a cycle and ride the campus roads, with a headlight at night.</li>
     <li><b>Double-tap anywhere</b>: get that spot's name, coordinates and directions, and share it as a link.</li>
     <li><b>Day and night</b>: the sun, shadows and seasons follow the real time in Kanpur; at night windows and street lamps light up.</li>
     <li><b>2D map and angle lock</b>: switch to a flat map, or lock the tilt to zoom in easily; double-tap to zoom.</li>

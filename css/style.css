@@ -248,7 +248,7 @@
   @media (max-width:720px){
     #card{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));width:auto;top:auto;bottom:calc(74px + env(safe-area-inset-bottom));max-height:46vh;padding:12px}
     #layPop{left:12px;right:12px;width:auto;top:calc(176px + env(safe-area-inset-top))}
-    #walkTxt{display:none}
+    #walkTxt,#rideTxt{display:none}
     .chip.lay{order:-1}
   }
   #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-end}
@@ -262,6 +262,9 @@
   body.walking.touch #joy{display:block}
   #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.25);display:none;pointer-events:none;z-index:4}
   body.walking #cross{display:block}
+  body.riding #cross{display:none}
+  #rideHud{left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));padding:8px 16px;border-radius:99px;font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;display:none;pointer-events:none}
+  body.riding #rideHud{display:block}
   body.walking #vig{background:radial-gradient(ellipse 80% 75% at 50% 50%,transparent 60%,rgba(0,0,0,.22) 100%)}
   #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:3}
 
@@ -306,7 +309,9 @@
   }
   /* iPhones zoom the page when a small input gets focus: 16px stops that without blocking pinch zoom */
   @media (pointer:coarse){ #sq,.dp-fields input{font-size:16px} }
-  @media (max-width:360px){ #dock{gap:4px} #dock .pill{padding:3px} #dock .pill button{padding:9px 9px;font-size:12.5px;gap:5px} }
+  @media (max-width:720px){ #rideHud{top:calc(180px + env(safe-area-inset-top));font-size:14px;padding:7px 14px} }
+  @media (max-width:430px){ #dock{gap:5px} #dock .pill button{padding:9px 10px} }
+  @media (max-width:360px){ #dock{gap:4px} #dock .pill{padding:3px} #dock .pill button{padding:9px 7px;font-size:12px;gap:4px} }
   @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
   #sq::-webkit-search-cancel-button{display:none}   /* the box has its own clear button */
   @media (min-width:721px) and (max-width:1020px){ #viewCtl{bottom:calc(84px + env(safe-area-inset-bottom))} }   /* half-width windows: no room beside the main buttons */

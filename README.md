@@ -18,6 +18,7 @@ Halls, lecture halls, the OAT, the main gate, cafés, shops and other landmarks 
 - **Walk the route**: *Start* follows you live with GPS, turn by turn; *Preview* plays the walk so you can see it first.
 - **Useful spots**: cycle repair, drinking water, toilets, ATMs and banks, photocopy, laundry, pharmacy, salons, post office, cycle parking, EV charging and lecture halls, each highlighted on the map with a list of the nearest ones.
 - **Walk mode**: drop down to street level and stroll around campus.
+- **Cycle ride**: get on a cycle and ride the campus roads, with a headlight at night.
 - **Day and night**: the sun, shadows and seasons follow the real time in Kanpur; at night windows and street lamps light up.
 - **2D map and angle lock**: switch to a flat map, or lock the tilt to zoom in easily.
 - **Double-tap anywhere**: get that spot's name, coordinates and directions, and share it as a link.
@@ -99,6 +100,7 @@ used from any other file.
 | `js/world/weather-fx.js` | Clouds and rain. |
 | `js/world/life.js` | Life: traffic, cyclists, people, car lights, birds. |
 | `js/ui/walk.js` | Walk mode (first person) and its joystick. |
+| `js/ui/cycle.js` | Cycle ride: the cycle and rider, steering, and the camera that follows. |
 | `js/ui/search.js` | Search box, results, focus marker, category chips. |
 | `js/ui/sky-panel.js` | Time / weather / season panel, lock angle, 2D map. |
 | `js/twin/shade.js` | How much of a path is in shade at the time shown. |
