@@ -89,7 +89,7 @@ used from any other file.
 | `js/landmarks/lecture-halls.js` | Old Lecture Hall Complex (L1–L15) and its sign, L20 (New Lecture Hall Complex) and the old stage on its lawn. |
 | `js/landmarks/mandir.js` | LHC Mandir. |
 | `js/landmarks/gates.js` | Main gate (name walls, WELCOME board, cabin, guard hut), Kendriya Vidyalaya gate. |
-| `js/landmarks/guards.js` | SIS security guards at the main gate, the Academic Area gates and the west gate. |
+| `js/landmarks/guards.js` | SIS security guards: one at the main gate, each Academic Area gate, the west gate and each numbered hall; women at the girls' halls. |
 | `js/landmarks/boundary.js` | Red-brick campus boundary wall, along the OpenStreetMap campus outline (`bound` in `campus.json`), open at every road and path. |
 | `js/landmarks/hall-gates.js` | Hall gates, guard cabins, entrance blocks and name boards (Halls 3, 4, 5, 6, 9, 10, 11), from photos. |
 | `js/landmarks/walkway-ramp.js` | The ramp up to the raised Academic Area walkway, west of the library, which you can walk up. |
@@ -121,7 +121,7 @@ used from any other file.
 | `js/core/time-sky.js` | Time of day, sun, sky colours, weather and seasons; night look (window glow, dimming bright walls). |
 | `js/world/weather-fx.js` | Clouds and rain. |
 | `js/world/life.js` | Life: traffic, cyclists, people, car lights, birds. |
-| `js/world/campus-life.js` | Students on the paths and at busy places, and the peacocks. Where the peacocks are: *The Spark*, issue 14, pp. 672-679. |
+| `js/world/campus-life.js` | Students on the paths and at busy places (girls and boys by hall and hour), professors in the academic area, and the peacocks. Where the peacocks are: *The Spark*, issue 14, pp. 672-679. |
 | `js/ui/walk.js` | Walk mode and its joystick. |
 | `js/ui/face.js` | The student's head: face, skin, beard, eyes, hair and glasses, all made in code. |
 | `js/ui/student.js` | The student you play as, on foot and on the cycle, and the view from behind. |
