@@ -1,5 +1,5 @@
 // SIS security guards on duty at the main gate, the four Academic Area gates and the west gate. Uniform from photos: dark grey-green shirt and
-// trousers, dark red shoulder cord, red SIS badge, wide belt; either a black beret with long sleeves or a wide-brim hat with a tricolour band. Where they stand is illustrative.
+// trousers, dark red shoulder cord, red SIS badge, wide belt; either a black beret with long sleeves or a wide-brim hat with a tricolour band. Where they stand is illustrative, except at Gate 3.
 { const shirt=C('#4a5456'), fold=C('#414a4c'), trou=C('#363e41'), blk=C('#16171a'), web=C('#2a2f30'), skin=C('#8f6244'), cord=C('#a3203a'), red=C('#b3262d'), silver=C('#c3c8cc'), brass=C('#c9a552'), cane=C('#a9763f'), hair=C('#211a17');
   const no=data.noWalk||(data.noWalk=[]), badge=txt(['SIS','SECURITY'],'#b3262d','#ffffff',['bold 44px sans-serif','bold 21px sans-serif'],112,96);
   // x, z: feet · ry: way he faces (0 = +z) · pose: 'stand' (arms down), 'stop' (palm out to traffic), 'radio' (walkie-talkie to the ear)
@@ -23,7 +23,8 @@
     no.push([x-.3,x+.3,z-.3,z+.3]); markOcc(x,z,1.3); (DBG.guards||(DBG.guards=[])).push([x,z,ry]); };
   const clear=(x,z)=>[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([a,b])=>!roadAt(x+a,z+b))&&!bInfo.some(b=>Math.abs(b.cx-x)<90&&Math.abs(b.cz-z)<90&&pip(x,z,b.outer));
   // a guard on the kerb beside each gate, clear of the open gate leaf and the guard room, looking across the lane
-  let n=0; for(const g of DP){ const acad=g.t==='gate'&&/Academic Area Gate/.test(g.n||''), west=g.t==='lift_gate'&&g.x<-1000; if(!acad&&!west) continue;
+  const SEEN={'Academic Area Gate 3':[-276.95,306.4,-.25,'stand',false]};   // where photos of June 2025 show the guard: in a hat, outside the gate between the two west pillars, facing the road
+  let n=0; for(const g of DP){ const acad=g.t==='gate'&&/Academic Area Gate/.test(g.n||''), west=g.t==='lift_gate'&&g.x<-1000; if(!acad&&!west) continue; if(SEEN[g.n]){ guard(...SEEN[g.n]); n++; continue; }
     const wy=acad?wayAt(g.x,g.z):null, r=wy&&wy.d<6?{ang:wy.ang,w:Math.max(3,wy.w)}:nearestRoad(g.x,g.z,25); if(!r) continue;
     const ax=Math.cos(r.ang), az=Math.sin(r.ang), cx=-az, cz=ax, h=(r.w+2.6)/2; let at=null;
     for(const out of [.3,.9,1.6,2.4,3.4,4.6]) for(const back of [2.2,3.2,4.5,6]) for(const k of [1,-1]){ if(at) continue; const x=g.x+cx*k*(h+out)-ax*back, z=g.z+cz*k*(h+out)-az*back; if(clear(x,z)) at=[x,z,Math.atan2(-cx*k-ax*.35,-cz*k-az*.35)]; }

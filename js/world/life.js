@@ -2,8 +2,9 @@
 /* ================= LIFE: traffic, cyclists, people, birds ================= */
 // share of things that are out at this hour: keys are [hour, share]
 const shareNow=keys=>{ const h=istParts(simMs).min/60; let k=0; while(k<keys.length-2&&h>keys[k+1][0]) k++; const [a,u]=keys[k],[b,v]=keys[k+1]; return u+(v-u)*Math.max(0,Math.min(1,(h-a)/(b-a))); };
-// people outdoors: busy in the morning, medium at midday, busy again from 4 to 6, then fewer and fewer, and almost nobody after midnight (from someone who studied here; the exact numbers are a guess)
-const PEOPLE=[[0,.06],[1.5,.02],[6,.04],[7.5,.35],[8.5,1],[10.5,1],[12,.6],[15.3,.6],[16,1],[18,1],[20,.55],[22,.3],[24,.06]];
+// people outdoors (from someone who studied here; the exact numbers are a guess). Academic area: busy in the morning, medium at midday, busy again from 4 to 6, a tenth or less at night.
+// Near the halls: fewer by day, a fair number in the evening and at night, almost nobody by 3 am
+const PEOPLE=[[0,.06],[1.5,.02],[6,.04],[7.5,.35],[8.5,1],[10.5,1],[12,.6],[15.3,.6],[16,1],[18,1],[19.5,.35],[21,.1],[24,.06]], HALL_PEOPLE=[[0,.3],[1.5,.12],[3,.04],[6,.05],[7.5,.45],[9,.7],[12,.55],[15.3,.55],[17,.85],[19,.85],[21,.6],[22.5,.5],[24,.3]];
 const LIFE={on:true};
 function buildNet(list){ const polys=[]; let total=0;
   for(const r of list){ if(r.pts.length<2) continue; const cum=[0]; for(let i=1;i<r.pts.length;i++) cum.push(cum[i-1]+Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]));

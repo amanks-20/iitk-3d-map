@@ -109,7 +109,7 @@ used from any other file.
 | `js/landmarks/faculty-parking.js` | Car park between the library and the Faculty Building: cars that come and go with the clock, hedges, lamps. |
 | `js/landmarks/faculty-annexe.js` | Faculty Building Annexe: stair towers, terracotta screens, open blue levels. |
 | `js/landmarks/western-block.js` | Western Block Laboratories front, entrance ramp and the skywalk stairs beside it. |
-| `js/landmarks/labs-north.js` | Flight Laboratory with control tower and Cessna VT-DUM, National Aerosol Facility, Technopark, Core Lab, HEAL, Visitors' Hostel 2 and NCC. |
+| `js/landmarks/labs-north.js` | Flight Laboratory with control tower and Cessna VT-DUM, National Aerosol Facility, Technopark, Core Lab, HEAL, Visitors' Hostel 2, NCC and the NCG GNSS station. |
 | `js/landmarks/fountains.js` | Moving fountain water: drops, splashes, mist and rings. |
 | `js/landmarks/_finish.js` | Builds the window glass and the signboard atlas collected by all landmark files, then closes the landmarks block. |
 | `js/world/power-entrances.js` | Power towers and wires, entrance doors on the nearest building wall, lane / point / house-number labels. |

@@ -115,6 +115,7 @@ let walkUnder;   // builds the underside of a walkway; also used by landmarks/li
 }
 // ---- fences, walls, hedges
 for(const l of DL){ const pts=toPts(l.p);
+  if(l.t==='fence'&&Math.hypot(pts[0][0]+274.9,pts[0][1]+910.2)<3) continue;   // the geodesy station's chain-link fence: labs-north.js draws it
   if(l.t==='fence') solidRibbon(dg,pts,0.12,0,1.8,C('#7d8579'));
   else if(l.t==='wall'||l.t==='retaining_wall') solidRibbon(dg,pts,0.35,0,2.1,C('#ddd2bf'));
   else if(l.t==='hedge') solidRibbon(dg,pts,1.3,0,1.3,C('#4f8a3c'));

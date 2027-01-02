@@ -14,7 +14,7 @@ const freeAt=(x,z)=>!inPool(x,z)&&!blocked(x,z)&&!blocked(x+.5,z)&&!blocked(x-.5
 // ramps and raised walkways (data.decks): height of the deck at a point, the one nearest to h; on the ground, the low part of a ramp is solid and the high part can be walked under
 const deckAt=(x,z,h,m=0)=>{ let y=null; for(const [x0,z0,x1,z1,y0,y1,w] of data.decks||[]){ const dx=x1-x0, dz=z1-z0, L=Math.hypot(dx,dz)||1, t=((x-x0)*dx+(z-z0)*dz)/L; if(t<-.3||t>L+.3||Math.abs((x-x0)*dz-(z-z0)*dx)/L>w/2+m) continue; const v=y0+(y1-y0)*Math.max(0,Math.min(1,t/L)); if(y===null||Math.abs(v-h)<Math.abs(y-h)) y=v; } return y; };
 const lowDeck=(x,z)=>{ const y=deckAt(x,z,1.2,.35); return y!==null&&y>.45&&y<2.3; };
-const stepTo=(x,z)=>{ const y=deckAt(x,z,wk.h); if(y!==null&&Math.abs(y-wk.h)<.5&&(wk.h>.05||y<.45)){ wk.h=y; return true; } if(wk.h<.5&&freeAt(x,z)){ wk.h=0; return true; } return false; };
+const stepTo=(x,z)=>{ if((data.deckStop||[]).some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])) return false; const y=deckAt(x,z,wk.h); if(y!==null&&Math.abs(y-wk.h)<.5&&(wk.h>.05||y<.45)){ wk.h=y; return true; } if(wk.h<.5&&freeAt(x,z)){ wk.h=0; return true; } return false; };
 function findSpot(x,z){ for(let r=0;r<300;r+=3){ const n=Math.max(1,Math.round(r*1.6)); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; if(roadAt(px,pz)&&freeAt(px,pz)) return [px,pz]; } } return [x,z]; }
 const EYE=1.7+0.2;
 const hintEl=document.getElementById('hint'); const isTouch=matchMedia('(pointer:coarse)').matches; if(isTouch) document.body.classList.add('touch');
